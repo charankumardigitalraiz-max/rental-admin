@@ -247,7 +247,9 @@ export async function POST(req: NextRequest) {
         ...getAppTypeFilter(appType),
         section,
       });
-      let currentOrder = existingCount + 1;
+      const rawOrder = formData.get('order');
+      const parsedOrder = rawOrder ? parseInt(String(rawOrder), 10) : NaN;
+      let currentOrder = !isNaN(parsedOrder) && parsedOrder > 0 ? parsedOrder : existingCount + 1;
 
       const createdBanners: any[] = [];
 
@@ -340,7 +342,7 @@ export async function POST(req: NextRequest) {
       ? rawSection
       : 'home_hero') as UserBannerSection;
 
-    const { imageUrl, actionUrl, title, subtitle } = body;
+    const { imageUrl, actionUrl, title, subtitle, order } = body;
 
     if (!imageUrl) {
       return NextResponse.json({ success: false, error: 'Image URL is required.' }, { status: 400 });
@@ -350,6 +352,8 @@ export async function POST(req: NextRequest) {
       ...getAppTypeFilter(appType),
       section,
     });
+    const parsedOrder = typeof order === 'number' ? order : parseInt(String(order), 10);
+    const finalOrder = !isNaN(parsedOrder) && parsedOrder > 0 ? parsedOrder : count + 1;
     const newBanner: any = await Banner.create({
       appType,
       section,
@@ -357,7 +361,7 @@ export async function POST(req: NextRequest) {
       subtitle: subtitle || '',
       imageUrl: imageUrl.trim(),
       actionUrl: actionUrl || '',
-      order: count + 1,
+      order: finalOrder,
       isActive: true,
     });
 

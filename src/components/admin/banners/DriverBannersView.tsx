@@ -14,6 +14,8 @@ import {
   Layers,
   Ruler,
   Smartphone,
+  Plus,
+  Image as ImageIcon,
 } from 'lucide-react';
 import { BannerItem, UserBannerSection } from '@/types';
 import { useBannerStore } from '@/store/useBannerStore';
@@ -30,6 +32,7 @@ export default function DriverBannersView() {
     closeEditModal,
     openEditModal,
     fetchBanners,
+    createBanner,
     uploadMultipleImages,
     addSingleBannerUrl,
     updateBanner,
@@ -52,6 +55,24 @@ export default function DriverBannersView() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragOver, setIsDragOver] = useState(false);
+
+  // Create / Upload Driver Banner Modal State
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [createForm, setCreateForm] = useState<{
+    title: string;
+    section: UserBannerSection;
+    order: number;
+    actionUrl: string;
+  }>({
+    title: '',
+    section: 'intro_screen',
+    order: 1,
+    actionUrl: '',
+  });
+  const [createImageFile, setCreateImageFile] = useState<File | null>(null);
+  const [createImagePreview, setCreateImagePreview] = useState<string | null>(null);
+  const [isModalDragOver, setIsModalDragOver] = useState(false);
+  const modalFileInputRef = useRef<HTMLInputElement>(null);
 
   // Delete modal state
   const [bannerToDelete, setBannerToDelete] = useState<BannerItem | null>(null);
@@ -102,40 +123,129 @@ export default function DriverBannersView() {
         ? heroBanners
         : middleBanners;
 
-  // Handle files selected (strictly images only)
-  const handleFiles = async (fileList: FileList | null) => {
-    if (!fileList || fileList.length === 0) return;
+  const openCreateModal = (preselectedFile?: File) => {
+    const targetSection = activeSection;
+    const count = driverBanners.filter((b) => b.section === targetSection).length;
 
-    const filesArray = Array.from(fileList);
+    setCreateForm({
+      title: preselectedFile ? preselectedFile.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ') : '',
+      section: targetSection,
+      order: count + 1,
+      actionUrl: '',
+    });
 
-    // Validate images strictly
-    const nonImages = filesArray.filter((f) => !f.type.startsWith('image/'));
-    if (nonImages.length > 0) {
-      toast.error(
-        'Images Only Allowed',
-        `File "${nonImages[0].name}" is not an image. Only PNG, JPG, JPEG, WEBP, and GIF formats are accepted.`
-      );
+    if (preselectedFile) {
+      setCreateImageFile(preselectedFile);
+      setCreateImagePreview(URL.createObjectURL(preselectedFile));
+    } else {
+      setCreateImageFile(null);
+      setCreateImagePreview(null);
+    }
+
+    setIsCreateModalOpen(true);
+  };
+
+  const closeCreateModal = () => {
+    setIsCreateModalOpen(false);
+    if (createImagePreview && createImagePreview.startsWith('blob:')) {
+      URL.revokeObjectURL(createImagePreview);
+    }
+    setCreateImageFile(null);
+    setCreateImagePreview(null);
+  };
+
+  const handleSectionChange = (newSection: UserBannerSection) => {
+    const count = driverBanners.filter((b) => b.section === newSection).length;
+    setCreateForm((prev) => ({
+      ...prev,
+      section: newSection,
+      order: count + 1,
+    }));
+  };
+
+  const handleModalFileSelect = (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    const file = files[0];
+    if (!file.type.startsWith('image/')) {
+      toast.error('Images Only Allowed', 'Please select a valid image file (PNG, JPG, WEBP, GIF).');
+      return;
+    }
+    if (createImagePreview && createImagePreview.startsWith('blob:')) {
+      URL.revokeObjectURL(createImagePreview);
+    }
+    setCreateImageFile(file);
+    setCreateImagePreview(URL.createObjectURL(file));
+    if (!createForm.title.trim()) {
+      setCreateForm((prev) => ({
+        ...prev,
+        title: file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' '),
+      }));
+    }
+  };
+
+  const handleCreateSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!createForm.title.trim()) {
+      toast.error('Banner Name Required', 'Please enter a name for the driver banner.');
       return;
     }
 
-    const { success, count } = await uploadMultipleImages(activeSection, filesArray, 'driver');
-    if (success) {
-      toast.success(
-        'Driver Banner Uploaded',
-        `Added ${count} banner image${count > 1 ? 's' : ''} to Driver ${activeSection === 'intro_screen'
-          ? 'Intro Screen'
-          : activeSection === 'home_hero'
-            ? 'Homepage Hero Surge'
-            : 'Homepage Middle Feed'
-        }.`
-      );
+    if (!createImageFile) {
+      toast.error('Image Required', 'Please select an image file to upload.');
+      return;
     }
+
+    const res = await createBanner({
+      appType: 'driver',
+      section: createForm.section,
+      title: createForm.title.trim(),
+      order: Number(createForm.order) || 1,
+      file: createImageFile,
+      actionUrl: createForm.actionUrl.trim(),
+    });
+
+    if (res.success) {
+      toast.success(
+        'Driver Banner Created',
+        `"${createForm.title}" added to Driver ${createForm.section === 'intro_screen'
+          ? 'Intro Screen'
+          : createForm.section === 'home_hero'
+            ? 'Homepage Hero'
+            : 'Homepage Middle Feed'
+        } at position #${createForm.order}.`
+      );
+      closeCreateModal();
+    } else {
+      toast.error('Upload Failed', res.error || 'Failed to create driver banner.');
+    }
+  };
+
+  // Handle files selected directly (strictly images only)
+  const handleFiles = async (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    const file = fileList[0];
+    if (!file.type.startsWith('image/')) {
+      toast.error(
+        'Images Only Allowed',
+        `File "${file.name}" is not an image. Only PNG, JPG, JPEG, WEBP, and GIF formats are accepted.`
+      );
+      return;
+    }
+    openCreateModal(file);
   };
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragOver(false);
-    handleFiles(e.dataTransfer.files);
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      const file = e.dataTransfer.files[0];
+      if (!file.type.startsWith('image/')) {
+        toast.error('Images Only Allowed', 'Please select a valid image file (PNG, JPG, WEBP, GIF).');
+        return;
+      }
+      openCreateModal(file);
+    }
   };
 
   const handleEditSubmit = async (e: React.FormEvent) => {
@@ -346,7 +456,7 @@ export default function DriverBannersView() {
                 }}
                 onDragLeave={() => setIsDragOver(false)}
                 onDrop={handleDrop}
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() => openCreateModal()}
                 className={`border-2 border-dashed rounded-2xl p-8 sm:p-12 text-center cursor-pointer transition-all my-3 flex flex-col items-center justify-center ${isDragOver
                   ? 'border-amber-600 bg-amber-50/50 scale-[1.01]'
                   : 'border-stone-200 bg-stone-50/30 hover:bg-amber-50/20 hover:border-amber-700/60'
@@ -366,10 +476,10 @@ export default function DriverBannersView() {
                 </div>
 
                 <h3 className="text-base font-bold text-slate-900">
-                  Drop driver banner images here
+                  Drop driver banner image here
                 </h3>
                 <p className="text-xs text-slate-400 mt-1 mb-4">
-                  or choose files from your computer to upload directly to Driver App
+                  or click to configure name, position, screen & upload
                 </p>
 
                 {/* Solid Dark Green Button */}
@@ -377,19 +487,13 @@ export default function DriverBannersView() {
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    fileInputRef.current?.click();
+                    openCreateModal();
                   }}
                   disabled={isUploading}
                   className="bg-[#0b2920] hover:bg-[#064233] text-white text-xs md:text-sm font-semibold px-6 py-2.5 rounded-lg shadow-sm transition-all cursor-pointer flex items-center gap-2 disabled:opacity-60"
                 >
-                  {isUploading ? (
-                    <>
-                      <RotateCcw className="w-4 h-4 animate-spin" />
-                      <span>Uploading driver images...</span>
-                    </>
-                  ) : (
-                    <span>Select images</span>
-                  )}
+                  <Plus className="w-4 h-4" />
+                  <span>Add Driver Banner</span>
                 </button>
 
                 <div className="mt-4 flex flex-col items-center gap-0.5">
@@ -401,14 +505,6 @@ export default function DriverBannersView() {
                   </span>
                 </div>
               </div>
-            </div>
-
-            <div className="text-[11px] text-slate-500 pt-3 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 mt-2">
-              <span>Target placement: <strong>{sectionMeta.desc}</strong></span>
-              <span className="font-mono font-bold text-amber-900 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-                📐 {sectionMeta.sizeSpec}
-              </span>
-              <span className="font-medium text-amber-800">Driver App API Sync</span>
             </div>
           </div>
 
@@ -457,9 +553,14 @@ export default function DriverBannersView() {
 
                       {/* Metadata */}
                       <div className="min-w-0 flex-1">
-                        <h4 className="text-sm font-bold text-slate-900 truncate">
-                          Slide #{banner.order}
-                        </h4>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 bg-amber-50 text-amber-900 rounded font-mono border border-amber-200">
+                            #{banner.order}
+                          </span>
+                          <h4 className="text-sm font-bold text-slate-900 truncate">
+                            {banner.title || `Driver Slide #${banner.order}`}
+                          </h4>
+                        </div>
                         <p className="text-[11px] text-slate-400 mt-0.5 truncate font-mono">
                           {banner.actionUrl ? `Action: ${banner.actionUrl}` : filename}
                         </p>
@@ -564,6 +665,298 @@ export default function DriverBannersView() {
                   className="px-4 py-2 bg-[#0b2920] text-white text-xs font-bold rounded-xl shadow-xs disabled:opacity-50 cursor-pointer"
                 >
                   Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* CREATE / UPLOAD DRIVER BANNER MODAL */}
+      {isCreateModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-stone-200 animate-in zoom-in-95 duration-200 my-8">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center font-bold">
+                  <Plus className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-slate-900 leading-tight">
+                    Add Driver Banner
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    Configure banner name, driver screen, position, and image upload.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={closeCreateModal}
+                className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-stone-100 transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateSubmit} className="mt-4 space-y-4">
+              {/* 1. Name of Banner */}
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-800 flex items-center justify-between">
+                  <span>Banner Name *</span>
+                  <span className="text-[11px] font-normal text-slate-400">Driver app identifier</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Weekend Surge Bonus or Driver Insurance Benefit"
+                  value={createForm.title}
+                  onChange={(e) => setCreateForm({ ...createForm, title: e.target.value })}
+                  className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-stone-200 rounded-xl focus:ring-2 focus:ring-[#0b2920] focus:outline-none transition-all"
+                />
+              </div>
+
+              {/* 2. Target Screen */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-800">
+                  Select Screen *
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {/* Intro Screen */}
+                  {/* <button
+                    type="button"
+                    onClick={() => handleSectionChange('intro_screen')}
+                    className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${createForm.section === 'intro_screen'
+                      ? 'bg-amber-50/80 border-amber-600 ring-2 ring-amber-600/30'
+                      : 'border-stone-200 hover:border-stone-300 bg-stone-50/40'
+                      }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <Smartphone className={`w-4 h-4 ${createForm.section === 'intro_screen' ? 'text-amber-700' : 'text-slate-400'}`} />
+                      {createForm.section === 'intro_screen' && (
+                        <Check className="w-3.5 h-3.5 text-amber-700" />
+                      )}
+                    </div>
+                    <div className="mt-2">
+                      <p className="text-xs font-bold text-slate-900 leading-tight">Intro Screen</p>
+                      <p className="text-[10px] text-slate-500 font-mono mt-0.5">1000 × 667</p>
+                    </div>
+                  </button> */}
+
+                  {/* Driver Home Hero */}
+                  {/* <button
+                    type="button"
+                    onClick={() => handleSectionChange('home_hero')}
+                    className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${createForm.section === 'home_hero'
+                        ? 'bg-amber-50/80 border-amber-600 ring-2 ring-amber-600/30'
+                        : 'border-stone-200 hover:border-stone-300 bg-stone-50/40'
+                      }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <Layers className={`w-4 h-4 ${createForm.section === 'home_hero' ? 'text-amber-700' : 'text-slate-400'}`} />
+                      {createForm.section === 'home_hero' && (
+                        <Check className="w-3.5 h-3.5 text-amber-700" />
+                      )}
+                    </div>
+                    <div className="mt-2">
+                      <p className="text-xs font-bold text-slate-900 leading-tight">Top Hero</p>
+                      <p className="text-[10px] text-slate-500 font-mono mt-0.5">717 × 297</p>
+                    </div>
+                  </button> */}
+
+                  {/* Driver Middle Feed */}
+                  {/* <button
+                    type="button"
+                    onClick={() => handleSectionChange('home_middle')}
+                    className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${createForm.section === 'home_middle'
+                        ? 'bg-amber-50/80 border-amber-600 ring-2 ring-amber-600/30'
+                        : 'border-stone-200 hover:border-stone-300 bg-stone-50/40'
+                      }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <Sparkles className={`w-4 h-4 ${createForm.section === 'home_middle' ? 'text-amber-700' : 'text-slate-400'}`} />
+                      {createForm.section === 'home_middle' && (
+                        <Check className="w-3.5 h-3.5 text-amber-700" />
+                      )}
+                    </div>
+                    <div className="mt-2">
+                      <p className="text-xs font-bold text-slate-900 leading-tight">Middle Feed</p>
+                      <p className="text-[10px] text-slate-500 font-mono mt-0.5">300 × 300</p>
+                    </div>
+                  </button> */}
+                </div>
+              </div>
+
+              {/* 3. Position (Order) & Action URL */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-xs font-bold text-slate-800 flex items-center justify-between">
+                    <span>Position (Order) *</span>
+                    <span className="text-[10.5px] font-mono text-amber-800 font-semibold">
+                      Slide #{createForm.order}
+                    </span>
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    required
+                    value={createForm.order}
+                    onChange={(e) =>
+                      setCreateForm({
+                        ...createForm,
+                        order: Math.max(1, parseInt(e.target.value) || 1),
+                      })
+                    }
+                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-stone-200 rounded-xl focus:ring-2 focus:ring-[#0b2920] focus:outline-none font-mono"
+                  />
+                  <span className="text-[10px] text-slate-400 block">
+                    Display position (1 = First slide)
+                  </span>
+                </div>
+
+                {/* <div className="space-y-1">
+                  <label className="text-xs font-bold text-slate-800">
+                    Driver Action Route (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. /driver-incentives"
+                    value={createForm.actionUrl}
+                    onChange={(e) => setCreateForm({ ...createForm, actionUrl: e.target.value })}
+                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-stone-200 rounded-xl focus:ring-2 focus:ring-[#0b2920] focus:outline-none font-mono"
+                  />
+                  <span className="text-[10px] text-slate-400 block">
+                    Route opened when driver clicks banner
+                  </span>
+                </div> */}
+              </div>
+
+              {/* 4. Banner Image (Compact File Upload Only) */}
+              <div className="space-y-1.5 pt-1 border-t border-slate-100">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-slate-800">
+                    Banner Image *
+                  </label>
+                  <span className="text-[10px] font-mono font-semibold text-amber-900 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                    📐 {createForm.section === 'intro_screen' ? '1000 × 667 px' : createForm.section === 'home_hero' ? '717 × 297 px' : '300 × 300 px'}
+                  </span>
+                </div>
+
+                <input
+                  type="file"
+                  ref={modalFileInputRef}
+                  accept="image/png, image/jpeg, image/jpg, image/webp, image/gif"
+                  onChange={(e) => handleModalFileSelect(e.target.files)}
+                  className="hidden"
+                />
+
+                {createImagePreview ? (
+                  <div className="border border-stone-200 rounded-xl p-2 bg-stone-50/70 flex items-center gap-3">
+                    <img
+                      src={createImagePreview}
+                      alt="Banner Preview"
+                      className="w-16 h-11 rounded-lg object-cover border border-stone-200 bg-slate-900 shrink-0"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-bold text-slate-900 truncate">
+                        {createImageFile?.name || 'Selected image'}
+                      </p>
+                      <p className="text-[10px] text-slate-400 font-mono mt-0.5">
+                        {createImageFile ? `${(createImageFile.size / 1024).toFixed(1)} KB` : ''}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => modalFileInputRef.current?.click()}
+                        className="text-xs font-semibold px-2.5 py-1 bg-white border border-stone-200 hover:border-stone-300 rounded-lg text-slate-700 hover:text-slate-900 shadow-2xs cursor-pointer"
+                      >
+                        Change
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCreateImageFile(null);
+                          setCreateImagePreview(null);
+                        }}
+                        className="text-xs font-semibold px-2 py-1 text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setIsModalDragOver(true);
+                    }}
+                    onDragLeave={() => setIsModalDragOver(false)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setIsModalDragOver(false);
+                      handleModalFileSelect(e.dataTransfer.files);
+                    }}
+                    onClick={() => modalFileInputRef.current?.click()}
+                    className={`border border-dashed rounded-xl px-3.5 py-2.5 cursor-pointer transition-all flex items-center justify-between gap-3 ${isModalDragOver
+                      ? 'border-amber-600 bg-amber-50/60'
+                      : 'border-stone-300 hover:border-amber-600/70 bg-stone-50/50 hover:bg-amber-50/20'
+                      }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-8 h-8 rounded-lg bg-white border border-stone-200 flex items-center justify-center text-amber-800 shadow-2xs shrink-0">
+                        <UploadCloud className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-slate-800 truncate">
+                          Choose image file or drag here
+                        </p>
+                        <p className="text-[10px] text-slate-400 font-mono">
+                          PNG, JPG, WEBP, GIF (Max 10 MB)
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        modalFileInputRef.current?.click();
+                      }}
+                      className="px-3 py-1 bg-white hover:bg-stone-50 border border-stone-200 hover:border-stone-300 rounded-lg text-xs font-semibold text-slate-700 shadow-2xs shrink-0 cursor-pointer"
+                    >
+                      Browse
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Modal Actions */}
+              <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={closeCreateModal}
+                  className="px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isUploading}
+                  className="px-5 py-2.5 bg-[#0b2920] hover:bg-[#064233] text-white text-xs font-bold rounded-xl shadow-xs disabled:opacity-50 cursor-pointer flex items-center gap-2 transition-all"
+                >
+                  {isUploading ? (
+                    <>
+                      <RotateCcw className="w-3.5 h-3.5 animate-spin" />
+                      <span>Saving Banner...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Check className="w-3.5 h-3.5" />
+                      <span>Upload Banner</span>
+                    </>
+                  )}
                 </button>
               </div>
             </form>

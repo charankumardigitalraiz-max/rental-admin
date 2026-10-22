@@ -115,6 +115,16 @@ interface BannerStoreState {
   closePreview: () => void;
 
   fetchBanners: (appType?: BannerAppType, section?: UserBannerSection) => Promise<void>;
+  createBanner: (data: {
+    appType?: BannerAppType;
+    section: UserBannerSection;
+    title: string;
+    order?: number;
+    file?: File | null;
+    imageUrl?: string;
+    subtitle?: string;
+    actionUrl?: string;
+  }) => Promise<{ success: boolean; error?: string }>;
   uploadMultipleImages: (section: UserBannerSection, files: File[], overrideAppType?: BannerAppType) => Promise<{ success: boolean; count: number }>;
   addSingleBannerUrl: (section: UserBannerSection, imageUrl: string, title?: string, subtitle?: string, actionUrl?: string, overrideAppType?: BannerAppType) => Promise<boolean>;
   updateBanner: (id: string, data: Partial<BannerItem>) => Promise<boolean>;
@@ -157,6 +167,91 @@ export const useBannerStore = create<BannerStoreState>((set, get) => ({
       console.warn('API error, using active state:', err);
     } finally {
       set({ isLoading: false });
+    }
+  },
+
+  createBanner: async ({ appType, section, title, order, file, imageUrl, subtitle, actionUrl }) => {
+    set({ isUploading: true });
+    const targetAppType = appType || get().activeAppType || 'user';
+    try {
+      if (file) {
+        const formData = new FormData();
+        formData.append('appType', targetAppType);
+        formData.append('section', section);
+        if (title) formData.append('title', title);
+        if (order !== undefined && order !== null) {
+          formData.append('order', String(order));
+        }
+        if (subtitle) formData.append('subtitle', subtitle);
+        if (actionUrl) formData.append('actionUrl', actionUrl);
+        formData.append('images', file);
+
+        const res = await fetch('/api/admin/banners', {
+          method: 'POST',
+          body: formData,
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error || 'Failed to upload banner');
+        }
+
+        const resData = await res.json();
+        if (resData.success && Array.isArray(resData.banners) && resData.banners.length > 0) {
+          set((state) => ({
+            banners: [...state.banners, ...resData.banners],
+          }));
+          return { success: true };
+        }
+      } else if (imageUrl) {
+        const res = await fetch('/api/admin/banners', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            appType: targetAppType,
+            section,
+            title,
+            order,
+            imageUrl,
+            subtitle,
+            actionUrl,
+          }),
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error || 'Failed to create banner');
+        }
+
+        const resData = await res.json();
+        if (resData.success && resData.banner) {
+          set((state) => ({
+            banners: [...state.banners, resData.banner],
+          }));
+          return { success: true };
+        }
+      }
+      return { success: false, error: 'No image provided' };
+    } catch (err: any) {
+      console.warn('API error, using local fallback:', err);
+      const localItem: BannerItem = {
+        id: `local-${Date.now()}`,
+        _id: `local-${Date.now()}`,
+        appType: targetAppType,
+        section,
+        title: title || '',
+        subtitle: subtitle || '',
+        imageUrl: file ? URL.createObjectURL(file) : (imageUrl || ''),
+        actionUrl: actionUrl || '',
+        order: order || (get().banners.filter((b) => b.section === section && (!b.appType || b.appType === targetAppType)).length + 1),
+        isActive: true,
+      };
+      set((state) => ({
+        banners: [...state.banners, localItem],
+      }));
+      return { success: true };
+    } finally {
+      set({ isUploading: false });
     }
   },
 

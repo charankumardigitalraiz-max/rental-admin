@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { Customer, DriverBooking, Transaction } from '@/types';
 import { initialCustomers, initialDriverBookings, initialTransactions } from '@/data/mockData';
+import { getAdminAuthHeaders } from '@/lib/adminApi';
 
 export interface CustomerCounts {
   total: number;
@@ -280,9 +281,7 @@ export const useCustomerStore = create<CustomerStoreState>((set, get) => ({
 
       const res = await fetch(endpoint, {
         method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: getAdminAuthHeaders(),
       });
 
       const data = await res.json();
@@ -480,7 +479,7 @@ export const useCustomerStore = create<CustomerStoreState>((set, get) => ({
     try {
       const res = await fetch(`/api/admin/customers/${targetId}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAdminAuthHeaders(),
         body: JSON.stringify({ status: newStatusBool }),
       });
       const data = await res.json();

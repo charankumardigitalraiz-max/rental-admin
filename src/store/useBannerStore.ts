@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { BannerItem, UserBannerSection, BannerAppType } from '@/types';
+import { getAdminAuthHeaders } from '@/lib/adminApi';
 
 const INITIAL_USER_BANNERS: BannerItem[] = [
   // 1. Intro Screen
@@ -157,7 +158,9 @@ export const useBannerStore = create<BannerStoreState>((set, get) => ({
     const targetAppType = overrideAppType || get().activeAppType || 'user';
     set({ isLoading: true });
     try {
-      const res = await fetch(`/api/admin/banners?appType=${targetAppType}`);
+      const res = await fetch(`/api/admin/banners?appType=${targetAppType}`, {
+        headers: getAdminAuthHeaders(),
+      });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (data.success && Array.isArray(data.banners)) {
@@ -188,6 +191,7 @@ export const useBannerStore = create<BannerStoreState>((set, get) => ({
 
         const res = await fetch('/api/admin/banners', {
           method: 'POST',
+          headers: getAdminAuthHeaders({}, true),
           body: formData,
         });
 
@@ -206,7 +210,7 @@ export const useBannerStore = create<BannerStoreState>((set, get) => ({
       } else if (imageUrl) {
         const res = await fetch('/api/admin/banners', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: getAdminAuthHeaders(),
           body: JSON.stringify({
             appType: targetAppType,
             section,
@@ -368,7 +372,7 @@ export const useBannerStore = create<BannerStoreState>((set, get) => ({
     try {
       const res = await fetch(`/api/admin/banners/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAdminAuthHeaders(),
         body: JSON.stringify(data),
       });
 
@@ -398,7 +402,10 @@ export const useBannerStore = create<BannerStoreState>((set, get) => ({
 
   deleteBanner: async (id) => {
     try {
-      await fetch(`/api/admin/banners/${id}`, { method: 'DELETE' });
+      await fetch(`/api/admin/banners/${id}`, {
+        method: 'DELETE',
+        headers: getAdminAuthHeaders(),
+      });
       set((state) => ({
         banners: state.banners.filter((b) => b.id !== id && b._id !== id),
       }));
@@ -426,7 +433,7 @@ export const useBannerStore = create<BannerStoreState>((set, get) => ({
     try {
       await fetch(`/api/admin/banners/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAdminAuthHeaders(),
         body: JSON.stringify({ isActive: nextActive }),
       });
       return true;
@@ -468,7 +475,7 @@ export const useBannerStore = create<BannerStoreState>((set, get) => ({
     try {
       await fetch('/api/admin/banners', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAdminAuthHeaders(),
         body: JSON.stringify({
           action: 'reorder',
           items: [

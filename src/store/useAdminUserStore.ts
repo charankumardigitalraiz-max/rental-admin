@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { AdminUser } from '@/types';
 import { useRentalStore } from './useRentalStore';
+import { getAdminAuthHeaders } from '@/lib/adminApi';
 
 export interface AdminUserCounts {
   totalStaff: number;
@@ -77,7 +78,7 @@ export const useAdminUserStore = create<AdminUserStoreState>((set, get) => ({
 
       const res = await fetch(`/api/admin/admin-users?${q.toString()}`, {
         method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAdminAuthHeaders(),
       });
 
       const json = await res.json();
@@ -112,7 +113,7 @@ export const useAdminUserStore = create<AdminUserStoreState>((set, get) => ({
     try {
       const res = await fetch('/api/admin/admin-users', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAdminAuthHeaders(),
         body: JSON.stringify(data),
       });
 
@@ -153,7 +154,7 @@ export const useAdminUserStore = create<AdminUserStoreState>((set, get) => ({
     try {
       const res = await fetch(`/api/admin/admin-users/${encodeURIComponent(id)}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAdminAuthHeaders(),
         body: JSON.stringify(data),
       });
 
@@ -202,7 +203,7 @@ export const useAdminUserStore = create<AdminUserStoreState>((set, get) => ({
 
       const res = await fetch(`/api/admin/admin-users/${encodeURIComponent(id)}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAdminAuthHeaders(),
         body: JSON.stringify({ status: nextStatus }),
       });
 
@@ -236,7 +237,7 @@ export const useAdminUserStore = create<AdminUserStoreState>((set, get) => ({
     try {
       const res = await fetch(`/api/admin/admin-users/${encodeURIComponent(id)}`, {
         method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAdminAuthHeaders(),
       });
 
       const json = await res.json();

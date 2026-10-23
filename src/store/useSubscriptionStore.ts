@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { SubscriptionPlan } from '@/types';
 import { useRentalStore } from './useRentalStore';
+import { getAdminAuthHeaders } from '@/lib/adminApi';
 
 export interface SubscriptionCounts {
   total: number;
@@ -99,7 +100,9 @@ export const useSubscriptionStore = create<SubscriptionStoreState>((set, get) =>
       if (params?.page) query.append('page', String(params.page));
       if (params?.limit) query.append('limit', String(params.limit));
 
-      const res = await fetch(`/api/admin/subscription-plans?${query.toString()}`);
+      const res = await fetch(`/api/admin/subscription-plans?${query.toString()}`, {
+        headers: getAdminAuthHeaders(),
+      });
       const json = await res.json();
 
       if (res.ok && json.success && Array.isArray(json.data)) {
@@ -130,7 +133,9 @@ export const useSubscriptionStore = create<SubscriptionStoreState>((set, get) =>
 
   fetchSubscriptionPlanById: async (id: string) => {
     try {
-      const res = await fetch(`/api/admin/subscription-plans/${id}`);
+      const res = await fetch(`/api/admin/subscription-plans/${id}`, {
+        headers: getAdminAuthHeaders(),
+      });
       const json = await res.json();
 
       if (res.ok && json.success && json.data) {
@@ -170,7 +175,7 @@ export const useSubscriptionStore = create<SubscriptionStoreState>((set, get) =>
 
       const res = await fetch('/api/admin/subscription-plans', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAdminAuthHeaders(),
         body: JSON.stringify(formattedPayload),
       });
 
@@ -233,7 +238,7 @@ export const useSubscriptionStore = create<SubscriptionStoreState>((set, get) =>
 
       const res = await fetch(`/api/admin/subscription-plans/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAdminAuthHeaders(),
         body: JSON.stringify(formattedPayload),
       });
 
@@ -283,7 +288,7 @@ export const useSubscriptionStore = create<SubscriptionStoreState>((set, get) =>
     try {
       const res = await fetch(`/api/admin/subscription-plans/${planId}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAdminAuthHeaders(),
         body: JSON.stringify({ status: newStatus === 'Active' }),
       });
 
@@ -320,6 +325,7 @@ export const useSubscriptionStore = create<SubscriptionStoreState>((set, get) =>
     try {
       const res = await fetch(`/api/admin/subscriptions/${id}`, {
         method: 'DELETE',
+        headers: getAdminAuthHeaders(),
       });
 
       const json = await res.json();

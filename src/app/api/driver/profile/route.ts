@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
 import connectToDatabase from "@/lib/mongodb";
 import Driver from "@/models/driver";
@@ -108,6 +108,30 @@ export async function GET(req: NextRequest) {
 
         const driverObj = typeof driver.toObject === "function" ? driver.toObject() : driver;
 
+        // Document aliases and normalization
+        const aadhaarNumber = driverObj.aadhaarNumber || driverObj.aadhaar || "";
+        const aadhaarCardFront = driverObj.aadhaarCardFront || driverObj.aadhaarFront || driverObj.aadhaarCardImage || "";
+        const aadhaarCardBack = driverObj.aadhaarCardBack || driverObj.aadhaarBack || "";
+        const drivingLicense = driverObj.drivingLicense || driverObj.licenseImage || "";
+        const licenseNumber = driverObj.licenseNumber || "";
+        const pancard = driverObj.pancard || driverObj.panCard || driverObj.panImage || "";
+        const pancardNumber = driverObj.pancardNumber || driverObj.panNumber || "";
+        const selfie = driverObj.selfie || driverObj.profilePicture || driverObj.avatar || "";
+
+        const documents = {
+            aadhaarNumber,
+            aadhaarCardFront,
+            aadhaarCardBack,
+            aadhaarCardImage: aadhaarCardFront,
+            drivingLicense,
+            licenseNumber,
+            pancard,
+            pancardNumber,
+            passport: driverObj.passport || "",
+            passportId: driverObj.passportId || "",
+            selfie,
+        };
+
         return NextResponse.json(
             {
                 success: true,
@@ -115,9 +139,9 @@ export async function GET(req: NextRequest) {
                 data: {
                     ...driverObj,
                     id: driverObj._id?.toString(),
+                    documents,
                     hasSubscription,
                     activeSubscription,
-                    // allSubscriptions: subscriptions.map(formatSubscription),
                 },
             },
             { status: 200 }
@@ -191,10 +215,33 @@ export async function PUT(req: NextRequest) {
             "passbookImage",
             "isOnline",
             "fcmToken",
+            "aadhaarNumber",
             "aadhaarCardFront",
             "aadhaarCardBack",
             "drivingLicense",
+            "licenseNumber",
+            "pancard",
+            "pancardNumber",
+            "passport",
+            "passportId",
         ];
+
+        // Support nested documents or aliases
+        if (body.documents && typeof body.documents === "object") {
+            Object.assign(body, {
+                aadhaarNumber: body.documents.aadhaarNumber || body.documents.aadharNumber || body.documents.aadhaar,
+                aadhaarCardFront: body.documents.aadhaarCardFront || body.documents.aadhaarFront || body.documents.aadhaar || body.documents.aadhar,
+                aadhaarCardBack: body.documents.aadhaarCardBack || body.documents.aadhaarBack,
+                drivingLicense: body.documents.drivingLicense || body.documents.license,
+                pancard: body.documents.pancard || body.documents.pan,
+                pancardNumber: body.documents.pancardNumber || body.documents.panNumber,
+                selfie: body.documents.selfie || body.documents.photo,
+            });
+        }
+
+        // Support alias: aadhar -> aadhaar
+        if (body.aadharNumber && !body.aadhaarNumber) body.aadhaarNumber = body.aadharNumber;
+        if (body.aadhaarCardImage && !body.aadhaarCardFront) body.aadhaarCardFront = body.aadhaarCardImage;
 
         allowedUpdates.forEach((field) => {
             if (body[field] !== undefined) {

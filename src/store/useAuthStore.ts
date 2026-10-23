@@ -82,6 +82,10 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
         };
 
         if (typeof window !== 'undefined') {
+          if (data.token) {
+            localStorage.setItem('admin_token', data.token);
+            localStorage.setItem('token', data.token);
+          }
           localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authUser));
         }
 
@@ -139,6 +143,8 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
     if (typeof window !== 'undefined') {
       localStorage.removeItem(AUTH_STORAGE_KEY);
       localStorage.removeItem('admin_fcm_token');
+      localStorage.removeItem('admin_token');
+      localStorage.removeItem('token');
     }
     set({ user: null, isAuthenticated: false });
   },

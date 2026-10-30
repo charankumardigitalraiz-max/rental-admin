@@ -23,6 +23,14 @@ export async function GET(request: NextRequest) {
           one_way: {
             morningHours: { hours: 4, timeRange: "06:00-18:00", customerPrice: 400, driverPrice: 320 },
             nightHours: { hours: 4, timeRange: "18:00-06:00", customerPrice: 500, driverPrice: 400 },
+            returnVehicles: [
+              { id: "ret-bus", name: "Public Bus (RTC / City Bus)", type: "bus", price: 80, description: "Driver returns via local transit or RTC bus service", isActive: true },
+              { id: "ret-metro", name: "Metro / Local Train", type: "train", price: 60, description: "Fast suburban transit or metro train token allowance", isActive: true },
+              { id: "ret-auto", name: "Auto Rickshaw (3-Wheeler)", type: "auto", price: 150, description: "Quick last-mile auto fare back to city center or hub", isActive: true },
+              { id: "ret-cab", name: "Cab / Taxi (Hatchback/Sedan)", type: "cab", price: 350, description: "Comfortable taxi return for driver", isActive: true },
+              { id: "ret-bike", name: "Bike Taxi (Rapido / Moto)", type: "bike", price: 120, description: "Single passenger fast bike ride back", isActive: true },
+              { id: "ret-owner", name: "Owner Return Drop-Off", type: "owner_drop", price: 0, description: "Vehicle owner personally drops or arranges free return for the driver", isActive: true },
+            ],
           },
           round_trip: {
             morningHours: { hours: 8, timeRange: "06:00-18:00", customerPrice: 800, driverPrice: 650 },
@@ -36,6 +44,13 @@ export async function GET(request: NextRequest) {
             driverPrice: 1200,
             morningHours: { hours: 12, timeRange: "06:00-18:00", customerPrice: 1500, driverPrice: 1200 },
             nightHours: { hours: 12, timeRange: "18:00-06:00", customerPrice: 1800, driverPrice: 1450 },
+            returnVehicles: [
+              { id: "ret-out-bus", name: "Intercity Express Bus (RTC / Private Sleeper)", type: "bus", price: 450, description: "Driver returns via intercity RTC express or private sleeper bus", isActive: true },
+              { id: "ret-out-train", name: "Intercity Express / Superfast Train", type: "train", price: 350, description: "Suburban or intercity express train ticket allowance", isActive: true },
+              { id: "ret-out-cab", name: "Intercity Taxi / Cab", type: "cab", price: 1500, description: "Direct outstation one-way cab return allowance for driver", isActive: true },
+              { id: "ret-out-shared", name: "Shared Intercity Cab / Cruiser", type: "cab", price: 600, description: "Shared taxi or pooled transport return from outstation hub", isActive: true },
+              { id: "ret-out-owner", name: "Owner Outstation Return Drop-Off", type: "owner_drop", price: 0, description: "Vehicle owner arranges bus/train ticket or personal return transportation", isActive: true },
+            ],
           },
           round_trip: {
             day: 1,

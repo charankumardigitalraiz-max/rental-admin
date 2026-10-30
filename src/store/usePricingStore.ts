@@ -12,10 +12,88 @@ export interface TimePricingTier {
   chargeType?: string;
 }
 
+export interface ReturnVehicleOption {
+  id: string;
+  name: string;
+  type: 'bus' | 'train' | 'cab' | 'auto' | 'bike' | 'owner_drop' | 'other';
+  price: number;
+  description?: string;
+  isActive: boolean;
+}
+
+export const defaultReturnVehicles: ReturnVehicleOption[] = [
+  {
+    id: 'ret-bus',
+    name: 'Public Bus (RTC / City Bus)',
+    type: 'bus',
+    price: 80,
+    description: 'Driver returns via local transit or RTC bus service',
+    isActive: true,
+  },
+  {
+    id: 'ret-metro',
+    name: 'Metro / Local Train',
+    type: 'train',
+    price: 60,
+    description: 'Fast suburban transit or metro train token allowance',
+    isActive: true,
+  },
+  {
+    id: 'ret-auto',
+    name: 'Auto Rickshaw (3-Wheeler)',
+    type: 'auto',
+    price: 150,
+    description: 'Quick last-mile auto fare back to city center or hub',
+    isActive: true,
+  },
+  {
+    id: 'ret-cab',
+    name: 'Cab / Taxi (Hatchback/Sedan)',
+    type: 'cab',
+    price: 350,
+    description: 'Comfortable taxi return for driver',
+    isActive: true,
+  },
+  {
+    id: 'ret-bike',
+    name: 'Bike Taxi (Rapido / Moto)',
+    type: 'bike',
+    price: 120,
+    description: 'Single passenger fast bike ride back',
+    isActive: true,
+  },
+  {
+    id: 'ret-owner',
+    name: 'Owner Return Drop-Off',
+    type: 'owner_drop',
+    price: 0,
+    description: 'Vehicle owner personally drops or arranges free return for the driver',
+    isActive: true,
+  },
+];
+
+export const defaultLocalReturnVehicleList: string[] = [
+  'Public Bus',
+  'Metro / Local Train',
+  'Auto Rickshaw',
+  'Cab / Taxi',
+  'Bike Taxi',
+  'Owner Return Drop-Off',
+];
+
+export const defaultOutstationReturnVehicleList: string[] = [
+  'Intercity Express Bus',
+  'Express / Superfast Train',
+  'Intercity Cab / Taxi',
+  'Shared Intercity Cab',
+  'Owner Outstation Return Drop-Off',
+];
+
 export interface LocalPricingTiers {
   one_way: {
     morningHours: TimePricingTier;
     nightHours: TimePricingTier;
+    returnVehicles?: string[];
   };
   round_trip: {
     morningHours: TimePricingTier;
@@ -30,6 +108,7 @@ export interface OutstationPricingTiers {
     driverPrice: number;
     morningHours: TimePricingTier;
     nightHours: TimePricingTier;
+    returnVehicles?: string[];
   };
   round_trip: {
     day: number;
@@ -65,6 +144,7 @@ export const defaultDriverPricingData: DriverPricingData = {
         customerPrice: 500,
         driverPrice: 400,
       },
+      returnVehicles: defaultLocalReturnVehicleList,
     },
     round_trip: {
       morningHours: {
@@ -98,6 +178,7 @@ export const defaultDriverPricingData: DriverPricingData = {
         customerPrice: 1800,
         driverPrice: 1450,
       },
+      returnVehicles: defaultOutstationReturnVehicleList,
     },
     round_trip: {
       day: 1,
@@ -192,6 +273,27 @@ export const usePricingStore = create<PricingStoreState>((set, get) => ({
         // Ensure valletparking fallback if not yet configured in DB
         if (!current.valletparking) {
           current.valletparking = defaultDriverPricingData.valletparking;
+        }
+
+        const normalizeVehicles = (arr: any[] | undefined, fallback: string[]): string[] => {
+          if (!arr || !Array.isArray(arr) || arr.length === 0) return fallback;
+          return arr
+            .map((item) => (typeof item === 'string' ? item : item?.name || ''))
+            .filter((s) => typeof s === 'string' && s.trim().length > 0);
+        };
+
+        if (current.local && current.local.one_way) {
+          current.local.one_way.returnVehicles = normalizeVehicles(
+            current.local.one_way.returnVehicles,
+            defaultLocalReturnVehicleList
+          );
+        }
+
+        if (current.outstation && current.outstation.one_way) {
+          current.outstation.one_way.returnVehicles = normalizeVehicles(
+            current.outstation.one_way.returnVehicles,
+            defaultOutstationReturnVehicleList
+          );
         }
 
         set({

@@ -62,7 +62,14 @@ export default function DashboardView() {
   // Metrics from unified API
   const totalBookings = stats?.totalBookings ?? 0;
   const totalDriverBookings = stats?.totalDriverBookings ?? 0;
+  const totalDtoDBookings = stats?.totalDtoDBookings ?? 0;
+  const activeDtoDBookings = stats?.activeDtoDBookings ?? 0;
+  const completedDtoDBookings = stats?.completedDtoDBookings ?? 0;
   const totalValetBookings = stats?.totalValetBookings ?? 0;
+  const completedValetBookings = stats?.completedValetBookings ?? 0;
+  const activeValetBookings = stats?.activeValetBookings ?? 0;
+  const availableValetStaffCount = stats?.availableValetStaffCount ?? 0;
+  const assignedValetStaffCount = stats?.assignedValetStaffCount ?? 0;
 
   const activeDriverTrips = stats?.activeDriverTrips ?? 0;
   const localDriverBookings = stats?.localDriverBookings ?? 0;
@@ -74,56 +81,159 @@ export default function DashboardView() {
 
   const totalGrossRevenue = stats?.totalGrossRevenue ?? 0;
   const totalPlatformCommission = stats?.totalPlatformCommission ?? 0;
+  const totalBookingCollection = stats?.totalBookingCollection ?? totalGrossRevenue;
+  const totalDriverBookingCollection = stats?.totalDriverBookingCollection ?? 0;
+  const totalValetBookingCollection = stats?.totalValetBookingCollection ?? 0;
+  const totalDtoDBookingCollection = stats?.totalDtoDBookingCollection ?? 0;
   const revenueGrowthText = stats?.revenueGrowthText ?? '+16.4% this month';
 
+  const activeSubscribedDrivers = stats?.activeSubscribedDrivers ?? 0;
+  const expiringSoonSubscribedDrivers = stats?.expiringSoonSubscribedDrivers ?? 0;
+  const expiredSubscribedDrivers = stats?.expiredSubscribedDrivers ?? 0;
   const totalSubscriptions = stats?.totalSubscriptions ?? 0;
 
-  const statsMetrics = [
+  interface MetricCardItem {
+    id: string;
+    label: string;
+    labelColor?: string;
+    value: string | number;
+    subtext: string;
+    subtextColor?: string;
+    icon: any;
+    iconColor: string;
+    valueColor?: string;
+    href?: string;
+  }
+
+  // 1. Booking Counts & Volume
+  const countMetrics: MetricCardItem[] = [
     {
       id: 'total-bookings',
       label: 'Total Bookings',
       value: totalBookings,
-      subtext: `${totalDriverBookings} Driver • ${totalValetBookings} Valet`,
+      subtext: `${totalDriverBookings} Driver • ${totalDtoDBookings} D-to-D • ${totalValetBookings} Valet`,
       icon: CalendarCheck,
       iconColor: 'text-primary',
       valueColor: 'text-slate-900',
+      href: '/admin/driver-bookings',
     },
     {
-      id: 'active-bookings',
-      label: 'Active Bookings',
-      value: `${activeDriverTrips} Trips`,
+      id: 'driver-bookings',
+      label: 'Driver Bookings',
+      value: totalDriverBookings,
       subtext: `${localDriverBookings} Local • ${outstationDriverBookings} Outstation`,
-      icon: Radio,
-      iconColor: 'text-emerald-600 animate-pulse',
-      valueColor: 'text-emerald-600',
-    },
-    {
-      id: 'active-drivers',
-      label: 'Active Drivers',
-      value: activeDriversCount,
-      subtext: `${availableDriversCount} Online • ${busyDriversCount} On Trip`,
       icon: Car,
-      iconColor: 'text-amber-600',
+      iconColor: 'text-emerald-600',
       valueColor: 'text-slate-900',
+      href: '/admin/driver-bookings',
     },
     {
-      id: 'gross-value',
-      label: 'Gross Booking Value',
-      value: `₹${totalGrossRevenue.toLocaleString('en-IN')}`,
-      subtext: revenueGrowthText,
-      subtextColor: 'text-emerald-600 font-semibold',
+      id: 'd-to-d-bookings',
+      label: 'Driver To Driver Bookings',
+      value: totalDtoDBookings,
+      subtext: `${activeDtoDBookings} Active • ${completedDtoDBookings} Completed`,
+      icon: Users,
+      iconColor: 'text-sky-600',
+      valueColor: 'text-slate-900',
+      href: '/admin/d-to-d-bookings',
+    },
+    {
+      id: 'valet-bookings',
+      label: 'Valet Bookings',
+      value: totalValetBookings,
+      subtext: `${completedValetBookings} Completed • ${assignedValetStaffCount} Assigned`,
+      icon: Building2,
+      iconColor: 'text-purple-600',
+      valueColor: 'text-slate-900',
+      href: '/admin/valet-bookings',
+    },
+  ];
+
+  // 2. Booking Collections & Revenue Section
+  const collectionMetrics: MetricCardItem[] = [
+    {
+      id: 'total-collection',
+      label: 'All Bookings Total Collection',
+      value: `₹${totalBookingCollection.toLocaleString('en-IN')}`,
+      subtext: `₹${totalDriverBookingCollection.toLocaleString('en-IN')} Driver • ₹${totalValetBookingCollection.toLocaleString('en-IN')} Valet`,
       icon: DollarSign,
       iconColor: 'text-indigo-600',
       valueColor: 'text-slate-900',
+      href: '/admin/transactions',
+    },
+    {
+      id: 'driver-collection',
+      label: 'Driver Booking Total Collection',
+      value: `₹${totalDriverBookingCollection.toLocaleString('en-IN')}`,
+      subtext: `${totalDriverBookings} Driver Bookings Total`,
+      icon: Car,
+      iconColor: 'text-emerald-600',
+      valueColor: 'text-slate-900',
+      href: '/admin/driver-bookings',
+    },
+    {
+      id: 'valet-collection',
+      label: 'Valet Booking Total Collection',
+      value: `₹${totalValetBookingCollection.toLocaleString('en-IN')}`,
+      subtext: `${totalValetBookings} Valet Bookings Total`,
+      icon: Building2,
+      iconColor: 'text-purple-600',
+      valueColor: 'text-slate-900',
+      href: '/admin/valet-bookings',
     },
     {
       id: 'net-revenue',
       label: 'Platform Net Revenue',
       value: `₹${totalPlatformCommission.toLocaleString('en-IN')}`,
-      subtext: 'Commission & Subscriptions',
+      subtext: 'Net Commission & Pass Subscriptions',
       icon: TrendingUp,
       iconColor: 'text-emerald-600',
       valueColor: 'text-emerald-600',
+      href: '/admin/transactions',
+    },
+  ];
+
+  // 3. Active & Live Operations Section
+  const activeMetrics: MetricCardItem[] = [
+    {
+      id: 'drivers-online',
+      label: 'Total Drivers Online',
+      value: availableDriversCount,
+      subtext: `${busyDriversCount} On Trip • ${activeDriversCount} Total Approved`,
+      icon: Car,
+      iconColor: 'text-amber-600',
+      valueColor: 'text-amber-600',
+      href: '/admin/drivers',
+    },
+    {
+      id: 'valet-staff-duty',
+      label: 'Total Valet Staff In Duty',
+      value: assignedValetStaffCount,
+      subtext: `${availableValetStaffCount} Staff Avail • Ready to Dispatch`,
+      icon: Building2,
+      iconColor: 'text-purple-600',
+      valueColor: 'text-purple-600',
+      href: '/admin/valet-staff',
+    },
+    {
+      id: 'active-trips',
+      label: 'Active Driver Trips',
+      value: `${activeDriverTrips} Trips`,
+      subtext: `${activeDtoDBookings} D-to-D Active • Live on road`,
+      icon: Radio,
+      iconColor: 'text-emerald-600 animate-pulse',
+      valueColor: 'text-emerald-600',
+      href: '/admin/live-operations',
+    },
+    {
+      id: 'active-valet-bookings',
+      label: 'Active Valet Bookings',
+      value: `${activeValetBookings} Running`,
+      subtext: `${assignedValetStaffCount} Staff Deployed • Live Events`,
+      icon: Building2,
+      iconColor: 'text-purple-600 animate-pulse',
+      valueColor: 'text-purple-600',
+      href: '/admin/valet-bookings',
     },
   ];
 
@@ -280,16 +390,75 @@ export default function DashboardView() {
     return (
       <div className="space-y-6 pb-8 animate-pulse">
         <div className="h-28 bg-primary/20 rounded-xl" />
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-          {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="card-white p-4 h-24 bg-slate-50" />
-          ))}
+
+        {/* 1. Count section skeleton */}
+        <div className="space-y-2">
+          <div className="h-4 w-44 bg-slate-200 rounded" />
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="card-white p-4 h-24 bg-slate-50" />
+            ))}
+          </div>
         </div>
+
+        {/* 2. Collections section skeleton */}
+        <div className="space-y-2">
+          <div className="h-4 w-44 bg-slate-200 rounded" />
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="card-white p-4 h-24 bg-slate-50" />
+            ))}
+          </div>
+        </div>
+
+        {/* 3. Active section skeleton */}
+        <div className="space-y-2">
+          <div className="h-4 w-44 bg-slate-200 rounded" />
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="card-white p-4 h-24 bg-slate-50" />
+            ))}
+          </div>
+        </div>
+
         <div className="h-64 bg-slate-50 rounded-xl card-white" />
         <div className="h-64 bg-slate-50 rounded-xl card-white" />
       </div>
     );
   }
+
+  const renderMetricCard = (stat: MetricCardItem) => {
+    const Icon = stat.icon;
+    const CardContent = (
+      <div className="card-white p-4 flex flex-col justify-between h-full transition-all hover:shadow-md hover:border-slate-300 cursor-pointer group">
+        <div className="flex items-start justify-between gap-3">
+          <span className={`text-[13px] font-semibold leading-snug group-hover:text-primary transition-colors ${stat.labelColor || 'text-slate-600'}`}>
+            {stat.label}
+          </span>
+          <div className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+            <Icon className={`w-4 h-4 ${stat.iconColor}`} />
+          </div>
+        </div>
+        <div className="mt-2.5">
+          <h3 className={`text-xl sm:text-[22px] font-semibold tracking-tight ${stat.valueColor || 'text-slate-900'}`}>
+            {stat.value}
+          </h3>
+          <p className={`text-[11px] mt-1 font-medium ${stat.subtextColor || 'text-slate-500'} line-clamp-1`}>
+            {stat.subtext}
+          </p>
+        </div>
+      </div>
+    );
+
+    if (stat.href) {
+      return (
+        <Link key={stat.id} href={stat.href} className="block group">
+          {CardContent}
+        </Link>
+      );
+    }
+    return <div key={stat.id}>{CardContent}</div>;
+  };
 
   return (
     <div className="space-y-6 pb-8 relative">
@@ -308,50 +477,72 @@ export default function DashboardView() {
         </div>
       )}
 
-      {/* Top Banner & Quick Shortcuts */}
-      <div className="p-5 flex flex-col md:flex-row items-center justify-between gap-4 bg-primary text-white rounded-xl shadow-md border border-emerald-600/40 relative overflow-hidden">
-        <div className="relative z-10">
-          <h2 className="text-lg font-bold text-white tracking-tight flex items-center gap-2">
-            On-Demand Driver <span className="text-gold-400 font-extrabold">& Valet</span> Operations Control
-          </h2>
-          <p className="text-xs text-gold-300/90 mt-1 font-medium">
-            Real-time driver matching, active subscription enforcement, and valet staff event allocation
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleRefresh}
-          disabled={isScreenLoading}
-          className="relative z-10 px-3.5 py-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white rounded-lg text-xs font-semibold flex items-center gap-2 transition-all disabled:opacity-60 cursor-pointer shadow-xs self-start md:self-auto active:scale-95"
-          title="Refresh Dashboard"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${isScreenLoading ? 'animate-spin text-gold-300' : ''}`} />
-          <span>{isScreenLoading ? 'Refreshing...' : 'Refresh'}</span>
-        </button>
-      </div>
-
       {error && (
         <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg text-xs font-semibold">
           {error}
         </div>
       )}
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-        {statsMetrics.map((stat) => {
-          const Icon = stat.icon;
-          return (
-            <div key={stat.id} className="card-white p-4 space-y-1">
-              <div className="flex items-center justify-between text-slate-400">
-                <span className="text-[10.5px] font-bold uppercase tracking-wider">{stat.label}</span>
-                <Icon className={`w-4 h-4 ${stat.iconColor}`} />
-              </div>
-              <h3 className={`text-xl font-bold mt-1 ${stat.valueColor}`}>{stat.value}</h3>
-              <p className={`text-[10px] mt-0.5 ${stat.subtextColor || 'text-slate-500'}`}>{stat.subtext}</p>
-            </div>
-          );
-        })}
+      {/* 1. Booking Counts & Volume Section */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="w-2 h-2 rounded-full bg-primary" />
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+              Total Bookings & Orders Count
+            </h3>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {countMetrics.map(renderMetricCard)}
+        </div>
+      </div>
+
+      {/* 2. Collections & Financial Overview Section */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="w-2 h-2 rounded-full bg-emerald-600" />
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+              Booking Collections & Financial Overview
+            </h3>
+          </div>
+          <Link
+            href="/admin/transactions"
+            className="text-[11px] font-bold text-primary hover:text-primary-hover flex items-center gap-1 hover:underline"
+          >
+            <span>All Transactions</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {collectionMetrics.map(renderMetricCard)}
+        </div>
+      </div>
+
+      {/* 3. Active & Live Operations Section */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+              Active & Live Operations
+            </h3>
+          </div>
+          <Link
+            href="/admin/live-operations"
+            className="text-[11px] font-bold text-primary hover:text-primary-hover flex items-center gap-1 hover:underline"
+          >
+            <span>Live Operations Center</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {activeMetrics.map(renderMetricCard)}
+        </div>
       </div>
 
       {/* Grid 2: Expiring & Expired Driver Passes */}

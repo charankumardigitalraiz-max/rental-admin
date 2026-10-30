@@ -14,10 +14,23 @@ const LocalTimePricingSchema = new Schema(
   { _id: false }
 );
 
+const ReturnVehicleOptionSchema = new Schema(
+  {
+    id: { type: String, required: false },
+    name: { type: String, required: false },
+    type: { type: String, required: false },
+    price: { type: Number, required: false, default: 0 },
+    description: { type: String, required: false },
+    isActive: { type: Boolean, required: false, default: true },
+  },
+  { _id: false }
+);
+
 const LocalTripTypeSchema = new Schema(
   {
     morningHours: { type: LocalTimePricingSchema, required: false },
     nightHours: { type: LocalTimePricingSchema, required: false },
+    returnVehicles: { type: [Schema.Types.Mixed], required: false, default: [] },
   },
   { _id: false }
 );
@@ -32,6 +45,7 @@ const OutstationTripTypeSchema = new Schema(
     driverPrice: { type: Number, required: false },
     morningHours: { type: LocalTimePricingSchema, required: false },
     nightHours: { type: LocalTimePricingSchema, required: false },
+    returnVehicles: { type: [Schema.Types.Mixed], required: false, default: [] },
   },
   { _id: false }
 );
@@ -52,6 +66,15 @@ const ValetParkingSchema = new Schema(
 // -------------------------------------------------------------
 // Main Interface and Schema
 // -------------------------------------------------------------
+export interface ReturnVehicleOption {
+  id: string;
+  name: string;
+  type: string;
+  price: number;
+  description?: string;
+  isActive: boolean;
+}
+
 export interface DriverPricingInterface extends Document {
   local?: {
     one_way?: {
@@ -69,6 +92,7 @@ export interface DriverPricingInterface extends Document {
         driverPrice?: number;
         chargeType?: string;
       };
+      returnVehicles?: (string | ReturnVehicleOption)[];
     };
     round_trip?: {
       morningHours?: {
@@ -104,6 +128,7 @@ export interface DriverPricingInterface extends Document {
         customerPrice?: number;
         driverPrice?: number;
       };
+      returnVehicles?: (string | ReturnVehicleOption)[];
     };
     round_trip?: {
       day?: number;

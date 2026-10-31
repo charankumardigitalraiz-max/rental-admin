@@ -18,6 +18,7 @@ const LocalTripTypeSchema = new Schema(
   {
     morningHours: { type: LocalTimePricingSchema, required: false },
     nightHours: { type: LocalTimePricingSchema, required: false },
+    returnOption: { type: [String], default: [] },
   },
   { _id: false }
 );
@@ -32,6 +33,7 @@ const OutstationTripTypeSchema = new Schema(
     driverPrice: { type: Number, required: false },
     morningHours: { type: LocalTimePricingSchema, required: false },
     nightHours: { type: LocalTimePricingSchema, required: false },
+    returnOption: { type: [String], default: [] },
   },
   { _id: false }
 );
@@ -69,6 +71,7 @@ export interface DriverPricingInterface extends Document {
         driverPrice?: number;
         chargeType?: string;
       };
+      returnOption?: string[];
     };
     round_trip?: {
       morningHours?: {
@@ -104,6 +107,7 @@ export interface DriverPricingInterface extends Document {
         customerPrice?: number;
         driverPrice?: number;
       };
+      returnOption?: string[];
     };
     round_trip?: {
       day?: number;

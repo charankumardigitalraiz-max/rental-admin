@@ -23,6 +23,7 @@ export async function GET(request: NextRequest) {
           one_way: {
             morningHours: { hours: 4, timeRange: "06:00-18:00", customerPrice: 400, driverPrice: 320 },
             nightHours: { hours: 4, timeRange: "18:00-06:00", customerPrice: 500, driverPrice: 400 },
+            returnOption: ["rapido", "Uber"],
           },
           round_trip: {
             morningHours: { hours: 8, timeRange: "06:00-18:00", customerPrice: 800, driverPrice: 650 },
@@ -36,6 +37,7 @@ export async function GET(request: NextRequest) {
             driverPrice: 1200,
             morningHours: { hours: 12, timeRange: "06:00-18:00", customerPrice: 1500, driverPrice: 1200 },
             nightHours: { hours: 12, timeRange: "18:00-06:00", customerPrice: 1800, driverPrice: 1450 },
+            returnOption: ["rapido", "Uber"],
           },
           round_trip: {
             day: 1,

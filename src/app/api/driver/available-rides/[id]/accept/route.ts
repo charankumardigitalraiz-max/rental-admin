@@ -104,7 +104,11 @@ export async function POST(
     }
 
     // ⚡ 1. Tell all other drivers to remove this ride from available list
-    emitRideTaken(updatedBooking.bookingId, updatedBooking._id.toString());
+    emitRideTaken(updatedBooking.bookingId, updatedBooking._id.toString(), {
+      driverId: driver._id.toString(),
+      driverName: `${driver.firstName || ""} ${driver.lastName || ""}`.trim(),
+      bookingStatus: "driver_assigned",
+    });
 
     // ⚡ 2. Notify the customer and driver listening in the booking room
     emitBookingUpdate(updatedBooking.bookingId, "ride:new_available", {

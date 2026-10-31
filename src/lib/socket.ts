@@ -19,13 +19,21 @@ export function emitNewAvailableRide(rideData: any) {
 /**
  * Emit event to remove a ride that was accepted or cancelled
  */
-export function emitRideTaken(bookingId: string, bookingMongoId?: string) {
+export function emitRideTaken(bookingId: string, bookingMongoId?: string, extraData?: any) {
   if (global.io) {
-    console.log(`📡 [Socket.io Emitted] Event: 'ride:taken' to room 'available_rides' | BookingId: ${bookingId}`);
-    global.io.to("available_rides").emit("ride:taken", {
+    const payload = {
       bookingId,
       bookingMongoId,
-    });
+      id: bookingMongoId,
+      status: "driver_assigned",
+      ...extraData,
+    };
+    console.log(`📡 [Socket.io Emitted] Event: 'ride:taken' to room 'available_rides' | BookingId: ${bookingId}`);
+    global.io.to("available_rides").emit("ride:taken", payload);
+    global.io.to("available_rides").emit("ride:new_available", payload);
+    global.io.to("available_rides").emit("ride_taken", payload);
+    global.io.to("available_rides").emit("ride:accepted", payload);
+    global.io.emit("ride:taken", payload);
   } else {
     console.warn(`⚠️ [Socket.io] global.io is not initialized when emitting ride:taken`);
   }

@@ -42,8 +42,8 @@ export async function GET(request: Request) {
     const query: any = {
       bookingStatus: { $in: ["pending", "confirmed"] },
       $or: [{ driverId: null }, { driverId: { $exists: false } }],
-      "rejectedDrivers.driverId": { $nin: [driverObjectId] },
-      rejectedDrivers: { $nin: [driverObjectId] },
+      "rejectedDrivers.driverId": { $nin: [driverObjectId, driverPayload.id] },
+      rejectedDrivers: { $nin: [driverObjectId, driverPayload.id] },
       scheduledStartTime: { $gt: now },
     };
 

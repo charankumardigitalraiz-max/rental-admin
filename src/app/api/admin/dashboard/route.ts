@@ -3,6 +3,7 @@ import connectToDatabase from "@/lib/mongodb";
 import { verifyAdmin } from "@/lib/auth";
 import DriverBooking from "@/models/driverBooking";
 import ValetBooking from "@/models/valetBooking";
+import DriverToDriverBooking from "@/models/driverToDriverBooking";
 import Driver from "@/models/driver";
 import ValetStaff from "@/models/valetStaff";
 import DriverSubscription from "@/models/driverSubscription";
@@ -22,10 +23,14 @@ export async function GET(req: NextRequest) {
     const [
       totalDriverBookings,
       totalValetBookings,
+      totalDtoDBookings,
       activeDriverTrips,
+      activeDtoDBookings,
+      activeValetBookings,
       searchingDriverBookings,
       completedDriverBookings,
       completedValetBookings,
+      completedDtoDBookings,
       cancelledDriverBookings,
       cancelledValetBookings,
       localDriverBookings,
@@ -46,7 +51,10 @@ export async function GET(req: NextRequest) {
       // 2. Total Valet Bookings
       ValetBooking.countDocuments(),
 
-      // 3. Active Driver Trips
+      // 3. Total Driver-to-Driver Bookings
+      DriverToDriverBooking.countDocuments(),
+
+      // 4. Active Driver Trips
       DriverBooking.countDocuments({
         bookingStatus: {
           $in: [
@@ -64,34 +72,64 @@ export async function GET(req: NextRequest) {
         },
       }),
 
-      // 4. Searching Driver / Pending
+      // 5. Active D-to-D Trips
+      DriverToDriverBooking.countDocuments({
+        bookingStatus: {
+          $in: [
+            "driver_assigned",
+            "driver_arriving",
+            "driver_arrived",
+            "trip_started",
+          ],
+        },
+      }),
+
+      // 6. Active / Running Valet Bookings
+      ValetBooking.countDocuments({
+        status: {
+          $in: [
+            "in_progress",
+            "In Progress",
+            "fully_assigned",
+            "partially_assigned",
+            "active",
+          ] as any,
+        },
+      }),
+
+      // 7. Searching Driver / Pending
       DriverBooking.countDocuments({
         bookingStatus: {
           $in: ["confirmed", "searching_driver", "pending", "Pending", "Searching Driver"],
         },
       }),
 
-      // 5. Completed Driver Bookings
+      // 7. Completed Driver Bookings
       DriverBooking.countDocuments({
         bookingStatus: { $in: ["completed", "Completed", "trip_completed", "finish", "done"] },
       }),
 
-      // 6. Completed Valet Bookings
+      // 8. Completed Valet Bookings
       ValetBooking.countDocuments({
         status: { $in: ["completed" as any, "Completed" as any] },
       }),
 
-      // 7. Cancelled Driver Bookings
+      // 9. Completed D-to-D Bookings
+      DriverToDriverBooking.countDocuments({
+        bookingStatus: { $in: ["trip_completed", "completed"] },
+      }),
+
+      // 10. Cancelled Driver Bookings
       DriverBooking.countDocuments({
         bookingStatus: { $in: ["cancelled", "Cancelled", "canceled"] },
       }),
 
-      // 8. Cancelled Valet Bookings
+      // 11. Cancelled Valet Bookings
       ValetBooking.countDocuments({
         status: { $in: ["cancelled" as any, "Cancelled" as any] },
       }),
 
-      // 9. Local Driver Bookings
+      // 12. Local Driver Bookings
       DriverBooking.countDocuments({
         $or: [
           { serviceType: { $regex: /^local/i } },
@@ -100,7 +138,7 @@ export async function GET(req: NextRequest) {
         ],
       }),
 
-      // 10. Outstation Driver Bookings
+      // 13. Outstation Driver Bookings
       DriverBooking.countDocuments({
         $or: [
           { serviceType: { $regex: /outstation/i } },
@@ -227,23 +265,64 @@ export async function GET(req: NextRequest) {
       ]),
     ]);
 
-    // Financial calculations with sensible fallback to bookings if no transactions logged yet
-    let grossRevenue = txTotals?.[0]?.totalGross || 0;
-    let netCommission = txTotals?.[0]?.totalCommission || 0;
-
-    if (grossRevenue === 0) {
-      const bookingRevenueAgg = await DriverBooking.aggregate([
+    // Financial calculations: Driver collection, Valet collection, D-to-D collection, Total collection
+    const [driverBookingColl, valetBookingColl, dtoDBookingColl] = await Promise.all([
+      DriverBooking.aggregate([
+        { $match: { bookingStatus: { $nin: ["cancelled", "Cancelled", "canceled"] } } },
+        {
+          $group: {
+            _id: null,
+            total: {
+              $sum: {
+                $ifNull: [
+                  "$pricing.totalCustomerAmount",
+                  { $ifNull: ["$totalAmount", 0] },
+                ],
+              },
+            },
+            platformFee: { $sum: { $ifNull: ["$pricing.platformFee", { $ifNull: ["$platformFee", 0] }] } },
+          },
+        },
+      ]),
+      ValetBooking.aggregate([
+        { $match: { status: { $nin: ["cancelled", "Cancelled"] } } },
+        {
+          $group: {
+            _id: null,
+            total: {
+              $sum: {
+                $ifNull: [
+                  "$pricing.totalAmount",
+                  { $ifNull: ["$pricing.customerPrice", 0] },
+                ],
+              },
+            },
+            platformCommission: { $sum: { $ifNull: ["$pricing.platformCommission", 0] } },
+          },
+        },
+      ]),
+      DriverToDriverBooking.aggregate([
+        { $match: { bookingStatus: { $nin: ["cancelled", "rejected"] } } },
         {
           $group: {
             _id: null,
             total: { $sum: { $ifNull: ["$totalAmount", 0] } },
-            fee: { $sum: { $ifNull: ["$platformFee", 0] } },
           },
         },
-      ]);
-      grossRevenue = bookingRevenueAgg?.[0]?.total || 0;
-      netCommission = bookingRevenueAgg?.[0]?.fee || Math.round(grossRevenue * 0.15);
-    }
+      ]),
+    ]);
+
+    const totalDriverBookingCollection = driverBookingColl?.[0]?.total || 0;
+    const totalValetBookingCollection = valetBookingColl?.[0]?.total || 0;
+    const totalDtoDBookingCollection = dtoDBookingColl?.[0]?.total || 0;
+    const totalBookingCollection =
+      totalDriverBookingCollection + totalValetBookingCollection + totalDtoDBookingCollection;
+
+    let grossRevenue = txTotals?.[0]?.totalGross || totalBookingCollection;
+    let netCommission =
+      txTotals?.[0]?.totalCommission ||
+      ((driverBookingColl?.[0]?.platformFee || 0) + (valetBookingColl?.[0]?.platformCommission || 0) ||
+        Math.round(totalBookingCollection * 0.15));
 
     const subData = subStats?.[0] || {
       total: 0,
@@ -361,12 +440,17 @@ export async function GET(req: NextRequest) {
         success: true,
         data: {
           stats: {
-            totalBookings: totalDriverBookings + totalValetBookings,
+            totalBookings: totalDriverBookings + totalDtoDBookings + totalValetBookings,
             totalDriverBookings,
+            totalDtoDBookings,
+            activeDtoDBookings,
+            completedDtoDBookings,
             totalValetBookings,
+            completedValetBookings,
+            activeValetBookings,
             activeDriverTrips,
             searchingDriverBookings,
-            completedBookingsCount: completedDriverBookings + completedValetBookings,
+            completedBookingsCount: completedDriverBookings + completedValetBookings + completedDtoDBookings,
             cancelledBookingsCount: cancelledDriverBookings + cancelledValetBookings,
             localDriverBookings,
             outstationDriverBookings,
@@ -375,6 +459,10 @@ export async function GET(req: NextRequest) {
             busyDriversCount: busyDrivers || Math.min(onlineDrivers, activeDriverTrips),
             totalGrossRevenue: grossRevenue,
             totalPlatformCommission: netCommission,
+            totalBookingCollection,
+            totalDriverBookingCollection,
+            totalValetBookingCollection,
+            totalDtoDBookingCollection,
             revenueGrowthText: "+16.4% this month",
             activeSubscribedDrivers: subData.active,
             expiringSoonSubscribedDrivers: subData.expiringSoon,

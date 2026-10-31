@@ -4,7 +4,12 @@ import { DriverBooking, DriverSubscription } from '@/types';
 export interface DashboardStats {
   totalBookings: number;
   totalDriverBookings: number;
+  totalDtoDBookings: number;
+  activeDtoDBookings: number;
+  completedDtoDBookings: number;
   totalValetBookings: number;
+  completedValetBookings: number;
+  activeValetBookings: number;
   activeDriverTrips: number;
   searchingDriverBookings: number;
   completedBookingsCount: number;
@@ -16,6 +21,10 @@ export interface DashboardStats {
   busyDriversCount: number;
   totalGrossRevenue: number;
   totalPlatformCommission: number;
+  totalBookingCollection: number;
+  totalDriverBookingCollection: number;
+  totalValetBookingCollection: number;
+  totalDtoDBookingCollection: number;
   revenueGrowthText: string;
   activeSubscribedDrivers: number;
   expiringSoonSubscribedDrivers: number;

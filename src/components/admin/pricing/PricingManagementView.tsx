@@ -8,39 +8,33 @@ import {
   OutstationPricingTiers,
   defaultDriverPricingData,
   ValetParkingPricingTier,
+  defaultLocalReturnVehicleList,
+  defaultOutstationReturnVehicleList,
 } from '@/store/usePricingStore';
 import { useToast } from '@/context/ToastContext';
 import {
   DollarSign,
   TrendingUp,
-  Percent,
   Clock,
   Car,
   Building2,
   Zap,
-  Save,
-  CheckCircle,
   CheckCircle2,
-  Circle,
   Pencil,
-  Plus,
-  Sliders,
-  SlidersHorizontal,
   RefreshCw,
   Sun,
   Moon,
   MapPin,
   ShieldCheck,
-  Sparkles,
-  ChevronRight,
   ChevronDown,
-  ArrowRight,
   Calculator,
-  Info,
-  Calendar,
-  Layers,
-  HelpCircle,
-  MousePointerClick,
+  Bus,
+  Train,
+  Bike,
+  Navigation,
+  Check,
+  Save,
+  Plus,
 } from 'lucide-react';
 import DataTable, { Column } from '@/components/ui/DataTable';
 import { ValetPricingConfig, PricingRule } from '@/types';
@@ -189,8 +183,6 @@ function TimeWindowPicker({
     return Math.round((mins / 60) * 10) / 10;
   };
 
-  const windowDuration = calculateHours(startTime, endTime);
-
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
@@ -198,9 +190,6 @@ function TimeWindowPicker({
           <Clock className="w-3.5 h-3.5 text-slate-400" />
           {label}
         </label>
-        {/* <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-          {windowDuration}h Active Window
-        </span> */}
       </div>
 
       {/* Dual Time Pickers: Start Time & End Time */}
@@ -239,35 +228,6 @@ function TimeWindowPicker({
           </div>
         </div>
       </div>
-
-      {/* Quick Shift Presets */}
-      {/* {presets && presets.length > 0 && (
-        <div className="pt-0.5">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[10px] font-medium text-slate-400 mr-1">Presets:</span>
-            {presets.map((preset) => {
-              const isSelected = value === preset;
-              const [pStart, pEnd] = preset.split('-');
-              return (
-                <button
-                  key={preset}
-                  type="button"
-                  onClick={() => onChange(preset)}
-                  className={`text-[10.5px] font-mono px-2 py-0.5 rounded-md transition-all cursor-pointer select-none flex items-center gap-1 ${
-                    isSelected
-                      ? 'bg-slate-900 text-white font-semibold shadow-2xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 active:scale-95'
-                  }`}
-                >
-                  <span>{pStart}</span>
-                  <span className="text-slate-400">→</span>
-                  <span>{pEnd}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )} */}
     </div>
   );
 }
@@ -485,7 +445,7 @@ function MarginSplitBar({ customerPrice, driverPrice, unitLabel }: MarginSplitPr
 
 interface ReadOnlyTierCardProps {
   shiftTitle: string;
-  subTitle: string;
+  subTitle?: string;
   badgeText: string;
   timeRange: string;
   durationHours: number;
@@ -498,7 +458,6 @@ interface ReadOnlyTierCardProps {
 
 function ReadOnlyTierCard({
   shiftTitle,
-  subTitle,
   badgeText,
   timeRange,
   durationHours,
@@ -515,19 +474,20 @@ function ReadOnlyTierCard({
   return (
     <div
       onClick={onEdit}
-      className="group rounded-xl border border-slate-200/90 bg-slate-50/60 p-4.5 space-y-3.5 hover:border-emerald-600/40 hover:bg-white hover:shadow-xs transition-all cursor-pointer relative"
+      className="group rounded-xl border border-slate-200/90 bg-slate-50/60 p-4 space-y-3 hover:border-emerald-600/40 hover:bg-white hover:shadow-xs transition-all cursor-pointer relative"
     >
       {/* Shift Header */}
-      <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/60">
+      <div className="flex items-center justify-between pb-2 border-b border-slate-200/60">
         <div className="flex items-center gap-2">
           <div
-            className={`w-7 h-7 rounded-lg flex items-center justify-center font-semibold transition-transform group-hover:scale-105 ${isNight ? 'bg-indigo-100/80 text-indigo-700' : 'bg-amber-100/80 text-amber-700'
-              }`}
+            className={`w-7 h-7 rounded-lg flex items-center justify-center font-semibold transition-transform group-hover:scale-105 ${
+              isNight ? 'bg-indigo-100/80 text-indigo-700' : 'bg-amber-100/80 text-amber-700'
+            }`}
           >
             {isNight ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
           </div>
           <div>
-            <h4 className="text-xs font-semibold text-slate-900 uppercase tracking-wide">
+            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wide">
               {shiftTitle}
             </h4>
             <span className="text-[11px] text-slate-400 font-mono">
@@ -544,7 +504,7 @@ function ReadOnlyTierCard({
       {/* Main Fare & Margin Split */}
       <div className="flex items-baseline justify-between pt-0.5">
         <div>
-          <span className="text-2xl font-semibold text-slate-900 tracking-tight">
+          <span className="text-2xl font-bold text-slate-900 tracking-tight">
             ₹{customerPrice.toLocaleString('en-IN')}
           </span>
           <span className="text-xs text-slate-400 ml-1.5 font-medium">Customer Fare</span>
@@ -579,23 +539,21 @@ function ReadOnlyTierCard({
 
 interface ReadOnlyOutstationCardProps {
   title: string;
-  subTitle: string;
+  subTitle?: string;
   badgeText: string;
   days: number;
   customerPrice: number;
   driverPrice: number;
-  notes: string;
+  notes?: string;
   onEdit: () => void;
 }
 
 function ReadOnlyOutstationCard({
   title,
-  subTitle,
   badgeText,
   days,
   customerPrice,
   driverPrice,
-  notes,
   onEdit,
 }: ReadOnlyOutstationCardProps) {
   const margin = Math.max(0, customerPrice - driverPrice);
@@ -605,23 +563,20 @@ function ReadOnlyOutstationCard({
   return (
     <div
       onClick={onEdit}
-      className="group bg-slate-50/60 rounded-xl border border-slate-200/90 p-5 space-y-4 hover:border-sky-500/40 hover:bg-white hover:shadow-xs transition-all cursor-pointer"
+      className="group bg-slate-50/60 rounded-xl border border-slate-200/90 p-4 space-y-3.5 hover:border-sky-500/40 hover:bg-white hover:shadow-xs transition-all cursor-pointer"
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-2.5 border-b border-slate-100 gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-800 flex items-center justify-center font-semibold border border-sky-200/80 transition-transform group-hover:scale-105">
-            <MapPin className="w-5 h-5" />
+          <div className="w-8 h-8 rounded-lg bg-sky-50 text-sky-800 flex items-center justify-center font-semibold border border-sky-200/80 transition-transform group-hover:scale-105">
+            <MapPin className="w-4 h-4" />
           </div>
-          <div>
-            <h3 className="text-base font-semibold text-slate-900 tracking-tight">
-              {title}
-            </h3>
-            <p className="text-xs text-slate-500">{subTitle}</p>
-          </div>
+          <h3 className="text-sm font-bold text-slate-900 tracking-tight">
+            {title}
+          </h3>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-[10.5px] font-mono px-3 py-1 rounded-full bg-sky-50 text-sky-800 font-semibold border border-sky-200">
+          <span className="text-[10.5px] font-mono px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-800 font-semibold border border-sky-200">
             {badgeText}
           </span>
           <button
@@ -630,7 +585,7 @@ function ReadOnlyOutstationCard({
               e.stopPropagation();
               onEdit();
             }}
-            className="px-3 py-1 bg-slate-100 hover:bg-slate-200 group-hover:bg-sky-50 group-hover:text-sky-800 text-slate-700 text-xs font-semibold rounded-lg flex items-center gap-1 cursor-pointer transition-colors"
+            className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 group-hover:bg-sky-50 group-hover:text-sky-800 text-slate-700 text-xs font-semibold rounded-lg flex items-center gap-1 cursor-pointer transition-colors"
           >
             <Pencil className="w-3 h-3" />
             Edit
@@ -639,50 +594,41 @@ function ReadOnlyOutstationCard({
       </div>
 
       {/* Metrics Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-slate-50/70 border border-slate-200/60">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 rounded-xl bg-slate-50/70 border border-slate-200/60 text-xs">
         <div>
-          <span className="text-[10.5px] font-semibold text-slate-400 block uppercase tracking-wide">Included Coverage</span>
-          <div className="text-lg font-semibold text-slate-900 mt-0.5">
-            {days} Day(s) Package
+          <span className="text-[10px] font-semibold text-slate-400 block uppercase tracking-wide">Included Duration</span>
+          <div className="text-base font-bold text-slate-900 mt-0.5">
+            {days} Day(s)
           </div>
-          <span className="text-[10px] text-slate-400 font-medium">Minimum duration</span>
         </div>
 
         <div>
-          <span className="text-[10.5px] font-semibold text-slate-700 block uppercase tracking-wide">Customer Base Tariff</span>
-          <div className="text-lg font-semibold text-slate-900 mt-0.5">
+          <span className="text-[10px] font-semibold text-slate-700 block uppercase tracking-wide">Customer Fare</span>
+          <div className="text-base font-bold text-slate-900 mt-0.5">
             ₹{customerPrice.toLocaleString('en-IN')}
           </div>
-          <span className="text-[10px] text-slate-400 font-medium">Billed per package</span>
         </div>
 
         <div>
-          <span className="text-[10.5px] font-semibold text-emerald-700 block uppercase tracking-wide">Driver Base Payout</span>
-          <div className="text-lg font-semibold text-emerald-700 mt-0.5">
-            ₹{driverPrice.toLocaleString('en-IN')}
+          <span className="text-[10px] font-semibold text-emerald-700 block uppercase tracking-wide">Driver Payout</span>
+          <div className="text-base font-bold text-emerald-700 mt-0.5">
+            ₹{driverPrice.toLocaleString('en-IN')} ({driverPercent}%)
           </div>
-          <span className="text-[10px] text-emerald-600 font-medium">{driverPercent}% Guaranteed</span>
         </div>
 
         <div>
-          <span className="text-[10.5px] font-semibold text-amber-700 block uppercase tracking-wide">Platform Margin</span>
-          <div className="text-lg font-semibold text-amber-700 mt-0.5">
-            ₹{margin.toLocaleString('en-IN')}
+          <span className="text-[10px] font-semibold text-amber-700 block uppercase tracking-wide">Platform Margin</span>
+          <div className="text-base font-bold text-amber-700 mt-0.5">
+            ₹{margin.toLocaleString('en-IN')} ({marginPercent}%)
           </div>
-          <span className="text-[10px] text-amber-600 font-medium">{marginPercent}% Revenue Share</span>
         </div>
       </div>
 
       {/* Margin Progress Bar */}
       <div className="space-y-1">
-        <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden flex">
+        <div className="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden flex">
           <div style={{ width: `${driverPercent}%` }} className="h-full bg-emerald-600 transition-all duration-300" />
           <div style={{ width: `${marginPercent}%` }} className="h-full bg-amber-500 transition-all duration-300" />
-        </div>
-        <div className="flex items-center justify-between text-[10.5px] text-slate-400 font-medium">
-          <span>Driver: ₹{driverPrice} ({driverPercent}%)</span>
-          <span className="text-slate-500 font-semibold">{notes}</span>
-          <span>Platform: ₹{margin} ({marginPercent}%)</span>
         </div>
       </div>
     </div>
@@ -707,112 +653,109 @@ function ReadOnlyValetOverview({ valetParkingTier, onEdit }: ReadOnlyValetOvervi
   const driverHourly = Math.round(driverPrice / durationHours);
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
+    <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-5 space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3.5 border-b border-slate-100 gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center font-semibold border border-amber-200/80 shadow-2xs">
+          <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center font-semibold border border-amber-200/80 shadow-2xs">
             <Building2 className="w-5 h-5 text-amber-700" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-slate-900 tracking-tight">
-              Valet Parking & Event Operations
+            <h3 className="text-sm font-bold text-slate-900 tracking-tight">
+              Valet Parking Tariff
             </h3>
-            <p className="text-xs text-slate-500">
-              Professional chauffeur and valet parking attendant operations for venues, hotels, and luxury private events.
+            <p className="text-xs text-slate-400">
+              {personCount} Attendant · {durationHours}h Service Window
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200">
-            Active Valet Tariff
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-900 border border-amber-200">
+            Active Tariff
           </span>
           <button
             type="button"
             onClick={onEdit}
-            className="px-4 py-2 bg-[#023526] hover:bg-emerald-900 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95 transition-all"
+            className="px-3.5 py-1.5 bg-[#023526] hover:bg-emerald-900 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95 transition-all"
           >
             <Pencil className="w-3.5 h-3.5" />
-            Edit Valet Rates
+            Edit Rates
           </button>
         </div>
       </div>
 
       {/* 4 Feature Tiles */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         {/* Tile 1 */}
-        <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/70 space-y-1.5">
+        <div className="p-3.5 rounded-xl bg-slate-50/70 border border-slate-200/70 space-y-1">
           <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
             <span className="flex items-center gap-1 text-slate-700">
-              <DollarSign className="w-3.5 h-3.5 text-amber-600" /> Customer Package Fare
+              <DollarSign className="w-3.5 h-3.5 text-amber-600" /> Customer Fare
             </span>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-50 text-amber-800 font-semibold border border-amber-200">
-              {durationHours}h Tier
+            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 font-semibold border border-amber-200">
+              {durationHours}h
             </span>
           </div>
-          <div className="text-2xl font-semibold text-slate-900">
+          <div className="text-xl font-bold text-slate-900">
             ₹{customerPrice.toLocaleString('en-IN')}
           </div>
-          <div className="text-[11px] text-slate-500 flex items-center justify-between pt-1 border-t border-slate-200/60">
-            <span>₹{customerHourly}/hr rate</span>
-            <span className="text-amber-700 font-semibold">{personCount} Attendant</span>
+          <div className="text-[10.5px] text-slate-400 pt-1 border-t border-slate-200/60">
+            ₹{customerHourly}/hr rate
           </div>
         </div>
 
         {/* Tile 2 */}
-        <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/70 space-y-1.5">
+        <div className="p-3.5 rounded-xl bg-slate-50/70 border border-slate-200/70 space-y-1">
           <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
             <span className="flex items-center gap-1 text-slate-700">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Driver Staff Payout
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Driver Payout
             </span>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-semibold border border-emerald-200">
-              Guaranteed
+            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-800 font-semibold border border-emerald-200">
+              {driverPercent}%
             </span>
           </div>
-          <div className="text-2xl font-semibold text-emerald-700">
+          <div className="text-xl font-bold text-emerald-700">
             ₹{driverPrice.toLocaleString('en-IN')}
           </div>
-          <div className="text-[11px] text-slate-500 flex items-center justify-between pt-1 border-t border-slate-200/60">
-            <span>₹{driverHourly}/hr payout</span>
-            <span className="text-emerald-700 font-semibold">{driverPercent}% share</span>
+          <div className="text-[10.5px] text-slate-400 pt-1 border-t border-slate-200/60">
+            ₹{driverHourly}/hr payout
           </div>
         </div>
 
         {/* Tile 3 */}
-        <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/70 space-y-1.5">
+        <div className="p-3.5 rounded-xl bg-slate-50/70 border border-slate-200/70 space-y-1">
           <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
             <span className="flex items-center gap-1 text-slate-700">
-              <Zap className="w-3.5 h-3.5 text-amber-600" /> Platform Revenue
+              <Zap className="w-3.5 h-3.5 text-amber-600" /> Platform Margin
             </span>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-50 text-amber-800 font-semibold border border-amber-200">
-              Margin
+            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 font-semibold border border-amber-200">
+              {marginPercent}%
             </span>
           </div>
-          <div className="text-2xl font-semibold text-amber-800">
+          <div className="text-xl font-bold text-amber-800">
             ₹{margin.toLocaleString('en-IN')}
           </div>
-          <div className="text-[11px] text-slate-500 flex items-center justify-between pt-1 border-t border-slate-200/60">
-            <span>Retained revenue</span>
-            <span className="text-amber-800 font-semibold">{marginPercent}% margin</span>
+          <div className="text-[10.5px] text-slate-400 pt-1 border-t border-slate-200/60">
+            Platform net margin
           </div>
         </div>
 
         {/* Tile 4 */}
-        <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/70 space-y-1.5">
+        <div className="p-3.5 rounded-xl bg-slate-50/70 border border-slate-200/70 space-y-1">
           <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
             <span className="flex items-center gap-1 text-slate-700">
-              <Clock className="w-3.5 h-3.5 text-slate-500" /> Service Window
+              <Clock className="w-3.5 h-3.5 text-slate-500" /> Coverage
             </span>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold border border-slate-200">
-              Duration
+            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-100 text-slate-700 font-semibold border border-slate-200">
+              Staff
             </span>
           </div>
-          <div className="text-2xl font-semibold text-slate-900">
+          <div className="text-xl font-bold text-slate-900">
             {durationHours} Hours
           </div>
-          <p className="text-[11px] text-slate-400 pt-1 border-t border-slate-200/60">
-            {personCount} Valet driver dedicated per booking
-          </p>
+          <div className="text-[10.5px] text-slate-400 pt-1 border-t border-slate-200/60">
+            {personCount} Attendant per order
+          </div>
         </div>
       </div>
 
@@ -822,27 +765,6 @@ function ReadOnlyValetOverview({ valetParkingTier, onEdit }: ReadOnlyValetOvervi
         driverPrice={driverPrice}
         unitLabel={`${personCount} Attendant · ${durationHours}h Package`}
       />
-
-      {/* Sample Booking Projection Box */}
-      <div className="p-4 rounded-xl bg-amber-50/40 border border-amber-200/70 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
-        <div>
-          <span className="font-semibold text-amber-900 block">
-            Standard Valet Package ({personCount} Staff × {durationHours} Hours):
-          </span>
-          <span className="text-slate-500 text-[11px]">
-            Customer Total: <span className="font-semibold text-slate-800">₹{customerPrice.toLocaleString('en-IN')}</span> · Driver Staff Earnings: <span className="font-semibold text-slate-800">₹{driverPrice.toLocaleString('en-IN')}</span> · Platform Net Margin: <span className="text-amber-800 font-semibold">₹{margin.toLocaleString('en-IN')} ({marginPercent}%)</span>
-          </span>
-        </div>
-
-        <button
-          type="button"
-          onClick={onEdit}
-          className="self-start md:self-auto px-3.5 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold rounded-lg flex items-center gap-1 cursor-pointer transition-colors"
-        >
-          <Pencil className="w-3 h-3" />
-          Update Valet Rates
-        </button>
-      </div>
     </div>
   );
 }
@@ -857,7 +779,7 @@ export type EditModalTarget =
     tripType: 'one_way' | 'round_trip';
     shift: 'morningHours' | 'nightHours';
     title: string;
-    subTitle: string;
+    subTitle?: string;
     badgeText: string;
     isNight: boolean;
   }
@@ -865,14 +787,14 @@ export type EditModalTarget =
     category: 'outstation';
     tripType: 'one_way' | 'round_trip';
     title: string;
-    subTitle: string;
+    subTitle?: string;
     badgeText: string;
-    notes: string;
+    notes?: string;
   }
   | {
     category: 'valet';
     title: string;
-    subTitle: string;
+    subTitle?: string;
   };
 
 interface EditPricingModalProps {
@@ -1065,7 +987,7 @@ function EditPricingModal({
                   </span>
                 )}
               </div>
-              <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 truncate">{target.subTitle}</p>
+              {target.subTitle && <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 truncate">{target.subTitle}</p>}
             </div>
           </div>
 
@@ -1390,7 +1312,311 @@ function EditPricingModal({
   );
 }
 
-// ============================================= ===============================
+// ============================================================================
+// HIGH-CLARITY RETURN VEHICLES DROPDOWN SELECTOR (FOR ONE-WAY BOOKINGS)
+// ============================================================================
+
+interface ReturnVehicleSelectorProps {
+  label?: string;
+  badgeText: string;
+  availableOptions: string[];
+  selectedOptions: string[];
+  onChange: (updated: string[]) => void;
+  theme?: 'emerald' | 'sky';
+}
+
+function ReturnVehicleSelector({
+  label = 'Return Transportation Vehicles',
+  badgeText,
+  availableOptions,
+  selectedOptions = [],
+  onChange,
+  theme = 'emerald',
+}: ReturnVehicleSelectorProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [customInput, setCustomInput] = useState('');
+
+  // Close modal on Escape key
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setIsOpen(false);
+      }
+    }
+    if (isOpen) {
+      document.addEventListener('keydown', handleKeyDown);
+      return () => document.removeEventListener('keydown', handleKeyDown);
+    }
+  }, [isOpen]);
+
+  const toggleOption = (opt: string) => {
+    if (selectedOptions.includes(opt)) {
+      onChange(selectedOptions.filter((v) => v !== opt));
+    } else {
+      onChange([...selectedOptions, opt]);
+    }
+  };
+
+  const handleAddCustom = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = customInput.trim();
+    if (!trimmed) return;
+    if (!selectedOptions.includes(trimmed)) {
+      onChange([...selectedOptions, trimmed]);
+    }
+    setCustomInput('');
+  };
+
+  const removeOption = (opt: string) => {
+    onChange(selectedOptions.filter((v) => v !== opt));
+  };
+
+  const isEmerald = theme === 'emerald';
+
+  const getVehicleIcon = (name: string) => {
+    const lower = name.toLowerCase();
+    if (lower.includes('bus')) return Bus;
+    if (lower.includes('train') || lower.includes('metro')) return Train;
+    if (lower.includes('bike')) return Bike;
+    if (lower.includes('cab') || lower.includes('taxi') || lower.includes('auto') || lower.includes('car')) return Car;
+    return Navigation;
+  };
+
+  return (
+    <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-4 space-y-3">
+      {/* Header Row */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+        <div className="flex items-center gap-2.5">
+          <div
+            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+              isEmerald ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-sky-50 text-sky-800 border border-sky-200'
+            }`}
+          >
+            <Bus className="w-4 h-4" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h5 className="text-xs font-bold text-slate-900 uppercase tracking-wide">
+                {label}
+              </h5>
+              <span
+                className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border uppercase tracking-wider ${
+                  isEmerald
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : 'bg-sky-50 text-sky-800 border-sky-200'
+                }`}
+              >
+                {badgeText}
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-400 mt-0.5">
+              Available vehicles customer can select during booking (driver sees choice upon acceptance)
+            </p>
+          </div>
+        </div>
+
+        {/* Modal Trigger Button */}
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-white flex items-center gap-2 cursor-pointer shadow-xs transition-colors shrink-0"
+        >
+          <Pencil className="w-3.5 h-3.5 text-slate-300" />
+          <span>Choose Vehicles</span>
+          <span className="px-1.5 py-0.2 rounded bg-white/20 text-white text-[11px] font-mono">
+            {selectedOptions.length}
+          </span>
+        </button>
+      </div>
+
+      {/* Modal Dialog */}
+      {isOpen && (
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsOpen(false);
+          }}
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn"
+        >
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200/90 max-w-md w-full flex flex-col overflow-hidden my-auto animate-scaleUp">
+            {/* Modal Header */}
+            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+              <div className="flex items-center gap-2.5">
+                <div
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                    isEmerald ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800'
+                  }`}
+                >
+                  <Bus className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-sm font-bold text-slate-900">
+                      Choose Return Vehicles
+                    </h3>
+                    <span
+                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border uppercase tracking-wider ${
+                        isEmerald
+                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                          : 'bg-sky-50 text-sky-800 border-sky-200'
+                      }`}
+                    >
+                      {badgeText}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    Vehicles customers can pick for driver's return transit
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                className="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 flex items-center justify-center font-semibold text-sm transition-colors cursor-pointer shrink-0"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="p-5 space-y-4 max-h-[60vh] overflow-y-auto">
+              <div className="flex items-center justify-between text-xs pb-1 border-b border-slate-100">
+                <span className="font-semibold text-slate-700">
+                  Available Vehicle Modes ({availableOptions.length})
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onChange([...availableOptions])}
+                    className="text-[11px] font-semibold text-emerald-700 hover:underline cursor-pointer"
+                  >
+                    Select All
+                  </button>
+                  <span className="text-slate-300">•</span>
+                  <button
+                    type="button"
+                    onClick={() => onChange([])}
+                    className="text-[11px] font-semibold text-slate-500 hover:text-rose-600 hover:underline cursor-pointer"
+                  >
+                    Clear All
+                  </button>
+                </div>
+              </div>
+
+              {/* Options list */}
+              <div className="space-y-1.5">
+                {availableOptions.map((opt) => {
+                  const isChecked = selectedOptions.includes(opt);
+                  const Icon = getVehicleIcon(opt);
+                  return (
+                    <div
+                      key={opt}
+                      onClick={() => toggleOption(opt)}
+                      className={`flex items-center justify-between p-3 rounded-xl cursor-pointer text-xs transition-all border ${
+                        isChecked
+                          ? 'bg-emerald-50/70 border-emerald-300 text-emerald-950 font-semibold shadow-2xs'
+                          : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div
+                          className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                            isChecked ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500'
+                          }`}
+                        >
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <span className="text-sm font-medium">{opt}</span>
+                      </div>
+                      <div
+                        className={`w-5 h-5 rounded-md flex items-center justify-center border transition-colors ${
+                          isChecked
+                            ? 'bg-emerald-700 border-emerald-700 text-white'
+                            : 'border-slate-300 bg-white'
+                        }`}
+                      >
+                        {isChecked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Add custom vehicle */}
+              <div className="pt-2 border-t border-slate-100">
+                <label className="block text-[11px] font-semibold text-slate-600 mb-1.5">
+                  Add Custom Vehicle
+                </label>
+                <form onSubmit={handleAddCustom} className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="e.g. Ferry, Shared Cab, Electric Scooter..."
+                    value={customInput}
+                    onChange={(e) => setCustomInput(e.target.value)}
+                    className="flex-1 px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-emerald-600"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!customInput.trim()}
+                    className="px-4 py-2 text-xs font-semibold bg-[#023526] hover:bg-emerald-900 text-white rounded-xl disabled:opacity-40 cursor-pointer shadow-xs transition-colors shrink-0"
+                  >
+                    Add
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-600">
+                <strong className="text-slate-900 font-bold">{selectedOptions.length}</strong> vehicles enabled
+              </span>
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                className="px-5 py-2 text-xs font-semibold rounded-xl bg-[#023526] hover:bg-emerald-900 text-white cursor-pointer shadow-xs transition-colors"
+              >
+                Save & Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Selected Vehicles List (Clean High-Contrast Chips) */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        {selectedOptions.length === 0 ? (
+          <span className="text-xs text-slate-400 italic py-1">
+            No return vehicles enabled. Click &quot;Choose Vehicles&quot; above to enable.
+          </span>
+        ) : (
+          selectedOptions.map((veh) => {
+            const Icon = getVehicleIcon(veh);
+            return (
+              <span
+                key={veh}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-800 transition-colors"
+              >
+                <Icon className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+                <span>{veh}</span>
+                <button
+                  type="button"
+                  onClick={() => removeOption(veh)}
+                  className="w-3.5 h-3.5 rounded hover:text-rose-600 text-slate-400 flex items-center justify-center transition-colors cursor-pointer ml-0.5"
+                  title={`Remove ${veh}`}
+                >
+                  ✕
+                </button>
+              </span>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
 // MAIN COMPONENT
 // ============================================================================
 
@@ -1416,10 +1642,34 @@ export default function PricingManagementView() {
 
   // Local state initialized with store data or fallback defaults
   const [localTiers, setLocalTiers] = useState<LocalPricingTiers>(
-    driverPricing?.local || defaultDriverPricingData.local
+    driverPricing?.local
+      ? {
+        ...driverPricing.local,
+        one_way: {
+          ...driverPricing.local.one_way,
+          returnVehicles:
+            driverPricing.local.one_way?.returnVehicles &&
+              driverPricing.local.one_way.returnVehicles.length > 0
+              ? driverPricing.local.one_way.returnVehicles
+              : defaultLocalReturnVehicleList,
+        },
+      }
+      : defaultDriverPricingData.local
   );
   const [outstationTiers, setOutstationTiers] = useState<OutstationPricingTiers>(
-    driverPricing?.outstation || defaultDriverPricingData.outstation
+    driverPricing?.outstation
+      ? {
+        ...driverPricing.outstation,
+        one_way: {
+          ...driverPricing.outstation.one_way,
+          returnVehicles:
+            driverPricing.outstation.one_way?.returnVehicles &&
+              driverPricing.outstation.one_way.returnVehicles.length > 0
+              ? driverPricing.outstation.one_way.returnVehicles
+              : defaultOutstationReturnVehicleList,
+        },
+      }
+      : defaultDriverPricingData.outstation
   );
   const [valetParkingTier, setValetParkingTier] = useState<ValetParkingPricingTier>(
     driverPricing?.valletparking || defaultDriverPricingData.valletparking!
@@ -1470,10 +1720,30 @@ export default function PricingManagementView() {
   useEffect(() => {
     if (driverPricing) {
       if (driverPricing.local) {
-        setLocalTiers(driverPricing.local);
+        setLocalTiers({
+          ...driverPricing.local,
+          one_way: {
+            ...driverPricing.local.one_way,
+            returnVehicles:
+              driverPricing.local.one_way?.returnVehicles &&
+                driverPricing.local.one_way.returnVehicles.length > 0
+                ? driverPricing.local.one_way.returnVehicles
+                : defaultLocalReturnVehicleList,
+          },
+        });
       }
       if (driverPricing.outstation) {
-        setOutstationTiers(driverPricing.outstation);
+        setOutstationTiers({
+          ...driverPricing.outstation,
+          one_way: {
+            ...driverPricing.outstation.one_way,
+            returnVehicles:
+              driverPricing.outstation.one_way?.returnVehicles &&
+                driverPricing.outstation.one_way.returnVehicles.length > 0
+                ? driverPricing.outstation.one_way.returnVehicles
+                : defaultOutstationReturnVehicleList,
+          },
+        });
       }
       if (driverPricing.valletparking) {
         setValetParkingTier(driverPricing.valletparking);
@@ -1587,6 +1857,57 @@ export default function PricingManagementView() {
     setEditModalTarget(null);
   };
 
+  // Handle Update Return Vehicles for One-Way
+  const handleUpdateLocalReturnVehicles = async (updated: string[]) => {
+    const updatedLocal: LocalPricingTiers = {
+      ...localTiers,
+      one_way: {
+        ...localTiers.one_way,
+        returnVehicles: updated,
+      },
+    };
+    setLocalTiers(updatedLocal);
+
+    const payload = {
+      _id: driverPricing?._id,
+      local: updatedLocal,
+      outstation: outstationTiers,
+      valletparking: valetParkingTier,
+    };
+
+    const res = await saveDriverPricing(payload);
+    if (res.success) {
+      toast.success('Return Vehicles Saved', 'Local one-way return vehicles updated.');
+    } else {
+      toast.error('Save Failed', res.error || 'Failed to save return vehicles.');
+    }
+  };
+
+  const handleUpdateOutstationReturnVehicles = async (updated: string[]) => {
+    const updatedOutstation: OutstationPricingTiers = {
+      ...outstationTiers,
+      one_way: {
+        ...outstationTiers.one_way,
+        returnVehicles: updated,
+      },
+    };
+    setOutstationTiers(updatedOutstation);
+
+    const payload = {
+      _id: driverPricing?._id,
+      local: localTiers,
+      outstation: updatedOutstation,
+      valletparking: valetParkingTier,
+    };
+
+    const res = await saveDriverPricing(payload);
+    if (res.success) {
+      toast.success('Return Vehicles Saved', 'Outstation one-way return vehicles updated.');
+    } else {
+      toast.error('Save Failed', res.error || 'Failed to save return vehicles.');
+    }
+  };
+
   // Handle Add Surge Rule
   const handleAddRuleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1641,7 +1962,7 @@ export default function PricingManagementView() {
           <div className="text-2xl font-semibold text-slate-900 tracking-tight">
             ₹{localTiers.one_way.morningHours.customerPrice.toLocaleString('en-IN')}
           </div>
-          <div className="text-[11px] text-slate-500 flex items-center justify-between pt-1 border-t border-slate-100">
+          <div className="text-[11px] text-slate-500 flex items-center justify-between pt-1 ">
             <span>
               Driver: <span className="font-semibold text-slate-800">₹{localTiers.one_way.morningHours.driverPrice}</span>
             </span>
@@ -1665,7 +1986,7 @@ export default function PricingManagementView() {
           <div className="text-2xl font-semibold text-slate-900 tracking-tight">
             ₹{outstationTiers.one_way.customerPrice.toLocaleString('en-IN')}
           </div>
-          <div className="text-[11px] text-slate-500 flex items-center justify-between pt-1 border-t border-slate-100">
+          <div className="text-[11px] text-slate-500 flex items-center justify-between pt-1 ">
             <span>
               Driver: <span className="font-semibold text-slate-800">₹{outstationTiers.one_way.driverPrice}</span>
             </span>
@@ -1690,36 +2011,16 @@ export default function PricingManagementView() {
             ₹{valetParkingTier.customerprice.toLocaleString('en-IN')}
             <span className="text-xs text-slate-400 font-medium ml-1">/ package</span>
           </div>
-          <div className="text-[11px] text-slate-500 flex items-center justify-between pt-1 border-t border-slate-100">
+          <div className="text-[11px] text-slate-500 flex items-center justify-between pt-1 ">
             <span>
               Driver: <span className="font-semibold text-slate-800">₹{valetParkingTier.driverprice}</span>
             </span>
             <span className="text-amber-800 font-semibold">
               ₹{valetParkingTier.customerprice - valetParkingTier.driverprice} margin ({valetParkingTier.customerprice > 0 ? Math.round(((valetParkingTier.customerprice - valetParkingTier.driverprice) / valetParkingTier.customerprice) * 100) : 0}%)
             </span>
-          </div>
         </div>
-
-        {/* Metric 4: Surge Multipliers */}
-        {/* <div className="bg-white rounded-md border border-slate-200/80 p-4 shadow-2xs hover:border-slate-300 transition-all space-y-2">
-          <div className="flex items-center justify-between text-xs text-slate-500">
-            <span className="flex items-center gap-1.5 font-semibold text-slate-700">
-              <Zap className="w-4 h-4 text-purple-600" />
-              Surge Rules
-            </span>
-            <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-purple-50 text-purple-800 border border-purple-200/60">
-              {pricingRules.length} Total
-            </span>
-          </div>
-          <div className="text-2xl font-semibold text-purple-900 tracking-tight">
-            {pricingRules.filter((r) => r.status === 'Active').length} Active
-          </div>
-          <div className="text-[11px] text-slate-500 flex items-center justify-between pt-1 border-t border-slate-100">
-            <span>Dynamic Multipliers</span>
-            <span className="text-purple-700 font-semibold">Operational</span>
-          </div>
-        </div> */}
       </div>
+    </div>
 
       {/* ====================================================================== */}
       {/* SERVICE MODE TABS NAVIGATION */}
@@ -1782,8 +2083,8 @@ export default function PricingManagementView() {
           onClick={handleRefreshRates}
           disabled={isRefreshing || isLoading}
           className={`px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200/90 transition-all flex items-center gap-2 shadow-2xs active:scale-95 disabled:opacity-75 cursor-pointer self-start sm:self-auto ${justRefreshed
-              ? 'bg-emerald-700 text-white shadow-xs'
-              : 'bg-primary text-white hover:bg-primary/95'
+            ? 'bg-emerald-700 text-white shadow-xs'
+            : 'bg-primary text-white hover:bg-primary/95'
             }`}
         >
           {isRefreshing || isLoading ? (
@@ -1825,19 +2126,14 @@ export default function PricingManagementView() {
             <div className="space-y-3">
               <div className="flex items-center justify-between px-0.5">
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-amber-500" />
-                  <h4 className="text-sm font-semibold text-slate-800">One-Way Point-to-Point Tiers</h4>
-                  <span className="text-xs text-slate-400 font-semibold ml-1.5">• Single drop off</span>
+                  <span className="w-2 h-2 rounded-full bg-emerald-600" />
+                  <h4 className="text-sm font-bold text-slate-800">One-Way Tiers</h4>
                 </div>
-                <span className="text-[11px] font-semibold text-slate-400">
-                  Click any card to edit
-                </span>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <ReadOnlyTierCard
                   shiftTitle="One-Way Day Shift"
-                  subTitle="Regular standard day point-to-point hours"
                   badgeText="Day Tariff"
                   timeRange={localTiers.one_way.morningHours.timeRange}
                   durationHours={localTiers.one_way.morningHours.hours}
@@ -1851,7 +2147,6 @@ export default function PricingManagementView() {
                       tripType: 'one_way',
                       shift: 'morningHours',
                       title: 'One-Way Day Shift',
-                      subTitle: 'Point-to-point standard daytime chauffeuring',
                       badgeText: 'Day Tariff',
                       isNight: false,
                     })
@@ -1860,7 +2155,6 @@ export default function PricingManagementView() {
 
                 <ReadOnlyTierCard
                   shiftTitle="One-Way Night Shift"
-                  subTitle="Overnight late-night city rides"
                   badgeText="Night Tariff"
                   timeRange={localTiers.one_way.nightHours.timeRange}
                   durationHours={localTiers.one_way.nightHours.hours}
@@ -1874,11 +2168,21 @@ export default function PricingManagementView() {
                       tripType: 'one_way',
                       shift: 'nightHours',
                       title: 'One-Way Night Shift',
-                      subTitle: 'Point-to-point overnight city chauffeuring',
                       badgeText: 'Night Tariff',
                       isNight: true,
                     })
                   }
+                />
+              </div>
+
+              {/* Local One-Way Return Vehicles Section */}
+              <div className="mt-5 pt-4 border-t border-slate-200">
+                <ReturnVehicleSelector
+                  badgeText="Local One-Way"
+                  availableOptions={defaultLocalReturnVehicleList}
+                  selectedOptions={localTiers.one_way?.returnVehicles || defaultLocalReturnVehicleList}
+                  onChange={handleUpdateLocalReturnVehicles}
+                  theme="emerald"
                 />
               </div>
             </div>
@@ -1891,18 +2195,13 @@ export default function PricingManagementView() {
               <div className="flex items-center justify-between px-0.5">
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-indigo-500" />
-                  <h4 className="text-sm font-semibold text-slate-800">Round-Trip Hourly Packages</h4>
-                  <span className="text-xs text-slate-400 font-semibold ml-1.5">• Return city chauffeuring</span>
+                  <h4 className="text-sm font-bold text-slate-800">Round-Trip Packages</h4>
                 </div>
-                <span className="text-[11px] font-semibold text-slate-400">
-                  Click any card to edit
-                </span>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <ReadOnlyTierCard
                   shiftTitle="Round-Trip Day Shift"
-                  subTitle="Multi-stop day city tour with return"
                   badgeText="Day Return"
                   timeRange={localTiers.round_trip.morningHours.timeRange}
                   durationHours={localTiers.round_trip.morningHours.hours}
@@ -1916,7 +2215,6 @@ export default function PricingManagementView() {
                       tripType: 'round_trip',
                       shift: 'morningHours',
                       title: 'Round-Trip Day Shift',
-                      subTitle: 'Multi-stop city tour with return (daytime)',
                       badgeText: 'Day Return',
                       isNight: false,
                     })
@@ -1925,7 +2223,6 @@ export default function PricingManagementView() {
 
                 <ReadOnlyTierCard
                   shiftTitle="Round-Trip Night Shift"
-                  subTitle="Late-night party or night event chauffeuring"
                   badgeText="Night Return"
                   timeRange={localTiers.round_trip.nightHours.timeRange}
                   durationHours={localTiers.round_trip.nightHours.hours}
@@ -1939,7 +2236,6 @@ export default function PricingManagementView() {
                       tripType: 'round_trip',
                       shift: 'nightHours',
                       title: 'Round-Trip Night Shift',
-                      subTitle: 'Late-night party or return event chauffeuring',
                       badgeText: 'Night Return',
                       isNight: true,
                     })
@@ -1956,57 +2252,56 @@ export default function PricingManagementView() {
         {activeTab === 'outstation' && (
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 space-y-6 animate-fadeIn">
             {/* Header directly on main card */}
-            <div className="flex items-center justify-between px-0.5 pb-3 border-b border-slate-100">
+            <div className="flex items-center justify-between px-0.5 pb-2.5 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-sky-500" />
-                <h4 className="text-sm font-semibold text-slate-800">Intercity Outstation Tariffs</h4>
-                <span className="text-xs text-slate-400 font-semibold ml-1.5">• 2 Service Modes</span>
+                <h4 className="text-sm font-bold text-slate-800">Intercity Outstation Tariffs</h4>
               </div>
-              <span className="text-[11px] font-semibold text-slate-400">
-                Click any card to edit
-              </span>
             </div>
 
             {/* Outstation Cards */}
             <div className="space-y-4">
               <ReadOnlyOutstationCard
-                title="One-Way Intercity Outstation Tariff"
-                subTitle="Intercity driver drop to outstation cities (driver travel back required)."
-                badgeText="Daily Billing Cycle"
+                title="One-Way Outstation Tariff"
+                badgeText="Daily Cycle"
                 days={outstationTiers.one_way.day}
                 customerPrice={outstationTiers.one_way.customerPrice}
                 driverPrice={outstationTiers.one_way.driverPrice}
-                notes="Drop to destination (one-way)"
                 onEdit={() =>
                   setEditModalTarget({
                     category: 'outstation',
                     tripType: 'one_way',
-                    title: 'One-Way Intercity Outstation Tariff',
-                    subTitle: 'Intercity driver drop to outstation cities (driver travel back required).',
-                    badgeText: 'Daily Billing Cycle',
-                    notes: 'Drop to destination (one-way)',
+                    title: 'One-Way Outstation Tariff',
+                    badgeText: 'Daily Cycle',
                   })
                 }
               />
 
+              {/* Outstation One-Way Return Vehicles Section */}
+              <div className="mt-5 pt-4 border-t border-slate-200">
+                <ReturnVehicleSelector
+                  badgeText="Outstation One-Way"
+                  availableOptions={defaultOutstationReturnVehicleList}
+                  selectedOptions={outstationTiers.one_way?.returnVehicles || defaultOutstationReturnVehicleList}
+                  onChange={handleUpdateOutstationReturnVehicles}
+                  theme="sky"
+                />
+              </div>
+
               <div className="border-t border-slate-100" />
 
               <ReadOnlyOutstationCard
-                title="Round-Trip Intercity Outstation Packages"
-                subTitle="Chauffeur accompanies customer outstation for multi-day tours with return."
-                badgeText="Tour / Return Multi-Day"
+                title="Round-Trip Outstation Packages"
+                badgeText="Tour / Multi-Day"
                 days={outstationTiers.round_trip.day}
                 customerPrice={outstationTiers.round_trip.customerPrice}
                 driverPrice={outstationTiers.round_trip.driverPrice}
-                notes="Multi-day tour with return"
                 onEdit={() =>
                   setEditModalTarget({
                     category: 'outstation',
                     tripType: 'round_trip',
-                    title: 'Round-Trip Intercity Outstation Packages',
-                    subTitle: 'Chauffeur accompanies customer outstation for multi-day tours with return.',
-                    badgeText: 'Tour / Return Multi-Day',
-                    notes: 'Multi-day tour with return',
+                    title: 'Round-Trip Outstation Packages',
+                    badgeText: 'Tour / Multi-Day',
                   })
                 }
               />
@@ -2024,8 +2319,7 @@ export default function PricingManagementView() {
               onEdit={() =>
                 setEditModalTarget({
                   category: 'valet',
-                  title: 'Valet Parking & Event Operations',
-                  subTitle: 'Chauffeur and valet parking attendant operations for venues, hotels, and luxury private events.',
+                  title: 'Valet Parking Tariff',
                 })
               }
             />
@@ -2278,6 +2572,7 @@ export default function PricingManagementView() {
           </div>
         </div>
       )}
+      {/* surge rule modal ends above */}
     </div>
   );
 }

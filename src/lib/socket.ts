@@ -51,3 +51,48 @@ export function emitBookingUpdate(bookingId: string, eventName: string, data: an
   }
 }
 
+/**
+ * Emit event when a new job is posted for drivers
+ */
+export function emitNewAvailableJob(jobData: any) {
+  if (global.io) {
+    console.log(`📡 [Socket.io Emitted] Event: 'job:new_available' | JobId: ${jobData?.jobId || jobData?._id}`);
+    global.io.emit("job:new_available", jobData);
+    global.io.to("available_jobs").emit("job:new_available", jobData);
+  } else {
+    console.warn(`⚠️ [Socket.io] global.io is not initialized when emitting job:new_available`);
+  }
+}
+
+/**
+ * Emit event when a job is accepted by a driver (so it immediately disappears for all other drivers)
+ */
+export function emitJobTaken(jobId: string, jobMongoId?: string, extraData?: any) {
+  if (global.io) {
+    const payload = {
+      jobId,
+      jobMongoId,
+      id: jobMongoId,
+      status: "assigned",
+      ...extraData,
+    };
+    console.log(`📡 [Socket.io Emitted] Event: 'job:taken' | JobId: ${jobId}`);
+    global.io.emit("job:taken", payload);
+    global.io.to("available_jobs").emit("job:taken", payload);
+    global.io.emit("job:accepted", payload);
+  } else {
+    console.warn(`⚠️ [Socket.io] global.io is not initialized when emitting job:taken`);
+  }
+}
+
+/**
+ * Emit event when a driver rejects a job (removes it locally for that driver while keeping it available for others)
+ */
+export function emitJobRejectedByDriver(jobId: string, driverId: string) {
+  if (global.io) {
+    console.log(`📡 [Socket.io Emitted] Event: 'job:rejected' for driver ${driverId} | JobId: ${jobId}`);
+    global.io.to(`driver:${driverId}`).emit("job:rejected", { jobId, driverId });
+  } else {
+    console.warn(`⚠️ [Socket.io] global.io is not initialized when emitting job:rejected`);
+  }
+}

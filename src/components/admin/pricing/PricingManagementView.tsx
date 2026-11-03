@@ -1648,10 +1648,7 @@ export default function PricingManagementView() {
         one_way: {
           ...driverPricing.local.one_way,
           returnVehicles:
-            driverPricing.local.one_way?.returnVehicles &&
-              driverPricing.local.one_way.returnVehicles.length > 0
-              ? driverPricing.local.one_way.returnVehicles
-              : defaultLocalReturnVehicleList,
+            Array.isArray(driverPricing.local.one_way?.returnVehicles) ? driverPricing.local.one_way.returnVehicles : defaultLocalReturnVehicleList,
         },
       }
       : defaultDriverPricingData.local
@@ -1663,10 +1660,7 @@ export default function PricingManagementView() {
         one_way: {
           ...driverPricing.outstation.one_way,
           returnVehicles:
-            driverPricing.outstation.one_way?.returnVehicles &&
-              driverPricing.outstation.one_way.returnVehicles.length > 0
-              ? driverPricing.outstation.one_way.returnVehicles
-              : defaultOutstationReturnVehicleList,
+            Array.isArray(driverPricing.outstation.one_way?.returnVehicles) ? driverPricing.outstation.one_way.returnVehicles : defaultOutstationReturnVehicleList,
         },
       }
       : defaultDriverPricingData.outstation
@@ -1725,10 +1719,7 @@ export default function PricingManagementView() {
           one_way: {
             ...driverPricing.local.one_way,
             returnVehicles:
-              driverPricing.local.one_way?.returnVehicles &&
-                driverPricing.local.one_way.returnVehicles.length > 0
-                ? driverPricing.local.one_way.returnVehicles
-                : defaultLocalReturnVehicleList,
+              Array.isArray(driverPricing.local.one_way?.returnVehicles) ? driverPricing.local.one_way.returnVehicles : defaultLocalReturnVehicleList,
           },
         });
       }
@@ -1738,10 +1729,7 @@ export default function PricingManagementView() {
           one_way: {
             ...driverPricing.outstation.one_way,
             returnVehicles:
-              driverPricing.outstation.one_way?.returnVehicles &&
-                driverPricing.outstation.one_way.returnVehicles.length > 0
-                ? driverPricing.outstation.one_way.returnVehicles
-                : defaultOutstationReturnVehicleList,
+              Array.isArray(driverPricing.outstation.one_way?.returnVehicles) ? driverPricing.outstation.one_way.returnVehicles : defaultOutstationReturnVehicleList,
           },
         });
       }
@@ -2180,7 +2168,7 @@ export default function PricingManagementView() {
                 <ReturnVehicleSelector
                   badgeText="Local One-Way"
                   availableOptions={defaultLocalReturnVehicleList}
-                  selectedOptions={localTiers.one_way?.returnVehicles || defaultLocalReturnVehicleList}
+                  selectedOptions={localTiers.one_way?.returnVehicles ?? defaultLocalReturnVehicleList}
                   onChange={handleUpdateLocalReturnVehicles}
                   theme="emerald"
                 />
@@ -2282,7 +2270,7 @@ export default function PricingManagementView() {
                 <ReturnVehicleSelector
                   badgeText="Outstation One-Way"
                   availableOptions={defaultOutstationReturnVehicleList}
-                  selectedOptions={outstationTiers.one_way?.returnVehicles || defaultOutstationReturnVehicleList}
+                  selectedOptions={outstationTiers.one_way?.returnVehicles ?? defaultOutstationReturnVehicleList}
                   onChange={handleUpdateOutstationReturnVehicles}
                   theme="sky"
                 />

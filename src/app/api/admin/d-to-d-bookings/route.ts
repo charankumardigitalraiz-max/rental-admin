@@ -526,6 +526,8 @@ export async function POST(req: NextRequest) {
       scheduledStartTime: scheduledStartTime ? new Date(scheduledStartTime) : (linkedBookingDoc?.scheduledStartTime || new Date()),
       durationHours: effectiveServiceType === "local" ? Number(durationHours) || Number(linkedBookingDoc?.durationHours) || 2 : null,
       durationDays: effectiveServiceType === "outstation" ? Number(durationDays) || Number(linkedBookingDoc?.durationDays) || 1 : null,
+      returnDate: body.returnDate ? new Date(body.returnDate) : (linkedBookingDoc?.returnDate || null),
+      driverReturnOption: Array.isArray(body.driverReturnOption) ? body.driverReturnOption : (linkedBookingDoc?.driverReturnOption || []),
       pickupLocation: normalizedPickup,
       dropLocation: normalizedDrop,
       vehicleType: effectiveVehicleType,

@@ -24,6 +24,7 @@ export interface DriverToDriverBookingInterface extends Document {
     durationHours?: number | null;
     durationDays?: number | null;
     returnDate?: Date | null;
+    driverReturnOption?: string[];
 
     pickupLocation?: {
         address?: string;
@@ -192,6 +193,11 @@ const driverToDriverBookingSchema: Schema = new Schema(
         returnDate: {
             type: Date,
             default: null
+        },
+
+        driverReturnOption: {
+            type: [String],
+            default: []
         },
 
         pickupLocation: {

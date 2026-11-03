@@ -175,6 +175,7 @@ export async function POST(request: Request) {
       pickupLocation: newBooking.pickupLocation,
       dropLocation: newBooking.dropLocation,
       vehicleType: newBooking.vehicleType,
+      driverReturnOption: newBooking.driverReturnOption || [],
       baseAmount: newBooking.baseAmount,
       totalAmount: newBooking.totalAmount,
       estimatedDistance: newBooking.estimatedDistance || 0,

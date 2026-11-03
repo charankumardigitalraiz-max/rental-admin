@@ -173,3 +173,101 @@ curl -X POST "http://localhost:3000/api/admin/notifications" \
     "type": "Booking"
   }'
 ================================================================================
+
+
+--------------------------------------------------------------------------------
+7. DRIVER-TO-DRIVER (D-TO-D) BOOKINGS - DRIVER SIDE APIS
+--------------------------------------------------------------------------------
+
+# 7.1 Driver Login (to get DRIVER_TOKEN)
+curl -X POST "http://localhost:3000/api/driver/login" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "phone": "9876543210"
+  }'
+
+# 7.2 Create a Driver-to-Driver Booking (No backend calculation, all values from frontend)
+# Includes driverReturnOption array of strings, 0 platformFee, baseAmount, driverFee, totalAmount, etc.
+curl -X POST "http://localhost:3000/api/driver/d-to-d-bookings" \
+  -H "Authorization: Bearer <DRIVER_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "serviceType": "outstation",
+    "tripType": "one_way",
+    "bookingMode": "scheduled",
+    "scheduledStartTime": "2026-11-15T08:00:00.000Z",
+    "durationDays": 2,
+    "returnDate": "2026-11-17T18:00:00.000Z",
+    "pickupLocation": {
+      "address": "Banjara Hills Road No 12, Hyderabad",
+      "location": {
+        "type": "Point",
+        "coordinates": [78.4352, 17.4156]
+      }
+    },
+    "dropLocation": {
+      "address": "Vijayawada City Center",
+      "location": {
+        "type": "Point",
+        "coordinates": [80.6480, 16.5062]
+      }
+    },
+    "vehicleType": "suv",
+    "transmission": "manual",
+    "vehicleNumber": "TS09EA1234",
+    "numberOfPassengers": 4,
+    "driverReturnOption": [
+      "ret-bus",
+      "ret-train"
+    ],
+    "baseAmount": 2800,
+    "driverFee": 2400,
+    "taxAmount": 140,
+    "totalAmount": 2940,
+    "estimatedDistance": 275,
+    "userNotes": "Customer needs experienced highway driver"
+  }'
+
+# 7.3 Get Driver-to-Driver Bookings for the Logged-in Driver (Created or Assigned)
+curl -X GET "http://localhost:3000/api/driver/d-to-d-bookings?page=1&limit=10" \
+  -H "Authorization: Bearer <DRIVER_TOKEN>"
+
+# 7.4 Filter Driver-to-Driver Bookings by Status
+curl -X GET "http://localhost:3000/api/driver/d-to-d-bookings?status=pending&serviceType=outstation" \
+  -H "Authorization: Bearer <DRIVER_TOKEN>"
+
+
+--------------------------------------------------------------------------------
+8. USER DRIVER BOOKING (WITH DRIVER RETURN OPTIONS)
+--------------------------------------------------------------------------------
+
+# 8.1 Create User Driver Booking (With driverReturnOption array of strings)
+curl -X POST "http://localhost:3000/api/user/driver-booking" \
+  -H "Authorization: Bearer <USER_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "serviceType": "outstation",
+    "tripType": "one_way",
+    "scheduledStartTime": "2026-11-10T09:00:00.000Z",
+    "durationDays": 1,
+    "returnDate": "2026-11-11T12:00:00.000Z",
+    "vehicleType": "sedan",
+    "pickupLocation": {
+      "address": "Madhapur, Hyderabad",
+      "location": {
+        "type": "Point",
+        "coordinates": [78.3888, 17.4483]
+      }
+    },
+    "dropLocation": {
+      "address": "Warangal Bus Station",
+      "location": {
+        "type": "Point",
+        "coordinates": [79.5941, 17.9689]
+      }
+    },
+    "driverReturnOption": [
+      "ret-bus",
+      "ret-auto"
+    ]
+  }'

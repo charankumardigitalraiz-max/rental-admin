@@ -157,6 +157,11 @@ export async function POST(request: Request) {
       body.baseAmount = baseAmount;
     }
 
+    // Generate 4-digit startOtp if not provided
+    if (!body.startOtp) {
+      body.startOtp = Math.floor(1000 + Math.random() * 9000).toString();
+    }
+
     // Create the booking in the database
     const newBooking = await DriverBooking.create(body);
 

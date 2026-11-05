@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import connectToDatabase from "@/lib/mongodb";
-import DriverToDriverBooking from "@/models/driverToDriverBooking";
+import DriverBooking from "@/models/driverBooking";
 import { verifyAdmin } from "@/lib/auth";
 import mongoose from "mongoose";
 
@@ -28,7 +28,7 @@ export async function GET(
       ],
     };
 
-    const bookings = await DriverToDriverBooking.aggregate([
+    const bookings = await DriverBooking.aggregate([
       { $match: matchCriteria },
       { $limit: 1 },
       // Lookup Source Driver
@@ -187,7 +187,7 @@ export async function PATCH(
       ],
     };
 
-    const booking = await DriverToDriverBooking.findOne(query);
+    const booking = await DriverBooking.findOne(query);
     if (!booking) {
       return NextResponse.json({ success: false, error: "D-to-D booking not found" }, { status: 404 });
     }
@@ -310,7 +310,7 @@ export async function PATCH(
     await booking.save();
 
     // Query updated populated booking
-    const [populatedBooking] = await DriverToDriverBooking.aggregate([
+    const [populatedBooking] = await DriverBooking.aggregate([
       { $match: { _id: booking._id } },
       {
         $lookup: {
@@ -440,7 +440,7 @@ export async function DELETE(
       ],
     };
 
-    const deleted = await DriverToDriverBooking.findOneAndDelete(query);
+    const deleted = await DriverBooking.findOneAndDelete(query);
     if (!deleted) {
       return NextResponse.json({ success: false, error: "Booking not found" }, { status: 404 });
     }

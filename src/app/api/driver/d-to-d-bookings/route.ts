@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import connectToDatabase from "@/lib/mongodb";
-import DriverToDriverBooking from "@/models/driverToDriverBooking";
+import DriverBooking from "@/models/driverBooking";
 import Driver from "@/models/driver";
 import { verifyDriver } from "@/lib/auth";
 import { emitNewAvailableRide } from "@/lib/socket";
@@ -10,6 +10,7 @@ import mongoose from "mongoose";
 /**
  * POST /api/driver/d-to-d-bookings
  * Driver initiates a Driver-to-Driver booking without backend price recalculation.
+ * Saved in the unified DriverBooking model (with isDriverToDriver: true).
  * All pricing, timing, location, vehicle, and driverReturnOption fields come directly from the frontend request body.
  */
 export async function POST(request: Request) {
@@ -45,12 +46,17 @@ export async function POST(request: Request) {
       );
     }
 
+    // Flag as Driver-to-Driver booking in the unified DriverBooking model
+    body.isDriverToDriver = true;
+
     // Set sourceDriverId from authenticated driver token
     body.sourceDriverId = new mongoose.Types.ObjectId(sourceDriverId);
 
     // Optional user/customer if provided
     if (body.userId && mongoose.Types.ObjectId.isValid(body.userId)) {
       body.userId = new mongoose.Types.ObjectId(body.userId);
+    } else {
+      body.userId = null;
     }
 
     // Optional linked customer driverBooking if provided
@@ -73,8 +79,8 @@ export async function POST(request: Request) {
       body.bookingStatus = body.driverId ? "driver_assigned" : "pending";
     }
 
-    // Create the Driver-to-Driver booking directly with frontend values without backend calculation
-    const newBooking = await DriverToDriverBooking.create(body);
+    // Create the booking directly in DriverBooking with frontend values (no backend recalculation)
+    const newBooking = await DriverBooking.create(body);
 
     // Fetch source driver details for notification / socket broadcasting
     const sourceDriver = await Driver.findById(sourceDriverId)
@@ -129,7 +135,7 @@ export async function POST(request: Request) {
         isDriverToDriver: 'true',
       },
       sentBy: 'Driver Peer Booking Engine',
-    }).catch((err) => console.warn('[DriverToDriverBooking] Firebase push warning:', err?.message));
+    }).catch((err) => console.warn('[DriverBooking:D2D] Firebase push warning:', err?.message));
 
     return NextResponse.json(
       {
@@ -150,7 +156,7 @@ export async function POST(request: Request) {
 
 /**
  * GET /api/driver/d-to-d-bookings
- * Fetches bookings created by or assigned to this driver
+ * Fetches D-to-D bookings created by or assigned to this driver from DriverBooking
  */
 export async function GET(request: Request) {
   try {
@@ -172,6 +178,7 @@ export async function GET(request: Request) {
 
     const driverObjectId = new mongoose.Types.ObjectId(driverPayload.id);
     const query: any = {
+      isDriverToDriver: true,
       $or: [
         { sourceDriverId: driverObjectId },
         { driverId: driverObjectId }
@@ -199,7 +206,7 @@ export async function GET(request: Request) {
       },
     ];
 
-    const result = await DriverToDriverBooking.aggregate(pipeline);
+    const result = await DriverBooking.aggregate(pipeline);
     const totalBookings = result[0]?.metadata[0]?.total || 0;
     const bookings = result[0]?.data || [];
 

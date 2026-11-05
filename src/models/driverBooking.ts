@@ -2,21 +2,35 @@ import mongoose, { Schema, Document } from "mongoose";
 
 export interface DriverBookingInterface extends Document {
     bookingId: string;
-    userId: mongoose.Types.ObjectId;
-    driverId?: mongoose.Types.ObjectId | null;
     
+    // Booking Category Type: "user" | "driver" (or "driver_to_driver")
+    bookingType: "user" | "driver";
+    isDriverToDriver?: boolean;
+
+    // Customer / User who booked (required if bookingType is "user")
+    userId?: mongoose.Types.ObjectId | null;
+
+    // Source Driver who initiated the booking/handoff (present if bookingType is "driver")
+    sourceDriverId?: mongoose.Types.ObjectId | null;
+
+    // Assigned fulfilling driver who accepts/undertakes the ride
+    driverId?: mongoose.Types.ObjectId | null;
+
+    // Optional reference to original customer driver booking if this is a delegated ride
+    driverBookingId?: mongoose.Types.ObjectId | null;
+
     bookingMode: string;
     serviceType: string;
     tripType: string;
-    
+
     scheduledStartTime: Date;
-    
+
     durationHours?: number | null;
     durationDays?: number | null;
     returnDate?: Date | null;
     returnVehicle?: string | null;
     driverReturnOption?: string[];
-    
+
     pickupLocation?: {
         address?: string;
         location?: {
@@ -24,7 +38,7 @@ export interface DriverBookingInterface extends Document {
             coordinates: number[];
         };
     };
-    
+
     dropLocation?: {
         address?: string;
         location?: {
@@ -32,23 +46,31 @@ export interface DriverBookingInterface extends Document {
             coordinates: number[];
         };
     };
-    
+
     vehicleType: string;
     transmission: string;
     vehicleOwnership: string;
     vehicleId?: mongoose.Types.ObjectId | null;
     vehicleNumber?: string;
-    
+
     numberOfPassengers: number;
-    
+
     estimatedDistance?: number;
     actualDistance?: number;
     estimatedDuration?: number;
-    
+
+    timings?: {
+        driverAssignedAt?: Date | null;
+        driverArrivedAt?: Date | null;
+        tripStartedAt?: Date | null;
+        tripCompletedAt?: Date | null;
+    };
+    driverAssignedAt?: Date | null;
+    driverArrivedAt?: Date | null;
     tripStartedAt?: Date | null;
     tripCompletedAt?: Date | null;
     startOtp?: string;
-    
+
     pricingId?: mongoose.Types.ObjectId | null;
     baseAmount?: number;
     extraKmAmount?: number;
@@ -58,20 +80,20 @@ export interface DriverBookingInterface extends Document {
     taxAmount?: number;
     discountAmount?: number;
     totalAmount?: number;
-    
+
     paymentMethod?: string;
     paymentStatus?: string;
     paymentId?: string;
-    
+
     bookingStatus?: string;
-    
+
     isUserRated?: boolean;
     isDriverRated?: boolean;
-    
+
     cancelledBy?: string | null;
     cancellationReason?: string;
     cancelledAt?: Date | null;
-    
+
     rejectedDrivers?: {
         _id?: mongoose.Types.ObjectId | string;
         id?: string;
@@ -79,10 +101,11 @@ export interface DriverBookingInterface extends Document {
         reason?: string;
         rejectTime?: Date;
     }[];
-    
+
     userNotes?: string;
+    driverNotes?: string;
     adminNotes?: string;
-    
+
     createdAt: Date;
     updatedAt: Date;
 }
@@ -93,21 +116,59 @@ const driverBookingSchema: Schema = new Schema(
             type: String,
             unique: true,
             required: true,
-            default: function () {
-                return "BKG-" + Math.floor(100000 + Math.random() * 900000);
+            default: function (this: any) {
+                const prefix = this?.bookingType === "driver" || this?.isDriverToDriver ? "D2D-" : "BKG-";
+                return prefix + Math.floor(100000 + Math.random() * 900000);
             }
         },
 
-        userId: {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: "Customer",
-            required: true,
+        // Single Discriminator Field: "user" (customer booking) or "driver" (driver-to-driver handoff)
+        bookingType: {
+            type: String,
+            enum: ["user", "driver"],
+            default: "user",
             index: true
         },
 
+        isDriverToDriver: {
+            type: Boolean,
+            default: function (this: any) {
+                return this?.bookingType === "driver";
+            },
+            index: true
+        },
+
+        // Customer (required for user bookings)
+        userId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Customer",
+            required: function (this: any) {
+                return this.bookingType === "user" && !this.isDriverToDriver;
+            },
+            default: null,
+            index: true
+        },
+
+        // Source Driver (present for driver bookings)
+        sourceDriverId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Driver",
+            default: null,
+            index: true
+        },
+
+        // Assigned Fulfilling Driver
         driverId: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "Driver",
+            default: null,
+            index: true
+        },
+
+        // Optional linked original booking
+        driverBookingId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "DriverBooking",
             default: null,
             index: true
         },
@@ -172,8 +233,15 @@ const driverBookingSchema: Schema = new Schema(
                 default: ""
             },
             location: {
-                type: { type: String, enum: ['Point'], default: 'Point' },
-                coordinates: { type: [Number], required: true }
+                type: {
+                    type: String,
+                    enum: ["Point"],
+                    default: "Point"
+                },
+                coordinates: {
+                    type: [Number],
+                    required: true
+                }
             }
         },
 
@@ -183,50 +251,39 @@ const driverBookingSchema: Schema = new Schema(
                 default: ""
             },
             location: {
-                type: { type: String, enum: ['Point'], default: 'Point' },
-                coordinates: { type: [Number], default: [0, 0] }
+                type: {
+                    type: String,
+                    enum: ["Point"],
+                    default: "Point"
+                },
+                coordinates: {
+                    type: [Number],
+                    default: [0, 0]
+                }
             }
         },
 
         vehicleType: {
             type: String,
-            enum: [
-                "hatchback",
-                "sedan",
-                "suv",
-                "mpv",
-                "coupe",
-                "convertible",
-                "wagon",
-                "luxury"
-            ],
+            enum: ["hatchback", "sedan", "suv", "luxury"],
             default: "sedan"
         },
 
         transmission: {
             type: String,
-            enum: [
-                "manual",
-                "amt",
-                "automatic",
-                "cvt",
-                "dct"
-            ],
+            enum: ["manual", "automatic"],
             default: "manual"
         },
 
         vehicleOwnership: {
             type: String,
-            enum: [
-                "user_vehicle",
-                "driver_vehicle"
-            ],
-            default: "user_vehicle"
+            enum: ["own", "rented", "company", "customer"],
+            default: "customer"
         },
 
         vehicleId: {
             type: mongoose.Schema.Types.ObjectId,
-            ref: "Vehicle",
+            ref: "Car",
             default: null
         },
 
@@ -237,8 +294,7 @@ const driverBookingSchema: Schema = new Schema(
 
         numberOfPassengers: {
             type: Number,
-            default: 1,
-            min: 1
+            default: 1
         },
 
         estimatedDistance: {
@@ -254,6 +310,23 @@ const driverBookingSchema: Schema = new Schema(
         estimatedDuration: {
             type: Number,
             default: 0
+        },
+
+        timings: {
+            driverAssignedAt: { type: Date, default: null },
+            driverArrivedAt: { type: Date, default: null },
+            tripStartedAt: { type: Date, default: null },
+            tripCompletedAt: { type: Date, default: null },
+        },
+
+        driverAssignedAt: {
+            type: Date,
+            default: null
+        },
+
+        driverArrivedAt: {
+            type: Date,
+            default: null
         },
 
         tripStartedAt: {
@@ -321,29 +394,20 @@ const driverBookingSchema: Schema = new Schema(
 
         paymentMethod: {
             type: String,
-            enum: [
-                "cash",
-                "online",
-                "wallet"
-            ],
-            default: "online"
+            enum: ["cash", "online", "wallet", "upi", "card", "net_banking", "pending"],
+            default: "cash"
         },
 
         paymentStatus: {
             type: String,
-            enum: [
-                "pending",
-                "paid",
-                "failed",
-                "refunded",
-                "partially_refunded"
-            ],
-            default: "pending"
+            enum: ["pending", "completed", "failed", "refunded", "partially_refunded"],
+            default: "pending",
+            index: true
         },
 
         paymentId: {
             type: String,
-            default: ""
+            default: null
         },
 
         bookingStatus: {
@@ -418,6 +482,11 @@ const driverBookingSchema: Schema = new Schema(
             default: ""
         },
 
+        driverNotes: {
+            type: String,
+            default: ""
+        },
+
         adminNotes: {
             type: String,
             default: ""
@@ -429,6 +498,15 @@ const driverBookingSchema: Schema = new Schema(
 );
 
 driverBookingSchema.index({ "pickupLocation.location": "2dsphere" });
+
+// Automatically sync isDriverToDriver from bookingType before save
+driverBookingSchema.pre("save", function (this: any) {
+    if (this.bookingType === "driver") {
+        this.isDriverToDriver = true;
+    } else if (this.bookingType === "user") {
+        this.isDriverToDriver = false;
+    }
+});
 
 if (mongoose.models && mongoose.models.DriverBooking) {
     delete (mongoose.models as any).DriverBooking;

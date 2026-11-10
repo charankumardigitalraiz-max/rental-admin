@@ -77,8 +77,18 @@ export async function POST(request: Request) {
         );
       }
 
-      const date = new Date(scheduledStartTime);
-      const hour = date.getHours();
+      // Safe IST hour extraction
+      let hour: number;
+      try {
+        const istHourStr = new Intl.DateTimeFormat("en-US", {
+          timeZone: "Asia/Kolkata",
+          hour: "numeric",
+          hour12: false,
+        }).format(new Date(scheduledStartTime));
+        hour = parseInt(istHourStr, 10);
+      } catch {
+        hour = new Date(scheduledStartTime).getHours();
+      }
 
       // Parse timeRange e.g., "06:00-18:00"
       const parseTime = (timeStr: string) => parseInt(timeStr.split(":")[0]);
@@ -90,11 +100,22 @@ export async function POST(request: Request) {
           ? localPricing.morningHours
           : localPricing.nightHours;
 
-      // Calculate based on requested duration vs package hours (simplistic assumption)
-      const tierHours = pricingTier.hours || 1;
-      const durationRatio = body.durationHours ? Math.ceil(body.durationHours / tierHours) : 1;
-      baseAmount = (pricingTier.customerPrice || 0) * durationRatio;
-      driverFee = (pricingTier.driverPrice || 0) * durationRatio;
+      const baseTierHours = pricingTier.hours || 1;
+      const requestedHours = Number(body.durationHours) || baseTierHours;
+
+      if (requestedHours <= baseTierHours) {
+        // Within base package hours
+        baseAmount = pricingTier.customerPrice || 0;
+        driverFee = pricingTier.driverPrice || 0;
+      } else {
+        // Base package + pro-rata rate for extra hours
+        const extraHours = requestedHours - baseTierHours;
+        const extraRateCustomer = (pricingTier.customerPrice || 0) / baseTierHours;
+        const extraRateDriver = (pricingTier.driverPrice || 0) / baseTierHours;
+
+        baseAmount = Math.round((pricingTier.customerPrice || 0) + extraHours * extraRateCustomer);
+        driverFee = Math.round((pricingTier.driverPrice || 0) + extraHours * extraRateDriver);
+      }
 
     } else if (serviceType === "outstation") {
       const outstationPricing = pricing.outstation?.[tripType as "one_way" | "round_trip"];
@@ -106,7 +127,13 @@ export async function POST(request: Request) {
       }
 
       const dayUnit = outstationPricing.day || 1;
-      const daysRatio = body.durationDays ? Math.ceil(body.durationDays / dayUnit) : 1;
+      const daysCount = body.durationDays
+        ? Math.max(1, Number(body.durationDays))
+        : (body.returnDate && body.scheduledStartTime
+            ? Math.max(1, Math.ceil((new Date(body.returnDate).getTime() - new Date(body.scheduledStartTime).getTime()) / (1000 * 60 * 60 * 24)))
+            : 1);
+
+      const daysRatio = Math.ceil(daysCount / dayUnit);
       baseAmount = (outstationPricing.customerPrice || 0) * daysRatio;
       driverFee = (outstationPricing.driverPrice || 0) * daysRatio;
     }
@@ -130,6 +157,11 @@ export async function POST(request: Request) {
       body.baseAmount = baseAmount;
     }
 
+    // Generate 4-digit startOtp if not provided
+    if (!body.startOtp) {
+      body.startOtp = Math.floor(1000 + Math.random() * 9000).toString();
+    }
+
     // Create the booking in the database
     const newBooking = await DriverBooking.create(body);
 
@@ -148,6 +180,7 @@ export async function POST(request: Request) {
       pickupLocation: newBooking.pickupLocation,
       dropLocation: newBooking.dropLocation,
       vehicleType: newBooking.vehicleType,
+      driverReturnOption: newBooking.driverReturnOption || [],
       baseAmount: newBooking.baseAmount,
       totalAmount: newBooking.totalAmount,
       estimatedDistance: newBooking.estimatedDistance || 0,

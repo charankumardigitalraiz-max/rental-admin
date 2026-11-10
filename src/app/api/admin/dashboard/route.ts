@@ -3,7 +3,6 @@ import connectToDatabase from "@/lib/mongodb";
 import { verifyAdmin } from "@/lib/auth";
 import DriverBooking from "@/models/driverBooking";
 import ValetBooking from "@/models/valetBooking";
-import DriverToDriverBooking from "@/models/driverToDriverBooking";
 import Driver from "@/models/driver";
 import ValetStaff from "@/models/valetStaff";
 import DriverSubscription from "@/models/driverSubscription";
@@ -52,7 +51,7 @@ export async function GET(req: NextRequest) {
       ValetBooking.countDocuments(),
 
       // 3. Total Driver-to-Driver Bookings
-      DriverToDriverBooking.countDocuments(),
+      DriverBooking.countDocuments(),
 
       // 4. Active Driver Trips
       DriverBooking.countDocuments({
@@ -73,7 +72,7 @@ export async function GET(req: NextRequest) {
       }),
 
       // 5. Active D-to-D Trips
-      DriverToDriverBooking.countDocuments({
+      DriverBooking.countDocuments({
         bookingStatus: {
           $in: [
             "driver_assigned",
@@ -115,7 +114,7 @@ export async function GET(req: NextRequest) {
       }),
 
       // 9. Completed D-to-D Bookings
-      DriverToDriverBooking.countDocuments({
+      DriverBooking.countDocuments({
         bookingStatus: { $in: ["trip_completed", "completed"] },
       }),
 
@@ -301,7 +300,7 @@ export async function GET(req: NextRequest) {
           },
         },
       ]),
-      DriverToDriverBooking.aggregate([
+      DriverBooking.aggregate([
         { $match: { bookingStatus: { $nin: ["cancelled", "rejected"] } } },
         {
           $group: {

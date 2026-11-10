@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import connectToDatabase from "@/lib/mongodb";
-import DriverToDriverBooking from "@/models/driverToDriverBooking";
+import DriverBooking from "@/models/driverBooking";
 import Driver from "@/models/driver";
 import Customer from "@/models/customer";
-import DriverBooking from "@/models/driverBooking";
 import { verifyAdmin } from "@/lib/auth";
 import mongoose from "mongoose";
 
@@ -114,7 +113,7 @@ export async function GET(req: NextRequest) {
     }
 
     // Aggregation pipeline using $facet
-    const [result] = await DriverToDriverBooking.aggregate([
+    const [result] = await DriverBooking.aggregate([
       {
         $facet: {
           // 1. Paginated results
@@ -515,7 +514,7 @@ export async function POST(req: NextRequest) {
       (calculatedBaseAmount + calculatedExtraKmAmount + calculatedDriverAllowance + calculatedDriverFee + calculatedTaxAmount);
 
     // 7. Enforce 0 platform fee for D-to-D bookings
-    const newBooking = await DriverToDriverBooking.create({
+    const newBooking = await DriverBooking.create({
       sourceDriverId: new mongoose.Types.ObjectId(sourceDriverId),
       driverId: validatedDriverId,
       userId: validatedUserId,
@@ -526,6 +525,8 @@ export async function POST(req: NextRequest) {
       scheduledStartTime: scheduledStartTime ? new Date(scheduledStartTime) : (linkedBookingDoc?.scheduledStartTime || new Date()),
       durationHours: effectiveServiceType === "local" ? Number(durationHours) || Number(linkedBookingDoc?.durationHours) || 2 : null,
       durationDays: effectiveServiceType === "outstation" ? Number(durationDays) || Number(linkedBookingDoc?.durationDays) || 1 : null,
+      returnDate: body.returnDate ? new Date(body.returnDate) : (linkedBookingDoc?.returnDate || null),
+      driverReturnOption: Array.isArray(body.driverReturnOption) ? body.driverReturnOption : (linkedBookingDoc?.driverReturnOption || []),
       pickupLocation: normalizedPickup,
       dropLocation: normalizedDrop,
       vehicleType: effectiveVehicleType,
@@ -563,7 +564,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 9. Query created booking with full lookups for drivers, customer, and linked booking
-    const [populatedBooking] = await DriverToDriverBooking.aggregate([
+    const [populatedBooking] = await DriverBooking.aggregate([
       { $match: { _id: newBooking._id } },
       // Lookup Source Driver
       {

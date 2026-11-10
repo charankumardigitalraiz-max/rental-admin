@@ -96,7 +96,7 @@ export async function POST(request: NextRequest) {
 
     const { _id, ...updatePayload } = body;
     const filter = _id ? { _id } : {};
-    
+
     const updatedPricing = await DriverPricing.findOneAndUpdate(
       filter,
       updatePayload,

@@ -2,24 +2,25 @@ import { NextResponse } from "next/server";
 import connectToDatabase from "@/lib/mongodb";
 import DriverBooking from "@/models/driverBooking";
 import Customer from "@/models/customer";
+import Driver from "@/models/driver";
 import { verifyDriver } from "@/lib/auth";
 import mongoose from "mongoose";
 
 /**
  * GET /api/driver/available-rides
- * Dedicated endpoint for drivers to view rides available to be accepted.
+ * Dedicated endpoint for drivers to view available rides to be accepted.
+ * Includes both standard user Driver Bookings and peer Driver-to-Driver Bookings.
  *
  * Query parameters:
  *  - pricingType: "km" | "hourly" | "outstation" (filters by pricing/distance model)
  *  - serviceType: "local" | "outstation"
  *  - tripType: "one_way" | "round_trip"
+ *  - rideCategory: "all" | "user" | "d2d" (optional filter between user rides and peer d2d rides)
  *  - page, limit: pagination
  */
 export async function GET(request: Request) {
   try {
-
     const driverPayload: any = verifyDriver(request);
-
 
     if (!driverPayload) {
       return NextResponse.json(
@@ -35,17 +36,35 @@ export async function GET(request: Request) {
     const limit = parseInt(searchParams.get("limit") || "10", 10);
     const skip = (page - 1) * limit;
 
-    // Available rides condition: not yet assigned to any driver, not rejected by this driver (multi-driver support), and in pending/confirmed status
-    // Also exclude expired rides where scheduledStartTime has already passed
+    // Available rides condition:
+    // 1. Not yet assigned to any driver
+    // 2. Not rejected by this driver
+    // 3. Not created by this driver (if it is a D-to-D booking, don't show the requester their own ride)
+    // 4. In pending or confirmed bookingStatus
+    // 5. scheduledStartTime has not expired
     const now = new Date();
     const driverObjectId = new mongoose.Types.ObjectId(driverPayload.id);
+
     const query: any = {
       bookingStatus: { $in: ["pending", "confirmed"] },
       $or: [{ driverId: null }, { driverId: { $exists: false } }],
-      "rejectedDrivers.driverId": { $nin: [driverObjectId] },
-      rejectedDrivers: { $nin: [driverObjectId] },
+      "rejectedDrivers.driverId": { $nin: [driverObjectId, driverPayload.id] },
+      rejectedDrivers: { $nin: [driverObjectId, driverPayload.id] },
       scheduledStartTime: { $gt: now },
+      // Exclude rides where this driver is the source/initiating driver
+      sourceDriverId: { $ne: driverObjectId },
     };
+
+    // Filter by ride category (all / user / d2d)
+    const rideCategory = searchParams.get("rideCategory")?.toLowerCase();
+    if (rideCategory === "d2d" || rideCategory === "driver") {
+      query.isDriverToDriver = true;
+    } else if (rideCategory === "user" || rideCategory === "customer") {
+      query.$or = [
+        { isDriverToDriver: false },
+        { isDriverToDriver: { $exists: false } },
+      ];
+    }
 
     // Filter by pricing type:
     // "km": rides that have estimatedDistance > 0 or extraKmAmount
@@ -81,10 +100,11 @@ export async function GET(request: Request) {
     if (tripType) {
       query.tripType = tripType;
     }
-    // scheduledStartTime: 1, 
+
     const pipeline: any[] = [
       { $match: query },
       { $sort: { createdAt: -1 } },
+      // Lookup Customer details (for user bookings)
       {
         $lookup: {
           from: "customers",
@@ -104,9 +124,54 @@ export async function GET(request: Request) {
           ],
         },
       },
+      // Lookup Source Driver details (for D-to-D bookings)
+      {
+        $lookup: {
+          from: "drivers",
+          localField: "sourceDriverId",
+          foreignField: "_id",
+          as: "sourceDriverDetails",
+          pipeline: [
+            {
+              $project: {
+                firstName: 1,
+                lastName: 1,
+                phone: 1,
+                email: 1,
+                driverId: 1,
+                avatar: 1,
+              },
+            },
+          ],
+        },
+      },
       {
         $addFields: {
-          userDetails: { $arrayElemAt: ["$userDetails", 0] },
+          userDetails: {
+            $cond: [
+              { $gt: [{ $size: "$userDetails" }, 0] },
+              { $arrayElemAt: ["$userDetails", 0] },
+              {
+                $cond: [
+                  { $gt: [{ $size: "$sourceDriverDetails" }, 0] },
+                  {
+                    $let: {
+                      vars: { s: { $arrayElemAt: ["$sourceDriverDetails", 0] } },
+                      in: {
+                        firstName: "$$s.firstName",
+                        lastName: "$$s.lastName",
+                        phone: "$$s.phone",
+                        email: "$$s.email",
+                        custId: "$$s.driverId",
+                      },
+                    },
+                  },
+                  null,
+                ],
+              },
+            ],
+          },
+          sourceDriverDetails: { $arrayElemAt: ["$sourceDriverDetails", 0] },
           isKmBased: {
             $or: [
               { $gt: [{ $ifNull: ["$estimatedDistance", 0] }, 0] },
@@ -138,7 +203,7 @@ export async function GET(request: Request) {
             total: totalBookings,
             page,
             limit,
-            totalPages: Math.ceil(totalBookings / limit),
+            totalPages: Math.ceil(totalBookings / limit) || 1,
           },
         },
       },

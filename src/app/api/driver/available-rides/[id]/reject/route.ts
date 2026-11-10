@@ -74,15 +74,22 @@ export async function POST(
       rejectTime,
     };
 
-    // Atomically push driver rejection record and always set bookingStatus to rejected
+    // Only mark whole booking as rejected/cancelled if it was already assigned to this driver.
+    // If it's an unassigned broadcast ride, keep its bookingStatus (pending/confirmed) so other drivers can accept it.
+    const isAssignedDriver = booking.driverId && booking.driverId.toString() === driver._id.toString();
+
     const updateOps: any = {
       $push: { rejectedDrivers: rejectEntry },
       $set: {
-        bookingStatus: "rejected",
         driverId: null,
-        cancelledBy: "driver",
-        cancellationReason: reason,
-        cancelledAt: rejectTime,
+        ...(isAssignedDriver
+          ? {
+              bookingStatus: "rejected",
+              cancelledBy: "driver",
+              cancellationReason: reason,
+              cancelledAt: rejectTime,
+            }
+          : {}),
       },
     };
 
@@ -113,7 +120,7 @@ export async function POST(
       driverId: driver._id.toString(),
       driverName: `${driver.firstName || ""} ${driver.lastName || ""}`.trim(),
       reason,
-      status: updatedBooking?.bookingStatus || "rejected",
+      status: updatedBooking?.bookingStatus || booking.bookingStatus || "pending",
       rejectedDrivers: formattedRejectedDrivers,
     });
 
@@ -125,13 +132,13 @@ export async function POST(
       if (customer?.fcmToken) {
         await dispatchNotification({
           title: "Ride Update ⚠️",
-          message: `Your driver has declined ride ${booking.bookingId}. We are looking for another driver.`,
+          message: `A driver has declined ride ${booking.bookingId}. We are looking for another driver.`,
           targetAudience: "Customers",
           token: customer.fcmToken,
           type: "Alert",
           data: {
             bookingId: booking.bookingId,
-            bookingStatus: "rejected",
+            bookingStatus: updatedBooking?.bookingStatus || booking.bookingStatus || "pending",
           },
         });
       }
@@ -159,7 +166,7 @@ export async function POST(
         message: "Ride rejected successfully for this driver. Other drivers can still accept.",
         data: {
           bookingId: updatedBooking?.bookingId || booking.bookingId,
-          bookingStatus: updatedBooking?.bookingStatus || "rejected",
+          bookingStatus: updatedBooking?.bookingStatus || booking.bookingStatus || "pending",
           rejectedDriverId: driver._id.toString(),
           rejectedDrivers: formattedRejectedDrivers,
           reason,

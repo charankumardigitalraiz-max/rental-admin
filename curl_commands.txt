@@ -2,18 +2,44 @@
 CAR RENTAL & VALET PARKING API - CURL COMMANDS REFERENCE
 ================================================================================
 
+TABLE OF CONTENTS:
+  PART 1: USER / CUSTOMER APIS
+    - 1.1 Authentication (Login & Verify OTP)
+    - 1.2 Driver Booking (with driverReturnOption array)
+    - 1.3 Valet Parking Booking
+    - 1.4 Job Postings (Title, Salary, Description, Razorpay, 1-Month Validity)
+
+  PART 2: DRIVER APIS
+    - 2.1 Authentication (Driver Login)
+    - 2.2 Driver-to-Driver (D-to-D) Bookings (Direct frontend values, 0 platformFee)
+    - 2.3 Driver Jobs (Available View, Accept, Reject with Multi-Driver & Sockets)
+    - 2.4 Available Rides (View, Accept, Reject)
+
+  PART 3: ADMIN APIS
+    - 3.1 Authentication (Admin Login)
+    - 3.2 Jobs Management (Aggregation, Lookups, Status Summary, Filters, Assign Driver)
+    - 3.3 Valet Bookings Management (Aggregation, Search, Assignment, Cancellation)
+    - 3.4 Driver Bookings Management (Aggregation, Filtering, Driver Assignment)
+    - 3.5 Driver & Valet Pricing Configuration
+    - 3.6 Firebase Push Notifications Broadcast
+
+
+================================================================================
+PART 1: USER / CUSTOMER APIS
+================================================================================
+
 --------------------------------------------------------------------------------
-1. AUTHENTICATION
+1.1 USER AUTHENTICATION
 --------------------------------------------------------------------------------
 
-# 1.1 Customer / User Login (to get USER_TOKEN)
+# Request OTP / Customer Login
 curl -X POST "http://localhost:3000/api/user/login" \
   -H "Content-Type: application/json" \
   -d '{
     "phone": "9876543210"
   }'
 
-# 1.2 Customer Verify OTP (to get USER_TOKEN)
+# Verify OTP (Returns USER_TOKEN)
 curl -X POST "http://localhost:3000/api/user/verify-otp" \
   -H "Content-Type: application/json" \
   -d '{
@@ -21,21 +47,52 @@ curl -X POST "http://localhost:3000/api/user/verify-otp" \
     "otp": "1234"
   }'
 
-# 1.3 Admin Login (to get ADMIN_TOKEN)
-curl -X POST "http://localhost:3000/api/admin/auth/login" \
+
+--------------------------------------------------------------------------------
+1.2 USER DRIVER BOOKING (WITH DRIVER RETURN OPTIONS)
+--------------------------------------------------------------------------------
+
+# Create User Driver Booking (Accepts driverReturnOption array of strings)
+curl -X POST "http://localhost:3000/api/user/driver-booking" \
+  -H "Authorization: Bearer <USER_TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{
-    "email": "admin@example.com",
-    "password": "your_password"
+    "serviceType": "outstation",
+    "tripType": "one_way",
+    "scheduledStartTime": "2026-11-10T09:00:00.000Z",
+    "durationDays": 1,
+    "returnDate": "2026-11-11T12:00:00.000Z",
+    "vehicleType": "sedan",
+    "pickupLocation": {
+      "address": "Madhapur, Hyderabad",
+      "location": {
+        "type": "Point",
+        "coordinates": [78.3888, 17.4483]
+      }
+    },
+    "dropLocation": {
+      "address": "Warangal Bus Station",
+      "location": {
+        "type": "Point",
+        "coordinates": [79.5941, 17.9689]
+      }
+    },
+    "driverReturnOption": [
+      "ret-bus",
+      "ret-auto"
+    ]
   }'
 
+# Get User Driver Bookings
+curl -X GET "http://localhost:3000/api/user/driver-booking?page=1&limit=10" \
+  -H "Authorization: Bearer <USER_TOKEN>"
+
 
 --------------------------------------------------------------------------------
-2. VALET PARKING BOOKING - USER SIDE APIS
+1.3 USER VALET PARKING BOOKING
 --------------------------------------------------------------------------------
 
-# 2.1 Create a Valet Parking Booking (Customer)
-# Contains: eventName, eventDate, location (Point coordinates & address), person, hours
+# Create Valet Parking Booking
 curl -X POST "http://localhost:3000/api/user/valet-booking" \
   -H "Authorization: Bearer <USER_TOKEN>" \
   -H "Content-Type: application/json" \
@@ -58,32 +115,257 @@ curl -X POST "http://localhost:3000/api/user/valet-booking" \
     "paymentMethod": "online"
   }'
 
-# 2.2 Get Logged-in Customer'\''s Valet Bookings
+# Get Logged-in Customer Valet Bookings
 curl -X GET "http://localhost:3000/api/user/valet-booking?page=1&limit=10" \
   -H "Authorization: Bearer <USER_TOKEN>"
 
-# 2.3 Filter Customer Valet Bookings by Status
+# Filter Customer Valet Bookings by Status
 curl -X GET "http://localhost:3000/api/user/valet-booking?status=new_request" \
   -H "Authorization: Bearer <USER_TOKEN>"
 
 
 --------------------------------------------------------------------------------
-3. VALET PARKING BOOKING - ADMIN SIDE APIS
+1.4 USER JOB POSTINGS (TITLE, MONTHLY SALARY, JOINING DATE, DESCRIPTION, RAZORPAY, 1 MONTH VALIDITY)
 --------------------------------------------------------------------------------
 
-# 3.1 Get All Valet Bookings (Aggregation with Facets, Summary Cards, Lookups)
+# Create Job Posting (Title, Monthly Salary, Joining Date, Description, Razorpay, 1-Month Validity)
+curl -X POST "http://localhost:3000/api/user/jobs" \
+  -H "Authorization: Bearer <USER_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Private Chauffeur for Luxury Sedan",
+    "monthlySalary": 25000,
+    "joiningDate": "2026-12-01T00:00:00.000Z",
+    "description": "Looking for a punctual, well-mannered private driver for daily office commute and occasional weekend family trips. Minimum 3 years experience with luxury sedans.",
+    "paymentAmount": 499,
+    "paymentMethod": "razorpay",
+    "razorpayOrderId": "order_EKzXm1V001",
+    "razorpayPaymentId": "pay_29QQoUBcx1001",
+    "razorpaySignature": "optional_razorpay_signature_hash",
+    "location": "Jubilee Hills, Hyderabad",
+    "jobType": "full_time"
+  }'
+
+# Get All Active Job Postings
+curl -X GET "http://localhost:3000/api/user/jobs?page=1&limit=10&search=Chauffeur" \
+  -H "Authorization: Bearer <USER_TOKEN>"
+
+# Get Jobs Posted By The Logged-in User
+curl -X GET "http://localhost:3000/api/user/jobs?myJobs=true&page=1&limit=10" \
+  -H "Authorization: Bearer <USER_TOKEN>"
+
+# Get Single Job by ID / Reference
+curl -X GET "http://localhost:3000/api/user/jobs/JOB-123456" \
+  -H "Authorization: Bearer <USER_TOKEN>"
+
+# Update Job Details or Post-Payment Verification
+curl -X PATCH "http://localhost:3000/api/user/jobs/JOB-123456" \
+  -H "Authorization: Bearer <USER_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "monthlySalary": 28000,
+    "razorpayPaymentId": "pay_29QQoUBcx1002",
+    "renewValidity": true
+  }'
+
+# Delete / Close Job Posting
+curl -X DELETE "http://localhost:3000/api/user/jobs/JOB-123456" \
+  -H "Authorization: Bearer <USER_TOKEN>"
+
+
+
+================================================================================
+PART 2: DRIVER APIS
+================================================================================
+
+--------------------------------------------------------------------------------
+2.1 DRIVER AUTHENTICATION
+--------------------------------------------------------------------------------
+
+# Driver Login (Returns DRIVER_TOKEN)
+curl -X POST "http://localhost:3000/api/driver/login" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "phone": "9876543210"
+  }'
+
+
+--------------------------------------------------------------------------------
+2.2 DRIVER-TO-DRIVER (D-TO-D) BOOKINGS
+--------------------------------------------------------------------------------
+
+# Create Driver-to-Driver Booking (No backend calculation, all values from frontend, 0 platformFee)
+curl -X POST "http://localhost:3000/api/driver/d-to-d-bookings" \
+  -H "Authorization: Bearer <DRIVER_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "serviceType": "outstation",
+    "tripType": "one_way",
+    "bookingMode": "scheduled",
+    "scheduledStartTime": "2026-11-15T08:00:00.000Z",
+    "durationDays": 2,
+    "returnDate": "2026-11-17T18:00:00.000Z",
+    "pickupLocation": {
+      "address": "Banjara Hills Road No 12, Hyderabad",
+      "location": {
+        "type": "Point",
+        "coordinates": [78.4352, 17.4156]
+      }
+    },
+    "dropLocation": {
+      "address": "Vijayawada City Center",
+      "location": {
+        "type": "Point",
+        "coordinates": [80.6480, 16.5062]
+      }
+    },
+    "vehicleType": "suv",
+    "transmission": "manual",
+    "vehicleNumber": "TS09EA1234",
+    "numberOfPassengers": 4,
+    "driverReturnOption": [
+      "ret-bus",
+      "ret-train"
+    ],
+    "baseAmount": 2800,
+    "driverFee": 2400,
+    "taxAmount": 140,
+    "totalAmount": 2940,
+    "estimatedDistance": 275,
+    "userNotes": "Customer needs experienced highway driver"
+  }'
+
+# Get D-to-D Bookings for Logged-in Driver (Created or Assigned)
+curl -X GET "http://localhost:3000/api/driver/d-to-d-bookings?page=1&limit=10" \
+  -H "Authorization: Bearer <DRIVER_TOKEN>"
+
+# Filter D-to-D Bookings by Status and Type
+curl -X GET "http://localhost:3000/api/driver/d-to-d-bookings?status=pending&serviceType=outstation" \
+  -H "Authorization: Bearer <DRIVER_TOKEN>"
+
+
+--------------------------------------------------------------------------------
+2.3 DRIVER JOBS (VIEW, ACCEPT, REJECT WITH MULTI-DRIVER & SOCKET SUPPORT)
+--------------------------------------------------------------------------------
+
+# 1. List Available Jobs for Driver (Excludes expired, assigned, and jobs rejected by this driver)
+curl -X GET "http://localhost:3000/api/driver/jobs?page=1&limit=10" \
+  -H "Authorization: Bearer <DRIVER_TOKEN>"
+
+# 2. Search Available Jobs
+curl -X GET "http://localhost:3000/api/driver/jobs?search=Chauffeur" \
+  -H "Authorization: Bearer <DRIVER_TOKEN>"
+
+# 3. View Jobs Accepted by this Driver
+curl -X GET "http://localhost:3000/api/driver/jobs?view=my_accepted" \
+  -H "Authorization: Bearer <DRIVER_TOKEN>"
+
+# 4. Get Single Job Details by ID / Reference
+curl -X GET "http://localhost:3000/api/driver/jobs/JOB-123456" \
+  -H "Authorization: Bearer <DRIVER_TOKEN>"
+
+# 5. Accept Job (Assigns to this driver, emits 'job:taken', disappears for all other drivers)
+curl -X POST "http://localhost:3000/api/driver/jobs/JOB-123456/accept" \
+  -H "Authorization: Bearer <DRIVER_TOKEN>" \
+  -H "Content-Type: application/json"
+
+# 6. Reject Job (Disappears ONLY for this driver, remains available for ALL other drivers)
+curl -X POST "http://localhost:3000/api/driver/jobs/JOB-123456/reject" \
+  -H "Authorization: Bearer <DRIVER_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "reason": "Location too far from current service area"
+  }'
+
+
+--------------------------------------------------------------------------------
+2.4 DRIVER AVAILABLE RIDES
+--------------------------------------------------------------------------------
+
+# List Available Rides for Driver
+curl -X GET "http://localhost:3000/api/driver/available-rides?page=1&limit=10" \
+  -H "Authorization: Bearer <DRIVER_TOKEN>"
+
+# Accept Available Ride
+curl -X POST "http://localhost:3000/api/driver/available-rides/BKG-123456/accept" \
+  -H "Authorization: Bearer <DRIVER_TOKEN>" \
+  -H "Content-Type: application/json"
+
+# Reject Available Ride
+curl -X POST "http://localhost:3000/api/driver/available-rides/BKG-123456/reject" \
+  -H "Authorization: Bearer <DRIVER_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "reason": "Vehicle type mismatch"
+  }'
+
+
+
+================================================================================
+PART 3: ADMIN APIS
+================================================================================
+
+--------------------------------------------------------------------------------
+3.1 ADMIN AUTHENTICATION
+--------------------------------------------------------------------------------
+
+# Admin Login (Returns ADMIN_TOKEN)
+curl -X POST "http://localhost:3000/api/admin/auth/login" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "admin@example.com",
+    "password": "your_password"
+  }'
+
+
+--------------------------------------------------------------------------------
+3.2 ADMIN JOBS MANAGEMENT
+--------------------------------------------------------------------------------
+
+# Get All Jobs (Aggregation with Lookups for User & Assigned Driver, Summary Counts & Revenue)
+curl -X GET "http://localhost:3000/api/admin/jobs?page=1&limit=10" \
+  -H "Authorization: Bearer <ADMIN_TOKEN>"
+
+# Filter Jobs by Status (active, assigned, expired, closed) and Payment Status (paid, pending)
+curl -X GET "http://localhost:3000/api/admin/jobs?status=active&paymentStatus=paid&search=Chauffeur" \
+  -H "Authorization: Bearer <ADMIN_TOKEN>"
+
+# Get Single Job Details (Populated user, driver, and rejection history)
+curl -X GET "http://localhost:3000/api/admin/jobs/JOB-123456" \
+  -H "Authorization: Bearer <ADMIN_TOKEN>"
+
+# Admin Update Job (Manual Driver Assignment, Status Change, Validity Extension)
+curl -X PATCH "http://localhost:3000/api/admin/jobs/JOB-123456" \
+  -H "Authorization: Bearer <ADMIN_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "driverId": "651234567890abcdef123456",
+    "status": "assigned",
+    "extendDays": 30
+  }'
+
+# Admin Delete Job Posting
+curl -X DELETE "http://localhost:3000/api/admin/jobs/JOB-123456" \
+  -H "Authorization: Bearer <ADMIN_TOKEN>"
+
+
+--------------------------------------------------------------------------------
+3.3 VALET BOOKINGS MANAGEMENT
+--------------------------------------------------------------------------------
+
+# Get All Valet Bookings (Aggregation with Facets, Summary Cards, Lookups)
 curl -X GET "http://localhost:3000/api/admin/valet-bookings?page=1&limit=10" \
   -H "Authorization: Bearer <ADMIN_TOKEN>"
 
-# 3.2 Search & Filter Valet Bookings
+# Search & Filter Valet Bookings
 curl -X GET "http://localhost:3000/api/admin/valet-bookings?search=Leela&status=new_request&startDate=2026-11-01&endDate=2026-11-30" \
   -H "Authorization: Bearer <ADMIN_TOKEN>"
 
-# 3.3 Get Single Valet Booking by ID or Booking Reference
+# Get Single Valet Booking by ID or Reference
 curl -X GET "http://localhost:3000/api/admin/valet-bookings/VLT-123456" \
   -H "Authorization: Bearer <ADMIN_TOKEN>"
 
-# 3.4 Assign Valet Staff to Booking (Admin)
+# Assign Valet Staff to Booking
 curl -X PATCH "http://localhost:3000/api/admin/valet-bookings/VLT-123456" \
   -H "Authorization: Bearer <ADMIN_TOKEN>" \
   -H "Content-Type: application/json" \
@@ -96,7 +378,7 @@ curl -X PATCH "http://localhost:3000/api/admin/valet-bookings/VLT-123456" \
     "adminNotes": "Two senior valet captains assigned to venue"
   }'
 
-# 3.5 Cancel Valet Booking (Admin)
+# Cancel Valet Booking
 curl -X PATCH "http://localhost:3000/api/admin/valet-bookings/VLT-123456" \
   -H "Authorization: Bearer <ADMIN_TOKEN>" \
   -H "Content-Type: application/json" \
@@ -107,22 +389,22 @@ curl -X PATCH "http://localhost:3000/api/admin/valet-bookings/VLT-123456" \
 
 
 --------------------------------------------------------------------------------
-4. DRIVER BOOKINGS - ADMIN SIDE APIS (AGGREGATION)
+3.4 DRIVER BOOKINGS MANAGEMENT
 --------------------------------------------------------------------------------
 
-# 4.1 Get All Driver Bookings
+# Get All Driver Bookings (Aggregation)
 curl -X GET "http://localhost:3000/api/admin/driver-bookings?page=1&limit=10" \
   -H "Authorization: Bearer <ADMIN_TOKEN>"
 
-# 4.2 Filter Driver Bookings by Status and Type
+# Filter Driver Bookings by Status and Type
 curl -X GET "http://localhost:3000/api/admin/driver-bookings?status=pending&serviceType=local&search=BKG" \
   -H "Authorization: Bearer <ADMIN_TOKEN>"
 
-# 4.3 Get Single Driver Booking by ID or Reference
+# Get Single Driver Booking by ID or Reference
 curl -X GET "http://localhost:3000/api/admin/driver-bookings/BKG-123456" \
   -H "Authorization: Bearer <ADMIN_TOKEN>"
 
-# 4.4 Assign Driver to Booking (Admin)
+# Assign Driver to Booking
 curl -X PATCH "http://localhost:3000/api/admin/driver-bookings/BKG-123456" \
   -H "Authorization: Bearer <ADMIN_TOKEN>" \
   -H "Content-Type: application/json" \
@@ -133,14 +415,14 @@ curl -X PATCH "http://localhost:3000/api/admin/driver-bookings/BKG-123456" \
 
 
 --------------------------------------------------------------------------------
-5. DRIVER & VALET PRICING CONFIGURATION
+3.5 DRIVER & VALET PRICING CONFIGURATION
 --------------------------------------------------------------------------------
 
-# 5.1 Get Current Pricing (Includes Local, Outstation, and valletparking)
+# Get Current Pricing Configuration (Local, Outstation, and valletparking)
 curl -X GET "http://localhost:3000/api/admin/driver-pricing" \
   -H "Authorization: Bearer <ADMIN_TOKEN>"
 
-# 5.2 Update Valet Parking Pricing (person, hours, customerprice, driverprice)
+# Update Valet Parking Pricing (person, hours, customerprice, driverprice)
 curl -X POST "http://localhost:3000/api/admin/driver-pricing" \
   -H "Authorization: Bearer <ADMIN_TOKEN>" \
   -H "Content-Type: application/json" \
@@ -155,14 +437,14 @@ curl -X POST "http://localhost:3000/api/admin/driver-pricing" \
 
 
 --------------------------------------------------------------------------------
-6. FIREBASE PUSH NOTIFICATIONS
+3.6 FIREBASE PUSH NOTIFICATIONS
 --------------------------------------------------------------------------------
 
-# 6.1 Check Firebase Connection Status
+# Check Firebase Connection Status
 curl -X GET "http://localhost:3000/api/admin/notifications/status" \
   -H "Authorization: Bearer <ADMIN_TOKEN>"
 
-# 6.2 Send Push Notification Broadcast
+# Send Push Notification Broadcast
 curl -X POST "http://localhost:3000/api/admin/notifications" \
   -H "Authorization: Bearer <ADMIN_TOKEN>" \
   -H "Content-Type: application/json" \
@@ -172,4 +454,5 @@ curl -X POST "http://localhost:3000/api/admin/notifications" \
     "targetAudience": "Drivers",
     "type": "Booking"
   }'
+
 ================================================================================

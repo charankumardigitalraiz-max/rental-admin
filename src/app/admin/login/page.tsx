@@ -87,12 +87,12 @@ export default function AdminLoginPage() {
 
           {/* Brand Badge */}
           <div className="inline-flex items-center justify-center gap-3 px-4 py-2 rounded-2xl bg-gradient-to-r from-emerald-950 via-[#023526] to-emerald-950 text-white shadow-md border border-[#c5a880]/40">
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#c5a880] via-[#b4966c] to-[#7e6542] flex items-center justify-center text-white shadow-sm ring-2 ring-[#c5a880]/40 shrink-0">
-              <Crown className="w-3.5 h-3.5 text-amber-100 fill-amber-100" />
+            <div className="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center shadow-sm ring-2 ring-[#c5a880]/50 shrink-0">
+              <img src="/logo.png" alt="DRIVONIX" className="w-full h-full object-contain" />
             </div>
             <div className="text-left">
               <h1 className="font-extrabold text-white text-xs leading-tight tracking-tight">
-                DrivePulse <span className="text-[#c5a880] font-black">& Valet</span>
+                DRIVONIX <span className="text-[#c5a880] font-black">& Valet</span>
               </h1>
               <p className="text-[9px] font-bold text-[#c5a880]/90 tracking-wide uppercase">Admin Portal</p>
             </div>

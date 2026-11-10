@@ -255,17 +255,17 @@ export default function Sidebar() {
               onClick={() => {
                 if (isCollapsed) toggleCollapse();
               }}
-              className={`w-9 h-9 rounded-lg bg-gradient-to-br from-[#c5a880] via-[#b4966c] to-[#7e6542] flex items-center justify-center text-white shadow-md ring-2 ring-[#c5a880]/30 shrink-0 ${isCollapsed ? 'cursor-pointer hover:scale-105 transition-transform' : ''
+              className={`w-9 h-9 rounded-full overflow-hidden flex items-center justify-center shadow-md ring-2 ring-[#c5a880]/40 shrink-0 ${isCollapsed ? 'cursor-pointer hover:scale-105 transition-transform' : ''
                 }`}
-              title={isCollapsed ? 'Click to open sidebar' : 'DrivePulse Admin'}
+              title={isCollapsed ? 'Click to open sidebar' : 'DRIVONIX Admin'}
             >
-              <Crown className="w-5 h-5 text-amber-100 fill-amber-100" />
+              <img src="/logo.png" alt="DRIVONIX" className="w-full h-full object-contain" />
             </button>
 
             {!isCollapsed && (
               <div className="min-w-0 truncate">
-                <h1 className="font-bold text-white text-sm leading-tight tracking-tight truncate">
-                  DrivePulse <span className="text-[#c5a880] font-extrabold">& Valet</span>
+                <h1 className="font-extrabold text-white text-sm leading-tight tracking-tight truncate">
+                  DRIVONIX <span className="text-[#c5a880] font-bold">& Valet</span>
                 </h1>
                 <p className="text-[10px] font-semibold text-[#c5a880]/80 truncate">
                   Admin Control Portal

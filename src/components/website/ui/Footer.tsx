@@ -110,15 +110,15 @@ export default function Footer() {
           {/* Brand Col */}
           <div className="lg:col-span-2 space-y-4">
             <Link href="/" className="flex items-center gap-3 group">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#c5a880] via-[#b4966c] to-[#7e6542] flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
-                <Crown className="w-6 h-6 text-amber-100 fill-amber-100" />
+              <div className="w-11 h-11 rounded-full overflow-hidden flex items-center justify-center shadow-lg ring-2 ring-[#c5a880]/50 group-hover:scale-105 transition-transform shrink-0">
+                <img src="/logo.png" alt="DRIVONIX" className="w-full h-full object-contain" />
               </div>
               <div>
-                <div className="font-bold text-white text-lg tracking-tight">
-                  DrivePulse <span className="text-[#c5a880] font-extrabold">& Valet</span>
+                <div className="font-black text-white text-lg tracking-tight">
+                  DRIVONIX <span className="text-[#c5a880] font-bold">& Valet</span>
                 </div>
                 <p className="text-[10px] font-semibold text-[#c5a880]/80 tracking-wider uppercase">
-                  Premier Chauffeurs & Events
+                  Driver & Valet Services
                 </p>
               </div>
             </Link>
@@ -340,7 +340,7 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="pt-2 border-t border-white/10 flex flex-col lg:flex-row items-center justify-between text-[11px] text-slate-400 gap-4">
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 text-center sm:text-left">
-            <span>© {new Date().getFullYear()} DrivePulse & Valet Technologies Pvt Ltd. All rights reserved.</span>
+            <span>© {new Date().getFullYear()} DRIVONIX & Valet Technologies Pvt Ltd. All rights reserved.</span>
             <span className="hidden sm:inline text-white/20">•</span>
             <span className="text-slate-400">
               Designed & Developed by{' '}

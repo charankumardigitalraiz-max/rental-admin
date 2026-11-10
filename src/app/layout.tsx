@@ -10,7 +10,7 @@ import { AuthProvider } from '@/context/AuthContext';
 //   variable: '--font-plus-jakarta',
 // });
 export const metadata: Metadata = {
-  title: 'DrivePulse & Valet | Premier Chauffeurs & Events',
+  title: 'DRIVONIX & Valet | Premier Chauffeurs & Events',
   description: 'Bangalore premier acting driver & event valet service platform with admin portal.',
 };
 

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Crown, Phone, Menu, X, Car, ChevronRight } from 'lucide-react';
+import { Phone, Menu, X, Car, ChevronRight } from 'lucide-react';
 
 interface NavbarProps {
   onOpenBooking: (serviceType?: string) => void;
@@ -81,23 +81,22 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
             {isScrolled && <div className="hidden sm:block h-4 w-px bg-white/20 my-auto" />}
 
             {/* Logo */}
-            <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-              <div className="relative">
+            <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group shrink-0">
+              <div className="relative shrink-0">
                 <div
-                  className={`rounded-xl flex items-center justify-center text-white shadow-md transition-all duration-500 ${isScrolled
-                    ? 'w-8 h-8 sm:w-7.5 sm:h-7.5 bg-gradient-to-br from-[#d4af37] via-[#b4966c] to-[#7e6542] ring-1 ring-[#c5a880]/40'
-                    : 'w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-[#023526] to-[#02281d] ring-2 ring-[#023526]/20'
+                  className={`rounded-full overflow-hidden flex items-center justify-center transition-all duration-500 shadow-md ${isScrolled
+                    ? 'w-8 h-8 sm:w-8 sm:h-8 ring-2 ring-[#c5a880]/60 shadow-[0_0_12px_rgba(197,168,128,0.35)]'
+                    : 'w-9 h-9 sm:w-10 sm:h-10 ring-2 ring-[#023526]/30 shadow-lg group-hover:scale-105'
                     }`}
                 >
-                  <Crown
-                    className={`transition-all duration-500 ${isScrolled
-                      ? 'w-4 h-4 text-amber-100 fill-amber-100/90'
-                      : 'w-5 h-5 sm:w-5.5 sm:h-5.5 text-[#c5a880] fill-[#c5a880]'
-                      }`}
+                  <img
+                    src="/logo.png"
+                    alt="DRIVONIX Driver & Valet Services"
+                    className="w-full h-full object-contain"
                   />
                 </div>
                 {!isScrolled && (
-                  <span className="absolute -bottom-1 -right-1 w-3 h-3 sm:w-3.5 sm:h-3.5 bg-emerald-500 ring-2 ring-white rounded-full flex items-center justify-center">
+                  <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 sm:w-3.5 sm:h-3.5 bg-emerald-500 ring-2 ring-white rounded-full flex items-center justify-center">
                     <span className="w-1.5 h-1.5 bg-white rounded-full animate-ping"></span>
                   </span>
                 )}
@@ -105,17 +104,17 @@ export default function Navbar({ onOpenBooking }: NavbarProps) {
 
               <div>
                 <div
-                  className={`font-bold tracking-tight flex items-center gap-1.5 transition-all duration-500 ${isScrolled ? 'text-sm sm:text-xs text-white' : 'text-base sm:text-lg text-slate-900'
+                  className={`font-black tracking-tight flex items-center gap-1.5 transition-all duration-500 ${isScrolled ? 'text-sm sm:text-xs text-white' : 'text-base sm:text-lg text-slate-900'
                     }`}
                 >
-                  DrivePulse{' '}
-                  <span className={isScrolled ? 'text-[#c5a880] font-extrabold' : 'text-[#023526] font-extrabold'}>
+                  DRIVONIX{' '}
+                  {/* <span className={isScrolled ? 'text-[#c5a880] font-bold' : 'text-[#023526] font-bold'}>
                     & Valet
-                  </span>
+                  </span> */}
                 </div>
                 {!isScrolled && (
                   <p className="hidden sm:flex text-[9.5px] font-semibold tracking-widest uppercase items-center gap-1 text-[#9c7f56] transition-opacity duration-300">
-                    <span>Premier Chauffeurs & Events</span>
+                    <span>Driver & Valet Services</span>
                   </p>
                 )}
               </div>

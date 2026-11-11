@@ -4,6 +4,7 @@ import DriverPricing from "@/models/driverPricing";
 import { verifyAdmin } from "@/lib/auth";
 
 // GET all driver pricing configurations
+
 export async function GET(request: NextRequest) {
   try {
     const admin = verifyAdmin(request);
@@ -60,6 +61,7 @@ export async function GET(request: NextRequest) {
             nightHours: { hours: 12, timeRange: "18:00-06:00", customerPrice: 2400, driverPrice: 1950 },
           },
         },
+        permanentJobs: [],
         valletparking: {
           person: 1,
           hours: 4,

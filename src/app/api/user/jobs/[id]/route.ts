@@ -95,6 +95,8 @@ export async function PATCH(
     if (body.title) existingJob.title = body.title.trim();
     if (body.monthlySalary !== undefined) existingJob.monthlySalary = Number(body.monthlySalary);
     if (body.salary !== undefined) existingJob.monthlySalary = Number(body.salary);
+    if (body.hours !== undefined) existingJob.hours = Number(body.hours);
+    if (body.totalHours !== undefined) existingJob.hours = Number(body.totalHours);
     if (body.description) existingJob.description = body.description.trim();
     if (body.location !== undefined) existingJob.location = body.location;
     if (body.status && ["active", "expired", "closed"].includes(body.status)) {

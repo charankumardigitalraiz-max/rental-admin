@@ -39,6 +39,7 @@ export async function GET() {
                         nightHours: { hours: 12, timeRange: "18:00-06:00", customerPrice: 2400, driverPrice: 1950 },
                     },
                 },
+                permanentJobs: [],
                 valletparking: {
                     person: 1,
                     hours: 4,
@@ -46,7 +47,7 @@ export async function GET() {
                     driverprice: 480,
                 },
             });
-            driverPricing = [defaultDoc.toObject ? defaultDoc.toObject() : defaultDoc];
+            driverPricing = [(defaultDoc as any).toObject ? (defaultDoc as any).toObject() : defaultDoc];
         }
 
         return NextResponse.json(

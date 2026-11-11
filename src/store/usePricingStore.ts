@@ -119,11 +119,30 @@ export interface OutstationPricingTiers {
   };
 }
 
+export interface PermanentJobTier {
+  id: string;
+  totalHours: number;
+  monthlySalary: number;
+  status: "Active" | "Inactive";
+  createdAt: string;
+}
+
+export const defaultPermanentJobTiers: PermanentJobTier[] = [
+  { id: "PJT-1", totalHours: 6, monthlySalary: 16000, status: "Active", createdAt: "2026-11-07" },
+  { id: "PJT-2", totalHours: 7, monthlySalary: 19000, status: "Active", createdAt: "2026-11-07" },
+  { id: "PJT-3", totalHours: 8, monthlySalary: 22000, status: "Active", createdAt: "2026-11-08" },
+  { id: "PJT-4", totalHours: 9, monthlySalary: 25000, status: "Active", createdAt: "2026-11-08" },
+  { id: "PJT-5", totalHours: 10, monthlySalary: 28000, status: "Active", createdAt: "2026-11-09" },
+  { id: "PJT-6", totalHours: 11, monthlySalary: 31000, status: "Active", createdAt: "2026-11-09" },
+  { id: "PJT-7", totalHours: 12, monthlySalary: 35000, status: "Active", createdAt: "2026-11-10" },
+  { id: "PJT-8", totalHours: 14, monthlySalary: 40000, status: "Active", createdAt: "2026-11-10" },
+];
 export interface DriverPricingData {
   _id?: string;
   id?: string;
   local: LocalPricingTiers;
   outstation: OutstationPricingTiers;
+  permanentJobs?: PermanentJobTier[];
   valletparking?: ValetParkingPricingTier;
   createdAt?: string;
   updatedAt?: string;
@@ -198,6 +217,7 @@ export const defaultDriverPricingData: DriverPricingData = {
       },
     },
   },
+  permanentJobs: defaultPermanentJobTiers,
   valletparking: {
     person: 1,
     hours: 4,
@@ -271,7 +291,11 @@ export const usePricingStore = create<PricingStoreState>((set, get) => ({
         const current = list.length > 0 ? list[0] : defaultDriverPricingData;
 
         // Ensure valletparking fallback if not yet configured in DB
-        if (!current.valletparking) {
+        if (!current.permanentJobs || current.permanentJobs.length === 0) {
+            current.permanentJobs = defaultPermanentJobTiers;
+          }
+
+          if (!current.valletparking) {
           current.valletparking = defaultDriverPricingData.valletparking;
         }
 

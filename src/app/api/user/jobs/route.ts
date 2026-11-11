@@ -6,6 +6,7 @@ import Transaction from "@/models/transaction";
 import Customer from "@/models/customer";
 import { verifyUser } from "@/lib/auth";
 import { emitNewAvailableJob } from "@/lib/socket";
+import { dispatchNotification } from "@/lib/notifications";
 import crypto from "crypto";
 
 /**
@@ -28,6 +29,8 @@ export async function POST(request: Request) {
       title,
       monthlySalary,
       salary, // fallback alias
+      hours,
+      totalHours, // fallback alias
       joiningDate,
       description,
       paymentAmount = 0,
@@ -59,6 +62,8 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+
+    const effectiveHours = hours !== undefined ? Number(hours) : (totalHours !== undefined ? Number(totalHours) : 0);
 
     const parsedJoiningDate = new Date(joiningDate);
     if (isNaN(parsedJoiningDate.getTime())) {
@@ -104,6 +109,7 @@ export async function POST(request: Request) {
       userId,
       title: title.trim(),
       monthlySalary: effectiveSalary,
+      hours: isNaN(effectiveHours) ? 0 : effectiveHours,
       joiningDate: parsedJoiningDate,
       description: description.trim(),
       paymentAmount: Number(paymentAmount) || 0,
@@ -147,6 +153,7 @@ export async function POST(request: Request) {
       jobId: newJob.jobId,
       title: newJob.title,
       monthlySalary: newJob.monthlySalary,
+      hours: newJob.hours,
       joiningDate: newJob.joiningDate,
       description: newJob.description,
       location: newJob.location,
@@ -162,6 +169,23 @@ export async function POST(request: Request) {
           }
         : null,
     });
+
+    // Trigger Firebase push notification to all Drivers
+    dispatchNotification({
+      title: `New Driver Job Available: ${newJob.title}`,
+      message: `Monthly Salary: ₹${newJob.monthlySalary}${newJob.hours ? ` (${newJob.hours} hrs/day)` : ""}. Tap to view job details.`,
+      targetAudience: "Drivers",
+      type: "Booking",
+      data: {
+        jobId: String(newJob.jobId),
+        jobMongoId: String(newJob._id),
+        title: String(newJob.title),
+        monthlySalary: String(newJob.monthlySalary),
+        hours: String(newJob.hours || 0),
+        location: String(newJob.location || ""),
+      },
+      sentBy: "User Job Portal",
+    }).catch((pushErr) => console.warn("[UserJob] Push notification warning:", pushErr?.message));
 
     return NextResponse.json(
       {

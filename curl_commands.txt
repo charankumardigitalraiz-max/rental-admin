@@ -456,3 +456,73 @@ curl -X POST "http://localhost:3000/api/admin/notifications" \
   }'
 
 ================================================================================
+
+
+--------------------------------------------------------------------------------
+11. PERMANENT DRIVER JOBS & BOOKINGS (DUTY HOURS, MONTHLY SALARY, RAZORPAY)
+--------------------------------------------------------------------------------
+
+# 11.1 Get Active Permanent Job Packages (Customer / User)
+curl -X GET "http://localhost:3000/api/user/permanent-jobs"
+
+# 11.2 Book / Hire a Permanent Driver (Customer)
+curl -X POST "http://localhost:3000/api/user/permanent-jobs" \
+  -H "Authorization: Bearer <USER_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tierId": "PJT-3",
+    "totalHours": 8,
+    "monthlySalary": 22000,
+    "startDate": "2026-12-01T00:00:00.000Z",
+    "shiftTiming": "09:00 - 18:00",
+    "vehicleType": "sedan",
+    "transmission": "manual",
+    "vehicleNumber": "TS09EA5678",
+    "workLocation": {
+      "address": "Banjara Hills Road No 10, Hyderabad",
+      "city": "Hyderabad",
+      "location": {
+        "type": "Point",
+        "coordinates": [78.4412, 17.4185]
+      }
+    },
+    "contactPerson": "Rajesh Kumar",
+    "contactPhone": "9876543210",
+    "specialInstructions": "Looking for verified non-smoking driver for family sedan",
+    "paymentAmount": 999,
+    "paymentMethod": "razorpay",
+    "razorpayOrderId": "order_PJ123456",
+    "razorpayPaymentId": "pay_PJ654321"
+  }'
+
+# 11.3 Get Customer Permanent Job Bookings
+curl -X GET "http://localhost:3000/api/user/permanent-jobs?view=bookings&page=1&limit=10" \
+  -H "Authorization: Bearer <USER_TOKEN>"
+
+# 11.4 Get Single Permanent Job Booking by ID / Reference
+curl -X GET "http://localhost:3000/api/user/permanent-jobs/PJB-123456" \
+  -H "Authorization: Bearer <USER_TOKEN>"
+
+# 11.5 Customer Cancel or Update Permanent Driver Booking
+curl -X PATCH "http://localhost:3000/api/user/permanent-jobs/PJB-123456" \
+  -H "Authorization: Bearer <USER_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "action": "cancel",
+    "cancellationReason": "Hired offline driver"
+  }'
+
+# 11.6 Admin Get Configured Permanent Job Tiers
+curl -X GET "http://localhost:3000/api/admin/permanent-jobs" \
+  -H "Authorization: Bearer <ADMIN_TOKEN>"
+
+# 11.7 Admin Save / Sync Permanent Job Tiers
+curl -X POST "http://localhost:3000/api/admin/permanent-jobs" \
+  -H "Authorization: Bearer <ADMIN_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '[
+    { "id": "PJT-1", "totalHours": 6, "monthlySalary": 16000, "status": "Active" },
+    { "id": "PJT-2", "totalHours": 8, "monthlySalary": 22000, "status": "Active" },
+    { "id": "PJT-3", "totalHours": 10, "monthlySalary": 28000, "status": "Active" },
+    { "id": "PJT-4", "totalHours": 12, "monthlySalary": 35000, "status": "Active" }
+  ]'

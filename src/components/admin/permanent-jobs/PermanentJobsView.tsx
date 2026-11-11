@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import DataTable, { Column } from '@/components/ui/DataTable';
 import { useToast } from '@/context/ToastContext';
 import {
@@ -10,6 +10,7 @@ import {
   Trash2,
   X,
   Briefcase,
+  RefreshCw,
 } from 'lucide-react';
 
 export interface PermanentJobTier {
@@ -19,65 +20,6 @@ export interface PermanentJobTier {
   status: 'Active' | 'Inactive';
   createdAt: string;
 }
-
-const INITIAL_TIERS: PermanentJobTier[] = [
-  {
-    id: 'PJT-1',
-    totalHours: 6,
-    monthlySalary: 16000,
-    status: 'Active',
-    createdAt: '2026-11-07',
-  },
-  {
-    id: 'PJT-2',
-    totalHours: 7,
-    monthlySalary: 19000,
-    status: 'Active',
-    createdAt: '2026-11-07',
-  },
-  {
-    id: 'PJT-3',
-    totalHours: 8,
-    monthlySalary: 22000,
-    status: 'Active',
-    createdAt: '2026-11-08',
-  },
-  {
-    id: 'PJT-4',
-    totalHours: 9,
-    monthlySalary: 25000,
-    status: 'Active',
-    createdAt: '2026-11-08',
-  },
-  {
-    id: 'PJT-5',
-    totalHours: 10,
-    monthlySalary: 28000,
-    status: 'Active',
-    createdAt: '2026-11-09',
-  },
-  {
-    id: 'PJT-6',
-    totalHours: 11,
-    monthlySalary: 31000,
-    status: 'Active',
-    createdAt: '2026-11-09',
-  },
-  {
-    id: 'PJT-7',
-    totalHours: 12,
-    monthlySalary: 35000,
-    status: 'Active',
-    createdAt: '2026-11-10',
-  },
-  {
-    id: 'PJT-8',
-    totalHours: 14,
-    monthlySalary: 40000,
-    status: 'Active',
-    createdAt: '2026-11-10',
-  },
-];
 
 interface TierFormData {
   totalHours: number;
@@ -93,12 +35,54 @@ const EMPTY_FORM: TierFormData = {
 
 export default function PermanentJobsView() {
   const { toast } = useToast();
-  const [tiers, setTiers] = useState<PermanentJobTier[]>(INITIAL_TIERS);
+  const [tiers, setTiers] = useState<PermanentJobTier[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState<TierFormData>(EMPTY_FORM);
+
+  // Fetch from API on mount
+  const fetchTiers = async () => {
+    setIsLoading(true);
+    try {
+      const res = await fetch('/api/admin/permanent-jobs');
+      const json = await res.json();
+      if (res.ok && json.success && Array.isArray(json.data) && json.data.length > 0) {
+        setTiers(json.data);
+      }
+    } catch (err: any) {
+      console.warn('Notice: Using default permanent job tiers', err?.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchTiers();
+  }, []);
+
+  // Save full tier list to backend
+  const persistTiers = async (updatedList: PermanentJobTier[]) => {
+    setIsSaving(true);
+    try {
+      const res = await fetch('/api/admin/permanent-jobs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedList),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || 'Failed to sync with server');
+      }
+    } catch (err: any) {
+      toast.error('Sync Notice', err.message || 'Changes saved in memory only.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   // Open Add Modal
   const handleOpenAddModal = () => {
@@ -119,24 +103,28 @@ export default function PermanentJobsView() {
   };
 
   // Delete Tier
-  const handleDeleteTier = (id: string, hours: number) => {
+  const handleDeleteTier = async (id: string, hours: number) => {
     if (confirm(`Are you sure you want to delete the ${hours} Hours salary tier?`)) {
-      setTiers((prev) => prev.filter((t) => t.id !== id));
+      const updated = tiers.filter((t) => t.id !== id);
+      setTiers(updated);
       toast.success('Deleted', `${hours} Hours duty salary tier removed.`);
+      await persistTiers(updated);
     }
   };
 
   // Toggle Status
-  const handleToggleStatus = (tier: PermanentJobTier) => {
-    const nextStatus = tier.status === 'Active' ? 'Inactive' : 'Active';
-    setTiers((prev) =>
-      prev.map((t) => (t.id === tier.id ? { ...t, status: nextStatus } : t))
+  const handleToggleStatus = async (tier: PermanentJobTier) => {
+    const nextStatus: 'Active' | 'Inactive' = tier.status === 'Active' ? 'Inactive' : 'Active';
+    const updated: PermanentJobTier[] = tiers.map((t) =>
+      t.id === tier.id ? { ...t, status: nextStatus } : t
     );
+    setTiers(updated);
     toast.info('Status Updated', `${tier.totalHours} Hours tier is now ${nextStatus}.`);
+    await persistTiers(updated);
   };
 
   // Submit Form (Add or Edit)
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (formData.totalHours <= 0) {
@@ -149,18 +137,18 @@ export default function PermanentJobsView() {
       return;
     }
 
+    let updated: PermanentJobTier[];
+
     if (editingId) {
-      setTiers((prev) =>
-        prev.map((t) =>
-          t.id === editingId
-            ? {
-              ...t,
-              totalHours: Number(formData.totalHours),
-              monthlySalary: Number(formData.monthlySalary),
-              status: formData.status,
-            }
-            : t
-        )
+      updated = tiers.map((t) =>
+        t.id === editingId
+          ? {
+            ...t,
+            totalHours: Number(formData.totalHours),
+            monthlySalary: Number(formData.monthlySalary),
+            status: formData.status,
+          }
+          : t
       );
       toast.success('Updated', `${formData.totalHours} Hours salary tier updated.`);
     } else {
@@ -171,11 +159,13 @@ export default function PermanentJobsView() {
         status: formData.status,
         createdAt: new Date().toISOString().split('T')[0],
       };
-      setTiers((prev) => [...prev, newTier].sort((a, b) => a.totalHours - b.totalHours));
+      updated = [...tiers, newTier].sort((a, b) => a.totalHours - b.totalHours);
       toast.success('Added', `${newTier.totalHours} Hours salary tier added.`);
     }
 
+    setTiers(updated);
     setIsModalOpen(false);
+    await persistTiers(updated);
   };
 
   // Define Columns for Global DataTable
@@ -263,13 +253,24 @@ export default function PermanentJobsView() {
           </div>
         }
         headerActions={
-          <button
-            onClick={handleOpenAddModal}
-            className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#023526] hover:bg-[#034834] rounded-lg transition-all shadow-2xs cursor-pointer shrink-0"
-          >
-            <Plus className="w-4 h-4 text-[#c5a880]" />
-            <span>Add Job</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={fetchTiers}
+              disabled={isLoading}
+              className="p-2 text-slate-600 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg transition-all shadow-2xs cursor-pointer"
+              title="Refresh Tiers"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+            </button>
+            <button
+              onClick={handleOpenAddModal}
+              disabled={isSaving}
+              className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#023526] hover:bg-[#034834] rounded-lg transition-all shadow-2xs cursor-pointer shrink-0"
+            >
+              <Plus className="w-4 h-4 text-[#c5a880]" />
+              <span>{isSaving ? 'Saving...' : 'Add Job'}</span>
+            </button>
+          </div>
         }
       />
 
@@ -364,9 +365,10 @@ export default function PermanentJobsView() {
                 </button>
                 <button
                   type="submit"
+                  disabled={isSaving}
                   className="px-4 py-2 text-xs font-semibold text-white bg-[#023526] hover:bg-[#034834] rounded-lg transition-all shadow-2xs cursor-pointer"
                 >
-                  {editingId ? 'Save Changes' : 'Add Tier'}
+                  {isSaving ? 'Saving...' : editingId ? 'Save Changes' : 'Add Tier'}
                 </button>
               </div>
             </form>

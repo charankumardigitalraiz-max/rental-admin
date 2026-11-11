@@ -5,6 +5,7 @@ export interface UserJobInterface extends Document {
   userId: mongoose.Types.ObjectId;
   title: string;
   monthlySalary: number;
+  hours?: number;
   joiningDate: Date;
   description: string;
   
@@ -69,6 +70,12 @@ const userJobSchema: Schema = new Schema(
       type: Number,
       required: [true, "Monthly salary is required"],
       min: [0, "Monthly salary cannot be negative"],
+    },
+
+    hours: {
+      type: Number,
+      default: 0,
+      min: [0, "Hours cannot be negative"],
     },
 
     joiningDate: {

@@ -53,6 +53,17 @@ const OutstationTripTypeSchema = new Schema(
 // -------------------------------------------------------------
 // Sub-schema for Valet Parking Structure
 // -------------------------------------------------------------
+const PermanentJobTierSchema = new Schema(
+  {
+    id: { type: String, required: false },
+    totalHours: { type: Number, required: true },
+    monthlySalary: { type: Number, required: true },
+    status: { type: String, enum: ["Active", "Inactive"], default: "Active" },
+    createdAt: { type: String, required: false },
+  },
+  { _id: false }
+);
+
 const ValetParkingSchema = new Schema(
   {
     person: { type: Number, required: false },
@@ -148,6 +159,13 @@ export interface DriverPricingInterface extends Document {
       };
     };
   };
+  permanentJobs?: {
+    id?: string;
+    totalHours: number;
+    monthlySalary: number;
+    status: "Active" | "Inactive";
+    createdAt?: string;
+  }[];
   valletparking?: {
     person?: number;
     hours?: number;
@@ -168,6 +186,11 @@ const driverPricingSchema: Schema = new Schema(
     outstation: {
       one_way: { type: OutstationTripTypeSchema, required: false },
       round_trip: { type: OutstationTripTypeSchema, required: false },
+    },
+
+    permanentJobs: {
+      type: [PermanentJobTierSchema],
+      default: [],
     },
 
     valletparking: {

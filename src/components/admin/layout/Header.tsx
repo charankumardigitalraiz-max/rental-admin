@@ -164,6 +164,14 @@ export default function Header() {
       title: 'Driver & Vallet Prices',
       subtitle: 'Configure hourly tariffs, outstation rates, valet pricing, and surge multipliers',
     },
+    '/admin/charges-limits': {
+      title: 'Charges & Limits',
+      subtitle: 'Configure Refer & Earn program rules and referral payout amounts',
+    },
+    '/admin/permanent-jobs': {
+      title: 'Permanent Jobs',
+      subtitle: 'Configure permanent driver hiring packages, duty shifts, and pricing structure',
+    },
     '/admin/payouts': {
       title: 'Driver & Staff Payout Settlements',
       subtitle: 'Weekly payout batching, commission deductions, tax calculations, and bank disbursement',

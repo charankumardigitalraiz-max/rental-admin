@@ -112,6 +112,7 @@ export default function DashboardView() {
       label: 'Total Bookings',
       value: totalBookings,
       subtext: `${totalDriverBookings} Driver • ${totalDtoDBookings} D-to-D • ${totalValetBookings} Valet`,
+      subtextColor: 'text-emerald-800 font-semibold',
       icon: CalendarCheck,
       iconColor: 'text-primary',
       valueColor: 'text-slate-900',
@@ -122,6 +123,7 @@ export default function DashboardView() {
       label: 'Driver Bookings',
       value: totalDriverBookings,
       subtext: `${localDriverBookings} Local • ${outstationDriverBookings} Outstation`,
+      subtextColor: 'text-emerald-600 font-semibold',
       icon: Car,
       iconColor: 'text-emerald-600',
       valueColor: 'text-slate-900',
@@ -132,6 +134,7 @@ export default function DashboardView() {
       label: 'Driver To Driver Bookings',
       value: totalDtoDBookings,
       subtext: `${activeDtoDBookings} Active • ${completedDtoDBookings} Completed`,
+      subtextColor: 'text-sky-600 font-semibold',
       icon: Users,
       iconColor: 'text-sky-600',
       valueColor: 'text-slate-900',
@@ -142,6 +145,7 @@ export default function DashboardView() {
       label: 'Valet Bookings',
       value: totalValetBookings,
       subtext: `${completedValetBookings} Completed • ${assignedValetStaffCount} Assigned`,
+      subtextColor: 'text-purple-600 font-semibold',
       icon: Building2,
       iconColor: 'text-purple-600',
       valueColor: 'text-slate-900',
@@ -155,7 +159,7 @@ export default function DashboardView() {
       id: 'total-collection',
       label: 'All Bookings Total Collection',
       value: `₹${totalBookingCollection.toLocaleString('en-IN')}`,
-      subtext: `₹${totalDriverBookingCollection.toLocaleString('en-IN')} Driver • ₹${totalValetBookingCollection.toLocaleString('en-IN')} Valet`,
+      subtext: ``,
       icon: DollarSign,
       iconColor: 'text-indigo-600',
       valueColor: 'text-slate-900',
@@ -165,7 +169,7 @@ export default function DashboardView() {
       id: 'driver-collection',
       label: 'Driver Booking Total Collection',
       value: `₹${totalDriverBookingCollection.toLocaleString('en-IN')}`,
-      subtext: `${totalDriverBookings} Driver Bookings Total`,
+      subtext: ``,
       icon: Car,
       iconColor: 'text-emerald-600',
       valueColor: 'text-slate-900',
@@ -175,7 +179,7 @@ export default function DashboardView() {
       id: 'valet-collection',
       label: 'Valet Booking Total Collection',
       value: `₹${totalValetBookingCollection.toLocaleString('en-IN')}`,
-      subtext: `${totalValetBookings} Valet Bookings Total`,
+      subtext: ``,
       icon: Building2,
       iconColor: 'text-purple-600',
       valueColor: 'text-slate-900',
@@ -185,7 +189,7 @@ export default function DashboardView() {
       id: 'net-revenue',
       label: 'Platform Net Revenue',
       value: `₹${totalPlatformCommission.toLocaleString('en-IN')}`,
-      subtext: 'Net Commission & Pass Subscriptions',
+      subtext: '',
       icon: TrendingUp,
       iconColor: 'text-emerald-600',
       valueColor: 'text-emerald-600',
@@ -199,7 +203,7 @@ export default function DashboardView() {
       id: 'drivers-online',
       label: 'Total Drivers Online',
       value: availableDriversCount,
-      subtext: `${busyDriversCount} On Trip • ${activeDriversCount} Total Approved`,
+      subtext: ``,
       icon: Car,
       iconColor: 'text-amber-600',
       valueColor: 'text-amber-600',
@@ -209,7 +213,7 @@ export default function DashboardView() {
       id: 'valet-staff-duty',
       label: 'Total Valet Staff In Duty',
       value: assignedValetStaffCount,
-      subtext: `${availableValetStaffCount} Staff Avail • Ready to Dispatch`,
+      subtext: ``,
       icon: Building2,
       iconColor: 'text-purple-600',
       valueColor: 'text-purple-600',
@@ -219,7 +223,7 @@ export default function DashboardView() {
       id: 'active-trips',
       label: 'Active Driver Trips',
       value: `${activeDriverTrips} Trips`,
-      subtext: `${activeDtoDBookings} D-to-D Active • Live on road`,
+      subtext: ``,
       icon: Radio,
       iconColor: 'text-emerald-600 animate-pulse',
       valueColor: 'text-emerald-600',
@@ -229,7 +233,7 @@ export default function DashboardView() {
       id: 'active-valet-bookings',
       label: 'Active Valet Bookings',
       value: `${activeValetBookings} Running`,
-      subtext: `${assignedValetStaffCount} Staff Deployed • Live Events`,
+      subtext: ``,
       icon: Building2,
       iconColor: 'text-purple-600 animate-pulse',
       valueColor: 'text-purple-600',
@@ -388,7 +392,7 @@ export default function DashboardView() {
 
   if (isLoading && !data) {
     return (
-      <div className="space-y-6 pb-8 animate-pulse">
+      <div className="space-y-9 sm:space-y-10 pb-10 animate-pulse">
         <div className="h-28 bg-primary/20 rounded-xl" />
 
         {/* 1. Count section skeleton */}
@@ -432,7 +436,7 @@ export default function DashboardView() {
     const CardContent = (
       <div className="card-white p-4 flex flex-col justify-between h-full transition-all hover:shadow-md hover:border-slate-300 cursor-pointer group">
         <div className="flex items-start justify-between gap-3">
-          <span className={`text-[13px] font-semibold leading-snug group-hover:text-primary transition-colors ${stat.labelColor || 'text-slate-600'}`}>
+          <span className={`text-xs font-medium leading-tight group-hover:text-slate-700 transition-colors ${stat.labelColor || 'text-slate-500'}`}>
             {stat.label}
           </span>
           <div className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
@@ -443,9 +447,11 @@ export default function DashboardView() {
           <h3 className={`text-xl sm:text-[22px] font-semibold tracking-tight ${stat.valueColor || 'text-slate-900'}`}>
             {stat.value}
           </h3>
-          <p className={`text-[11px] mt-1 font-medium ${stat.subtextColor || 'text-slate-500'} line-clamp-1`}>
-            {stat.subtext}
-          </p>
+          {stat.subtext ? (
+            <p className={`text-[11px] mt-1 font-medium ${stat.subtextColor || 'text-slate-500'} line-clamp-1`}>
+              {stat.subtext}
+            </p>
+          ) : null}
         </div>
       </div>
     );
@@ -461,7 +467,7 @@ export default function DashboardView() {
   };
 
   return (
-    <div className="space-y-6 pb-8 relative">
+    <div className="space-y-9 sm:space-y-10 pb-10 relative">
       {/* Screen Loading Overlay when Refreshing */}
       {isScreenLoading && (
         <div className="fixed inset-0 z-50 bg-slate-900/25 backdrop-blur-[2px] flex items-center justify-center transition-all animate-in fade-in duration-200">
@@ -484,26 +490,26 @@ export default function DashboardView() {
       )}
 
       {/* 1. Booking Counts & Volume Section */}
-      <div className="space-y-2.5">
+      <div className="space-y-3.5">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-primary" />
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+          <div className="flex items-center gap-2.5">
+            <div className="w-2.5 h-2.5 rounded-full bg-primary ring-2 ring-primary/20" />
+            <h3 className="text-xs sm:text-[13px] font-bold uppercase tracking-wider text-slate-700">
               Total Bookings & Orders Count
             </h3>
           </div>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
           {countMetrics.map(renderMetricCard)}
         </div>
       </div>
 
       {/* 2. Collections & Financial Overview Section */}
-      <div className="space-y-2.5">
+      <div className="space-y-3.5">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-emerald-600" />
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+          <div className="flex items-center gap-2.5">
+            <div className="w-2.5 h-2.5 rounded-full bg-emerald-600 ring-2 ring-emerald-600/20" />
+            <h3 className="text-xs sm:text-[13px] font-bold uppercase tracking-wider text-slate-700">
               Booking Collections & Financial Overview
             </h3>
           </div>
@@ -515,20 +521,20 @@ export default function DashboardView() {
             <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
           {collectionMetrics.map(renderMetricCard)}
         </div>
       </div>
 
       {/* 3. Active & Live Operations Section */}
-      <div className="space-y-2.5">
+      <div className="space-y-3.5">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="relative flex h-2 w-2">
+          <div className="flex items-center gap-2.5">
+            <span className="relative flex h-2.5 w-2.5">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
             </span>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+            <h3 className="text-xs sm:text-[13px] font-bold uppercase tracking-wider text-slate-700">
               Active & Live Operations
             </h3>
           </div>
@@ -540,7 +546,7 @@ export default function DashboardView() {
             <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
           {activeMetrics.map(renderMetricCard)}
         </div>
       </div>

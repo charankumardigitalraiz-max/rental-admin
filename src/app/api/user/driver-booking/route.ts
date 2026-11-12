@@ -136,6 +136,10 @@ export async function POST(request: Request) {
       const daysRatio = Math.ceil(daysCount / dayUnit);
       baseAmount = (outstationPricing.customerPrice || 0) * daysRatio;
       driverFee = (outstationPricing.driverPrice || 0) * daysRatio;
+
+      if ((outstationPricing as any).note) {
+        body.packageNote = (outstationPricing as any).note;
+      }
     }
 
     body.pricingId = pricing._id;
@@ -187,6 +191,7 @@ export async function POST(request: Request) {
       isKmBased: (newBooking.estimatedDistance && newBooking.estimatedDistance > 0) || (newBooking.extraKmAmount && newBooking.extraKmAmount > 0) || false,
       distanceKm: newBooking.estimatedDistance || 0,
       bookingStatus: newBooking.bookingStatus,
+      packageNote: newBooking.packageNote || "",
       userDetails: customer || null,
       createdAt: newBooking.createdAt,
     });
@@ -200,6 +205,7 @@ export async function POST(request: Request) {
         bookingId: String(newBooking._id),
         serviceType: String(serviceType),
         tripType: String(tripType),
+        packageNote: String(newBooking.packageNote || ""),
       },
       sentBy: 'System Booking Engine',
     }).catch((err) => console.warn('[DriverBooking] Firebase push warning:', err?.message));

@@ -43,6 +43,7 @@ const OutstationTripTypeSchema = new Schema(
     day: { type: Number, required: false },
     customerPrice: { type: Number, required: false },
     driverPrice: { type: Number, required: false },
+    note: { type: String, required: false, default: "" },
     morningHours: { type: LocalTimePricingSchema, required: false },
     nightHours: { type: LocalTimePricingSchema, required: false },
     returnVehicles: { type: [Schema.Types.Mixed], required: false, default: [] },
@@ -127,6 +128,7 @@ export interface DriverPricingInterface extends Document {
       day?: number;
       customerPrice?: number;
       driverPrice?: number;
+      note?: string;
       morningHours?: {
         hours?: number;
         timeRange?: string;
@@ -145,6 +147,7 @@ export interface DriverPricingInterface extends Document {
       day?: number;
       customerPrice?: number;
       driverPrice?: number;
+      note?: string;
       morningHours?: {
         hours?: number;
         timeRange?: string;

@@ -106,6 +106,7 @@ export interface OutstationPricingTiers {
     day: number;
     customerPrice: number;
     driverPrice: number;
+    note?: string;
     morningHours: TimePricingTier;
     nightHours: TimePricingTier;
     returnVehicles?: string[];
@@ -114,6 +115,7 @@ export interface OutstationPricingTiers {
     day: number;
     customerPrice: number;
     driverPrice: number;
+    note?: string;
     morningHours: TimePricingTier;
     nightHours: TimePricingTier;
   };

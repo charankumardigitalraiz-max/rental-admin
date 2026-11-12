@@ -46,11 +46,22 @@ export async function POST(request: Request) {
       );
     }
 
-    // Flag as Driver-to-Driver booking in the unified DriverBooking model
+    // --- OLD CODE (Commented out): ---
+    // body.isDriverToDriver = true;
+    // body.sourceDriverId = new mongoose.Types.ObjectId(sourceDriverId);
+
+    // --- NEW CODE: ---
+    // Explicitly set bookingType to "driver" so Mongoose pre-save hook properly maintains isDriverToDriver: true
+    body.bookingType = "driver";
     body.isDriverToDriver = true;
 
     // Set sourceDriverId from authenticated driver token
     body.sourceDriverId = new mongoose.Types.ObjectId(sourceDriverId);
+
+    // Prevent self-assignment: if driverId was inadvertently sent as the source driver's id, clear it so it stays available
+    if (body.driverId && String(body.driverId) === String(sourceDriverId)) {
+      body.driverId = null;
+    }
 
     // Optional user/customer if provided
     if (body.userId && mongoose.Types.ObjectId.isValid(body.userId)) {
@@ -62,6 +73,17 @@ export async function POST(request: Request) {
     // Optional linked customer driverBooking if provided
     if (body.driverBookingId && mongoose.Types.ObjectId.isValid(body.driverBookingId)) {
       body.driverBookingId = new mongoose.Types.ObjectId(body.driverBookingId);
+      // If packageNote not explicitly supplied, inherit it from the source booking if available
+      if (!body.packageNote) {
+        try {
+          const sourceBooking = await DriverBooking.findById(body.driverBookingId).select("packageNote").lean();
+          if (sourceBooking?.packageNote) {
+            body.packageNote = sourceBooking.packageNote;
+          }
+        } catch (e) {
+          // Ignore lookup errors, non-blocking
+        }
+      }
     }
 
     // Ensure driverReturnOption is array of strings as sent from frontend
@@ -74,9 +96,18 @@ export async function POST(request: Request) {
     // Strictly 0 platform fee for Driver-to-Driver bookings
     body.platformFee = 0;
 
-    // Default status if not provided
-    if (!body.bookingStatus) {
-      body.bookingStatus = body.driverId ? "driver_assigned" : "pending";
+    // --- OLD CODE (Commented out): ---
+    // if (!body.bookingStatus) {
+    //   body.bookingStatus = body.driverId ? "driver_assigned" : "pending";
+    // }
+
+    // --- NEW CODE: ---
+    // If no external driver assigned yet, ensure status is "pending" so it appears in available-rides
+    if (!body.bookingStatus || !body.driverId) {
+      body.bookingStatus = "pending";
+      body.driverId = null;
+    } else {
+      body.bookingStatus = "driver_assigned";
     }
 
     // Create the booking directly in DriverBooking with frontend values (no backend recalculation)
@@ -110,6 +141,7 @@ export async function POST(request: Request) {
       isKmBased: (newBooking.estimatedDistance && newBooking.estimatedDistance > 0) || (newBooking.extraKmAmount && newBooking.extraKmAmount > 0) || false,
       distanceKm: newBooking.estimatedDistance || 0,
       bookingStatus: newBooking.bookingStatus,
+      packageNote: newBooking.packageNote || "",
       isDriverToDriver: true,
       sourceDriverDetails: sourceDriver || null,
       userDetails: sourceDriver ? {
@@ -132,6 +164,7 @@ export async function POST(request: Request) {
         bookingId: String(newBooking._id),
         serviceType: String(serviceType),
         tripType: String(tripType),
+        packageNote: String(newBooking.packageNote || ""),
         isDriverToDriver: 'true',
       },
       sentBy: 'Driver Peer Booking Engine',

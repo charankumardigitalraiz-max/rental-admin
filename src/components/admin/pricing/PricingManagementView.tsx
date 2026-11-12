@@ -555,6 +555,7 @@ interface SimpleOutstationCardProps {
   customerPrice: number;
   driverPrice: number;
   isRoundTrip?: boolean;
+  note?: string;
   onEdit: () => void;
 }
 
@@ -566,6 +567,7 @@ function SimpleOutstationCard({
   customerPrice,
   driverPrice,
   isRoundTrip = false,
+  note,
   onEdit,
 }: SimpleOutstationCardProps) {
   const margin = Math.max(0, customerPrice - driverPrice);
@@ -644,6 +646,13 @@ function SimpleOutstationCard({
           </span>
         </div>
       </div>
+
+      {note && (
+        <div className="pt-2 border-t border-slate-100 flex flex-col gap-1">
+          <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Package Note / Terms</span>
+          <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg p-2.5 whitespace-pre-wrap leading-relaxed">{note}</p>
+        </div>
+      )}
     </div>
   );
 }
@@ -775,6 +784,7 @@ interface EditPricingModalProps {
       day: number;
       customerPrice: number;
       driverPrice: number;
+      note?: string;
     }
   ) => Promise<void>;
   onSaveValetParkingTier: (updatedTier: ValetParkingPricingTier) => Promise<void>;
@@ -847,6 +857,12 @@ function EditPricingModal({
     }
     return 1200;
   });
+  const [draftOutstationNote, setDraftOutstationNote] = useState<string>(() => {
+    if (target.category === 'outstation') {
+      return outstationTiers[target.tripType].note || '';
+    }
+    return '';
+  });
 
   // Valet parking state
   const [draftValetParking, setDraftValetParking] = useState<ValetParkingPricingTier>(() => ({
@@ -886,6 +902,7 @@ function EditPricingModal({
         day: draftOutstationDays,
         customerPrice: draftOutstationCustomerPrice,
         driverPrice: draftOutstationDriverPrice,
+        note: draftOutstationNote,
       });
     } else if (target.category === 'valet') {
       await onSaveValetParkingTier(draftValetParking);
@@ -1172,6 +1189,23 @@ function EditPricingModal({
                   customerPrice={draftOutstationCustomerPrice}
                   driverPrice={draftOutstationDriverPrice}
                 />
+
+                {/* Outstation Note textarea */}
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 tracking-tight">
+                    Package Note / Terms {target.tripType === 'round_trip' ? '(Round-Trip)' : '(Optional)'}
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={draftOutstationNote}
+                    onChange={(e) => setDraftOutstationNote(e.target.value)}
+                    placeholder="Enter terms, inclusions/exclusions, food and stay policies for outstation round-trip..."
+                    className="w-full px-3 py-2 text-xs text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-sky-500 focus:border-sky-500 placeholder:text-slate-400 resize-y transition-all"
+                  />
+                  <span className="text-[11px] text-slate-400 block">
+                    This note will be saved in outstation configuration and displayed to customers and drivers.
+                  </span>
+                </div>
               </div>
             )}
 
@@ -1650,6 +1684,7 @@ export default function PricingManagementView() {
       day: number;
       customerPrice: number;
       driverPrice: number;
+      note?: string;
     }
   ) => {
     const currentMode = outstationTiers[tripType];
@@ -1660,6 +1695,7 @@ export default function PricingManagementView() {
         day: updatedTier.day,
         customerPrice: updatedTier.customerPrice,
         driverPrice: updatedTier.driverPrice,
+        note: updatedTier.note !== undefined ? updatedTier.note : (currentMode.note || ''),
         morningHours: {
           ...currentMode.morningHours,
           customerPrice: updatedTier.customerPrice,
@@ -2120,6 +2156,7 @@ export default function PricingManagementView() {
                   days={outstationTiers.one_way.day}
                   customerPrice={outstationTiers.one_way.customerPrice}
                   driverPrice={outstationTiers.one_way.driverPrice}
+                  note={outstationTiers.one_way.note}
                   isRoundTrip={false}
                   onEdit={() =>
                     setEditModalTarget({
@@ -2138,6 +2175,7 @@ export default function PricingManagementView() {
                   days={outstationTiers.round_trip.day}
                   customerPrice={outstationTiers.round_trip.customerPrice}
                   driverPrice={outstationTiers.round_trip.driverPrice}
+                  note={outstationTiers.round_trip.note}
                   isRoundTrip={true}
                   onEdit={() =>
                     setEditModalTarget({

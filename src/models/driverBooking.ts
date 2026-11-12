@@ -105,6 +105,7 @@ export interface DriverBookingInterface extends Document {
     userNotes?: string;
     driverNotes?: string;
     adminNotes?: string;
+    packageNote?: string;
 
     createdAt: Date;
     updatedAt: Date;
@@ -488,6 +489,11 @@ const driverBookingSchema: Schema = new Schema(
         },
 
         adminNotes: {
+            type: String,
+            default: ""
+        },
+
+        packageNote: {
             type: String,
             default: ""
         }

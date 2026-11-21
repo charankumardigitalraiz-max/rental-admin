@@ -108,6 +108,10 @@ export default function Header() {
       title: 'Online Duty Fleet',
       subtitle: 'Real-time active duty drivers ready for dispatch',
     },
+    '/admin/drivers/duty-verifications': {
+      title: 'Driver Duty & Face Verification Logs',
+      subtitle: 'Review live selfie authentication and face-match checks before drivers start duty',
+    },
     '/admin/drivers/suspended': {
       title: 'Suspended Account Roster',
       subtitle: 'Blocked or suspended driver profiles requiring administrative review',
@@ -168,6 +172,10 @@ export default function Header() {
       title: 'Charges & Limits',
       subtitle: 'Configure Refer & Earn program rules and referral payout amounts',
     },
+    '/admin/cancellation-policy': {
+      title: 'Cancellation Policy',
+      subtitle: 'Configure customer cancellation fees, driver penalties, and pickup waiting charges',
+    },
     '/admin/permanent-jobs': {
       title: 'Permanent Jobs',
       subtitle: 'Configure permanent driver hiring packages, duty shifts, and pricing structure',
@@ -224,6 +232,12 @@ export default function Header() {
 
   const getHeaderInfo = () => {
     if (pageTitles[pathname]) return pageTitles[pathname];
+    if (pathname.startsWith('/admin/drivers/duty-verifications/')) {
+      return {
+        title: 'Driver Duty Login & Selfie History',
+        subtitle: 'Comprehensive audit log of every duty login, live selfie capture, and facial verification',
+      };
+    }
     if (pathname.startsWith('/admin/drivers/')) {
       return {
         title: 'Driver Detailed Profile',

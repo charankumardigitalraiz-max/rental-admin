@@ -92,9 +92,9 @@ export default function AdminLoginPage() {
             </div>
             <div className="text-left">
               <h1 className="font-extrabold text-white text-xs leading-tight tracking-tight">
-                DRIVONIX <span className="text-[#c5a880] font-black">& Valet</span>
+                DRIVONIX
               </h1>
-              <p className="text-[9px] font-bold text-[#c5a880]/90 tracking-wide uppercase">Admin Portal</p>
+
             </div>
           </div>
 

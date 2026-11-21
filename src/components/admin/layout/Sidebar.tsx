@@ -35,6 +35,7 @@ import {
   Bell,
   Settings,
   Scale,
+  Ban,
 } from 'lucide-react';
 
 interface MenuItem {
@@ -139,6 +140,12 @@ export default function Sidebar() {
       badgeColor: 'bg-sky-100 text-sky-800 border border-sky-200',
     },
     {
+      href: '/admin/drivers/duty-verifications',
+      label: 'Duty & Face Logs',
+      count: 2,
+      badgeColor: 'bg-amber-100 text-amber-900 border border-amber-200',
+    },
+    {
       href: '/admin/drivers/suspended',
       label: 'Suspended',
       count: suspendedDriversCount,
@@ -169,6 +176,11 @@ export default function Sidebar() {
         href: '/admin/charges-limits',
         label: 'Charges & Limits',
         icon: Scale,
+      },
+      {
+        href: '/admin/cancellation-policy',
+        label: 'Cancellation Policy',
+        icon: Ban,
       },
     ];
 
@@ -469,7 +481,8 @@ export default function Sidebar() {
                       pathname.startsWith('/admin/settings') ||
                       pathname.startsWith('/admin/pricing') ||
                       pathname.startsWith('/admin/permanent-jobs') ||
-                      pathname.startsWith('/admin/charges-limits');
+                      pathname.startsWith('/admin/charges-limits') ||
+                      pathname.startsWith('/admin/cancellation-policy');
 
                     if (isCollapsed) {
                       return (

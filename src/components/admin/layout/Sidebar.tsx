@@ -449,12 +449,12 @@ export default function Sidebar() {
                                     : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100/60'
                                     }`}
                                 >
-                                  <span className="flex items-center gap-2 truncate">
+                                  <span className="flex items-center text-slate-600 gap-2 truncate">
                                     <span
                                       className={`w-1.5 h-1.5 rounded-full shrink-0 ${isSubActive ? 'bg-[#023526]' : 'bg-slate-300'
                                         }`}
                                     />
-                                    <span className="truncate">{sub.label}</span>
+                                    <span className="truncate ">{sub.label}</span>
                                   </span>
                                   {sub.count > 0 && (
                                     <span
@@ -563,7 +563,7 @@ export default function Sidebar() {
                                     : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100/60'
                                     }`}
                                 >
-                                  <span className="flex items-center gap-2 truncate">
+                                  <span className="flex items-center text-slate-600  gap-2 truncate">
                                     <SubIcon
                                       className={`w-3.5 h-3.5 shrink-0 ${isSubActive ? 'text-[#023526]' : 'text-slate-400'
                                         }`}

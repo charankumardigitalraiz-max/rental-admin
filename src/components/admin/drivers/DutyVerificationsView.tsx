@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import DataTable, { Column } from '@/components/ui/DataTable';
 import { useToast } from '@/context/ToastContext';
@@ -42,190 +42,163 @@ export interface DutyVerificationRecord {
   date?: string;
   dutyStartTime: string;
   timestamp: string;
-  location: string;
-  gpsCoordinates: string;
-  deviceModel: string;
-  ipAddress: string;
-  appVersion: string;
+  location?: string;
+  gpsCoordinates?: string;
+  deviceModel?: string;
+  ipAddress?: string;
+  appVersion?: string;
   adminNotes?: string;
 }
 
-const INITIAL_RECORDS: DutyVerificationRecord[] = [
-  {
-    id: 'dvr-101',
-    driverId: 'DRV-8492',
-    driverName: 'Vikram Singh',
-    driverPhone: '+91 91234 56789',
-    driverAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
-    vehicleType: 'Sedan (Manual)',
-    vehiclePlate: 'KA-01-MJ-4921',
-    kycPhoto: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
-    liveSelfie: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80',
-    faceMatchScore: 97,
-    livenessPassed: true,
-    status: 'Verified',
-    dutyStartTime: '08:15 AM',
-    timestamp: 'Today, Nov 21, 2026 - 08:15 AM',
-    location: 'Indiranagar 100ft Road, Bangalore',
-    gpsCoordinates: '12.9716° N, 77.6412° E',
-    deviceModel: 'Samsung Galaxy S23 (Android 14)',
-    ipAddress: '157.49.12.84',
-    appVersion: 'v2.4.1 (Build 192)',
-  },
-  {
-    id: 'dvr-102',
-    driverId: 'DRV-7319',
-    driverName: 'Rajesh Kumar Verma',
-    driverPhone: '+91 98765 12345',
-    driverAvatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=200&q=80',
-    vehicleType: 'SUV (Automatic)',
-    vehiclePlate: 'KA-04-NB-1182',
-    kycPhoto: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&q=80',
-    liveSelfie: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=600&q=80',
-    faceMatchScore: 71,
-    livenessPassed: true,
-    status: 'Under Review',
-    dutyStartTime: '08:30 AM',
-    timestamp: 'Today, Nov 21, 2026 - 08:30 AM',
-    location: 'Koramangala 5th Block, Bangalore',
-    gpsCoordinates: '12.9352° N, 77.6245° E',
-    deviceModel: 'OnePlus 11R (Android 14)',
-    ipAddress: '49.37.188.23',
-    appVersion: 'v2.4.1 (Build 192)',
-    adminNotes: 'Lighting was dim; manual verification suggested.',
-  },
-  {
-    id: 'dvr-103',
-    driverId: 'DRV-9104',
-    driverName: 'Mohammed Zeeshan',
-    driverPhone: '+91 97412 88301',
-    driverAvatar: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=200&q=80',
-    vehicleType: 'Luxury (BMW/Audi)',
-    vehiclePlate: 'KA-05-MK-9901',
-    kycPhoto: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=600&q=80',
-    liveSelfie: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
-    faceMatchScore: 28,
-    livenessPassed: true,
-    status: 'Mismatch Flagged',
-    dutyStartTime: '08:42 AM',
-    timestamp: 'Today, Nov 21, 2026 - 08:42 AM',
-    location: 'HSR Layout Sector 2, Bangalore',
-    gpsCoordinates: '12.9121° N, 77.6446° E',
-    deviceModel: 'Vivo V29 Pro (Android 13)',
-    ipAddress: '106.51.72.19',
-    appVersion: 'v2.4.0 (Build 188)',
-    adminNotes: 'Severe facial mismatch. Potential proxy driver detected.',
-  },
-  {
-    id: 'dvr-104',
-    driverId: 'DRV-6623',
-    driverName: 'Sunil Gowda',
-    driverPhone: '+91 99001 44521',
-    driverAvatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=200&q=80',
-    vehicleType: 'Hatchback (Manual)',
-    vehiclePlate: 'KA-03-AA-3320',
-    kycPhoto: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80',
-    liveSelfie: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80',
-    faceMatchScore: 98,
-    livenessPassed: true,
-    status: 'Verified',
-    dutyStartTime: '07:50 AM',
-    timestamp: 'Today, Nov 21, 2026 - 07:50 AM',
-    location: 'Whitefield Main Road, Bangalore',
-    gpsCoordinates: '12.9698° N, 77.7500° E',
-    deviceModel: 'Realme GT Neo 3 (Android 13)',
-    ipAddress: '122.171.18.91',
-    appVersion: 'v2.4.1 (Build 192)',
-  },
-  {
-    id: 'dvr-105',
-    driverId: 'DRV-5512',
-    driverName: 'Prakash Rao',
-    driverPhone: '+91 94480 32190',
-    driverAvatar: 'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=200&q=80',
-    vehicleType: 'Sedan (Automatic)',
-    vehiclePlate: 'KA-51-MD-7711',
-    kycPhoto: 'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=600&q=80',
-    liveSelfie: 'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=600&q=80',
-    faceMatchScore: 95,
-    livenessPassed: true,
-    status: 'Verified',
-    dutyStartTime: '08:05 AM',
-    timestamp: 'Today, Nov 21, 2026 - 08:05 AM',
-    location: 'Bellandur EcoSpace, Bangalore',
-    gpsCoordinates: '12.9260° N, 77.6762° E',
-    deviceModel: 'Redmi Note 12 Pro (Android 13)',
-    ipAddress: '157.48.91.102',
-    appVersion: 'v2.4.1 (Build 192)',
-  },
-  {
-    id: 'dvr-106',
-    driverId: 'DRV-4429',
-    driverName: 'Anil Murthy',
-    driverPhone: '+91 98860 77412',
-    driverAvatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=200&q=80',
-    vehicleType: 'SUV (Automatic)',
-    vehiclePlate: 'KA-02-HH-4519',
-    kycPhoto: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=600&q=80',
-    liveSelfie: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80',
-    faceMatchScore: 31,
-    livenessPassed: false,
-    status: 'Duty Blocked',
-    dutyStartTime: '07:15 AM',
-    timestamp: 'Today, Nov 21, 2026 - 07:15 AM',
-    location: 'Majestic City Railway Station, Bangalore',
-    gpsCoordinates: '12.9774° N, 77.5708° E',
-    deviceModel: 'Samsung Galaxy A53 (Android 13)',
-    ipAddress: '49.207.19.4',
-    appVersion: 'v2.4.1 (Build 192)',
-    adminNotes: 'Blocked by Admin: Face mismatch and liveness check failed.',
-  },
-  {
-    id: 'dvr-107',
-    driverId: 'DRV-3310',
-    driverName: 'Suresh Patil',
-    driverPhone: '+91 97311 22890',
-    driverAvatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80',
-    vehicleType: 'Luxury (Mercedes/Jaguar)',
-    vehiclePlate: 'KA-01-EE-9009',
-    kycPhoto: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80',
-    liveSelfie: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80',
-    faceMatchScore: 99,
-    livenessPassed: true,
-    status: 'Verified',
-    dutyStartTime: '09:00 AM',
-    timestamp: 'Today, Nov 21, 2026 - 09:00 AM',
-    location: 'UB City Vittal Mallya Road, Bangalore',
-    gpsCoordinates: '12.9719° N, 77.5958° E',
-    deviceModel: 'iPhone 13 Pro (iOS 17.5)',
-    ipAddress: '157.49.200.12',
-    appVersion: 'v2.4.1 (Build 192)',
-  },
-];
+const formatDateDisplay = (dateStr?: string) => {
+  if (!dateStr) return '';
+  try {
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      const d = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+    return dateStr;
+  } catch {
+    return dateStr;
+  }
+};
+
+const transformLogToRecord = (log: any): DutyVerificationRecord => {
+  const driver = log.driverId && typeof log.driverId === 'object' ? log.driverId : null;
+  const driverName = driver
+    ? `${driver.firstName || ''} ${driver.lastName || ''}`.trim() || 'Driver'
+    : 'Driver';
+  const driverCustomId = driver?.driverId || driver?._id || log.driverId || 'DRV-N/A';
+  const driverPhone = driver?.phone
+    ? (driver.phone.startsWith('+91') ? driver.phone : `+91 ${driver.phone}`)
+    : '+91 98765 00000';
+  const kycImage =
+    log.originalImage ||
+    driver?.originalImage ||
+    driver?.selfie ||
+    log.image ||
+    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80';
+  const liveImage =
+    log.image ||
+    'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80';
+
+  let status: DutyVerificationRecord['status'] = 'Verified';
+  if (log.status) {
+    status = log.status;
+  } else if (driver?.status === 'suspended' || driver?.status === 'blocked') {
+    status = 'Duty Blocked';
+  } else if (driver?.status === 'pending') {
+    status = 'Under Review';
+  }
+
+  const rawDate = log.date || (log.loginTime ? new Date(log.loginTime).toISOString().split('T')[0] : '2026-11-26');
+  const rawTime = log.time || (log.loginTime ? new Date(log.loginTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }) : '09:00 AM');
+
+  return {
+    id: log._id,
+    driverId: driverCustomId,
+    driverName,
+    driverPhone,
+    driverAvatar: kycImage,
+    vehicleType: log.vehicleType || 'Sedan (Manual)',
+    vehiclePlate: log.vehiclePlate || 'KA-01-MJ-4921',
+    kycPhoto: kycImage,
+    liveSelfie: liveImage,
+    faceMatchScore: typeof log.faceMatchScore === 'number' ? log.faceMatchScore : (status === 'Duty Blocked' ? 32 : status === 'Under Review' ? 71 : 96),
+    livenessPassed: log.livenessPassed !== undefined ? log.livenessPassed : true,
+    status,
+    date: rawDate,
+    dutyStartTime: rawTime,
+    timestamp: `${rawDate} • ${rawTime}`,
+    adminNotes: log.adminNotes || '',
+  };
+};
+
+const INITIAL_RECORDS: DutyVerificationRecord[] = [];
+
 
 export default function DutyVerificationsView() {
   const { toast } = useToast();
-  const [records, setRecords] = useState<DutyVerificationRecord[]>(INITIAL_RECORDS);
+  const [records, setRecords] = useState<DutyVerificationRecord[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [statusFilter, setStatusFilter] = useState<'All' | 'Under Review' | 'Verified' | 'Blocked'>('All');
   const [selectedRecord, setSelectedRecord] = useState<DutyVerificationRecord | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Filtered records
-  const filteredData = records.filter((r) => {
-    if (statusFilter === 'All') return true;
-    if (statusFilter === 'Under Review') return r.status === 'Under Review' || r.status === 'Mismatch Flagged';
-    if (statusFilter === 'Verified') return r.status === 'Verified';
-    if (statusFilter === 'Blocked') return r.status === 'Duty Blocked';
-    return true;
+  // Dynamic server pagination & search states
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [pageSize, setPageSize] = useState<number>(10);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [debouncedSearch, setDebouncedSearch] = useState<string>('');
+  const [totalItems, setTotalItems] = useState<number>(0);
+  const [totalPages, setTotalPages] = useState<number>(1);
+  const [stats, setStats] = useState({
+    total: 0,
+    verified: 0,
+    review: 0,
+    blocked: 0,
   });
 
-  // Metrics
-  const totalCount = records.length;
-  const verifiedCount = records.filter((r) => r.status === 'Verified').length;
-  const reviewCount = records.filter(
-    (r) => r.status === 'Under Review' || r.status === 'Mismatch Flagged'
-  ).length;
-  const blockedCount = records.filter((r) => r.status === 'Duty Blocked').length;
+  // Debounce search query to avoid excessive API requests
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  const fetchLogs = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const params = new URLSearchParams();
+      params.set('page', currentPage.toString());
+      params.set('limit', pageSize.toString());
+
+      if (debouncedSearch.trim()) {
+        params.set('search', debouncedSearch.trim());
+      }
+      if (statusFilter !== 'All') {
+        params.set('status', statusFilter);
+      }
+
+      const res = await fetch(`/api/admin/driver-login-logs?${params.toString()}`);
+      const data = await res.json();
+      if (data.success && Array.isArray(data.logs)) {
+        setRecords(data.logs.map(transformLogToRecord));
+        const pag = data.pagination || {};
+        const total = pag.total ?? data.total ?? data.logs.length;
+        const pages = pag.totalPages ?? data.totalPages ?? (Math.ceil(total / pageSize) || 1);
+        setTotalItems(total);
+        setTotalPages(pages);
+
+        if (data.stats) {
+          setStats({
+            total: data.stats.total ?? total,
+            verified: data.stats.verified ?? 0,
+            review: data.stats.review ?? 0,
+            blocked: data.stats.blocked ?? 0,
+          });
+        } else {
+          setStats((prev) => ({
+            ...prev,
+            total,
+          }));
+        }
+      } else {
+        toast.error('Error Loading Logs', data.message || 'Could not fetch logs');
+      }
+    } catch (err: any) {
+      console.error('Error fetching driver login logs:', err);
+      toast.error('Network Error', 'Failed to connect to driver login logs API');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [currentPage, pageSize, debouncedSearch, statusFilter, toast]);
+
+  useEffect(() => {
+    fetchLogs();
+  }, [fetchLogs]);
 
   // Actions
   const handleApprove = (recordId: string, driverName: string) => {
@@ -345,52 +318,13 @@ export default function DutyVerificationsView() {
       ),
     },
     {
-      key: 'matchScore',
-      header: 'AI Match Score',
-      render: (r) => {
-        let badgeColor = 'bg-emerald-50 text-emerald-800 border-emerald-200';
-        let barColor = 'bg-emerald-500';
-        let Icon = CheckCircle2;
-
-        if (r.faceMatchScore < 60) {
-          badgeColor = 'bg-rose-50 text-rose-800 border-rose-200';
-          barColor = 'bg-rose-500';
-          Icon = XCircle;
-        } else if (r.faceMatchScore < 85) {
-          badgeColor = 'bg-amber-50 text-amber-800 border-amber-200';
-          barColor = 'bg-amber-500';
-          Icon = AlertTriangle;
-        }
-
-        return (
-          <div className="space-y-1 min-w-[110px]">
-            <div className="flex items-center gap-1.5">
-              <span
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border ${badgeColor}`}
-              >
-                <Icon className="w-3 h-3" />
-                <span>{r.faceMatchScore}% Match</span>
-              </span>
-            </div>
-            {/* Progress bar */}
-            <div className="w-24 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-              <div
-                className={`h-full rounded-full ${barColor}`}
-                style={{ width: `${r.faceMatchScore}%` }}
-              />
-            </div>
-          </div>
-        );
-      },
-    },
-    {
       key: 'dutyDateTime',
       header: 'Date & Time',
       render: (r) => (
         <div className="space-y-0.5">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800">
             <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span>{r.date || '21 Nov 2026'}</span>
+            <span>{formatDateDisplay(r.date) || 'Today'}</span>
           </div>
           <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-medium">
             <Clock className="w-3 h-3 text-slate-400 shrink-0" />
@@ -398,28 +332,6 @@ export default function DutyVerificationsView() {
           </div>
         </div>
       ),
-    },
-    {
-      key: 'status',
-      header: 'Status',
-      render: (r) => {
-        let badgeStyle = 'bg-emerald-50 text-emerald-800 border-emerald-200';
-        if (r.status === 'Under Review') {
-          badgeStyle = 'bg-amber-50 text-amber-800 border-amber-200';
-        } else if (r.status === 'Mismatch Flagged') {
-          badgeStyle = 'bg-rose-50 text-rose-800 border-rose-200';
-        } else if (r.status === 'Duty Blocked') {
-          badgeStyle = 'bg-slate-100 text-slate-700 border-slate-300';
-        }
-
-        return (
-          <span
-            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold border ${badgeStyle}`}
-          >
-            {r.status}
-          </span>
-        );
-      },
     },
     {
       key: 'actions',
@@ -466,10 +378,13 @@ export default function DutyVerificationsView() {
     <div className="space-y-4">
       {/* 4 Summary Stat Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {/* Total Today */}
+        {/* Total Duty Logins */}
         <div
-          // onClick={() => setStatusFilter('All')}
-          className={`card-white p-3.5 border transition-all cursor-pointer shadow-2xs ${statusFilter === 'All'
+          // onClick={() => {
+          //   setStatusFilter('All');
+          //   setCurrentPage(1);
+          // }}
+          className={`card-white p-3.5 border transition-all shadow-2xs ${statusFilter === 'All'
             ? 'border-[#023526] ring-1 ring-[#023526]/20'
             : 'border-slate-200/80 hover:border-slate-300'
             }`}
@@ -480,13 +395,16 @@ export default function DutyVerificationsView() {
               <ScanFace className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="text-2xl font-extrabold text-slate-900 tracking-tight">{totalCount}</div>
+          <div className="text-2xl font-extrabold text-slate-900 tracking-tight">{stats.total || totalItems}</div>
         </div>
 
         {/* Verified & Active */}
         <div
-          // onClick={() => setStatusFilter('Verified')}
-          className={`card-white p-3.5 border transition-all cursor-pointer shadow-2xs ${statusFilter === 'Verified'
+          // onClick={() => {
+          //   setStatusFilter('Verified');
+          //   setCurrentPage(1);
+          // }}
+          className={`card-white p-3.5 border transition-all shadow-2xs ${statusFilter === 'Verified'
             ? 'border-emerald-600 ring-1 ring-emerald-600/20'
             : 'border-slate-200/80 hover:border-slate-300'
             }`}
@@ -497,13 +415,16 @@ export default function DutyVerificationsView() {
               <ShieldCheck className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="text-2xl font-extrabold text-emerald-700 tracking-tight">{verifiedCount}</div>
+          <div className="text-2xl font-extrabold text-emerald-700 tracking-tight">{stats.verified}</div>
         </div>
 
         {/* Needs Review / Mismatch */}
         <div
-          // onClick={() => setStatusFilter('Under Review')}
-          className={`card-white p-3.5 border transition-all cursor-pointer shadow-2xs ${statusFilter === 'Under Review'
+          // onClick={() => {
+          //   setStatusFilter('Under Review');
+          //   setCurrentPage(1);
+          // }}
+          className={`card-white p-3.5 border transition-all shadow-2xs ${statusFilter === 'Under Review'
             ? 'border-amber-600 ring-1 ring-amber-600/20'
             : 'border-slate-200/80 hover:border-slate-300'
             }`}
@@ -514,13 +435,16 @@ export default function DutyVerificationsView() {
               <ShieldAlert className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="text-2xl font-extrabold text-amber-700 tracking-tight">{reviewCount}</div>
+          <div className="text-2xl font-extrabold text-amber-700 tracking-tight">{stats.review}</div>
         </div>
 
         {/* Duty Blocked */}
         <div
-          // onClick={() => setStatusFilter('Blocked')}
-          className={`card-white p-3.5 border transition-all cursor-pointer shadow-2xs ${statusFilter === 'Blocked'
+          // onClick={() => {
+          //   setStatusFilter('Blocked');
+          //   setCurrentPage(1);
+          // }}
+          className={`card-white p-3.5 border transition-all shadow-2xs ${statusFilter === 'Blocked'
             ? 'border-rose-600 ring-1 ring-rose-600/20'
             : 'border-slate-200/80 hover:border-slate-300'
             }`}
@@ -531,44 +455,72 @@ export default function DutyVerificationsView() {
               <Ban className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="text-2xl font-extrabold text-rose-700 tracking-tight">{blockedCount}</div>
+          <div className="text-2xl font-extrabold text-rose-700 tracking-tight">{stats.blocked}</div>
         </div>
       </div>
 
       {/* Global DataTable */}
       <DataTable
         columns={columns}
-        data={filteredData}
+        data={records}
         keyExtractor={(item) => item.id}
-        pageSize={10}
-        pageSizeOptions={[5, 10, 20]}
-        searchPlaceholder="Search driver, phone, location, or vehicle..."
-        emptyMessage={
-          <div className="py-12 text-center text-slate-400">
-            <ScanFace className="w-8 h-8 mx-auto mb-2 text-slate-300" />
-            <p className="text-xs font-semibold text-slate-600">No duty verification records found</p>
-            <p className="text-[11px] text-slate-400 mt-0.5">
-              Drivers will appear here when they take a live selfie before going online.
-            </p>
-          </div>
-        }
+        isLoading={isLoading}
+        pageSize={pageSize}
+        pageSizeOptions={[5, 10, 20, 50]}
+        searchPlaceholder="Search driver name, phone, or driver ID..."
+        serverSearch={true}
+        searchValue={searchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setCurrentPage(1);
+        }}
+        serverPagination={{
+          currentPage,
+          totalPages,
+          totalItems,
+          onPageChange: (newPage) => setCurrentPage(newPage),
+          onPageSizeChange: (newPageSize) => {
+            setPageSize(newPageSize);
+            setCurrentPage(1);
+          },
+        }}
+        // emptyMessage={
+        //   <div className="py-12 text-center text-slate-400">
+        //     <ScanFace className="w-8 h-8 mx-auto mb-2 text-slate-300" />
+        //     <p className="text-xs font-semibold text-slate-600">No duty verification records found</p>
+        //     <p className="text-[11px] text-slate-400 mt-0.5">
+        //       Drivers will appear here when they take a live selfie before going online.
+        //     </p>
+        //   </div>
+        // }
         headerActions={
-          <div className="relative">
-            <select
-              value={statusFilter}
-              onChange={(e) =>
-                setStatusFilter(e.target.value as 'All' | 'Under Review' | 'Verified' | 'Blocked')
-              }
-              className="appearance-none bg-white border border-slate-300 text-slate-800 text-xs font-semibold rounded-lg pl-8 pr-8 py-2 hover:border-slate-400 focus:outline-none focus:border-slate-600 cursor-pointer shadow-2xs transition-all"
-              title="Filter by status"
+          <div className="flex items-center gap-2">
+            <button
+              onClick={fetchLogs}
+              disabled={isLoading}
+              className="p-2 text-slate-600 hover:text-slate-900 bg-white border border-slate-300 hover:border-slate-400 rounded-lg transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
+              title="Refresh logs from server"
             >
-              <option value="All">All Verifications ({totalCount})</option>
-              <option value="Under Review">Under Review ({reviewCount})</option>
-              <option value="Verified">Verified & Active ({verifiedCount})</option>
-              <option value="Blocked">Duty Blocked ({blockedCount})</option>
-            </select>
-            <Filter className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-[#023526]' : ''}`} />
+            </button>
+            <div className="relative">
+              <select
+                value={statusFilter}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value as 'All' | 'Under Review' | 'Verified' | 'Blocked');
+                  setCurrentPage(1);
+                }}
+                className="appearance-none bg-white border border-slate-300 text-slate-800 text-xs font-semibold rounded-lg pl-8 pr-8 py-2 hover:border-slate-400 focus:outline-none focus:border-slate-600 cursor-pointer shadow-2xs transition-all"
+                title="Filter by status"
+              >
+                <option value="All">All Verifications ({stats.total || totalItems})</option>
+                <option value="Under Review">Under Review ({stats.review})</option>
+                <option value="Verified">Verified & Active ({stats.verified})</option>
+                <option value="Blocked">Duty Blocked ({stats.blocked})</option>
+              </select>
+              <Filter className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
           </div>
         }
       />

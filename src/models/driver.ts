@@ -14,12 +14,13 @@ export interface DriverInterface extends Document {
     aadhaarCardFront?: string;
     aadhaarCardBack?: string;
     drivingLicense?: string;
-    selfie?: string;
     passportId?: string;
     passport?: string;
     bankName?: string;
     accountHolderName?: string;
     accountNumber?: string;
+    profileImage?: string;
+    selfie?: string;
     ifscCode?: string;
     upiId?: string;
     passbookImage?: string;
@@ -27,6 +28,15 @@ export interface DriverInterface extends Document {
     isOnline?: boolean;
     isVerified?: boolean;
     fcmToken?: string;
+    rating?: number;
+    vehicleType?: string;
+    vehiclePlate?: string;
+    vehicleDetails?: {
+        vehicleModel?: string;
+        vehicleType?: string;
+        registrationNumber?: string;
+        plateNumber?: string;
+    };
     createdAt: Date;
     updatedAt: Date;
 }

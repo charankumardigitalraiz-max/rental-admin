@@ -74,135 +74,212 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-stone-100/90 flex items-center justify-center p-4 sm:p-6 lg:p-8 relative overflow-hidden font-sans">
-      {/* Background Subtle Gradient Lighting */}
-      <div className="absolute -top-32 -left-32 w-96 h-96 bg-[#023526]/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-[#c5a880]/20 rounded-full blur-3xl pointer-events-none" />
+    <div className="min-h-screen w-full flex flex-col lg:flex-row bg-white overflow-hidden font-sans">
 
-      {/* SINGLE UNIFIED CARD CONTAINING ENTIRE CONTENT */}
-      <div className="w-full max-w-md bg-white border border-stone-200/90 rounded-3xl p-6 sm:p-8 shadow-2xl relative z-10 space-y-6">
+      {/* ========================================================================= */}
+      {/* LEFT COLUMN (~70% WIDTH): IMMERSIVE VIDEO & BRAND SHOWCASE                */}
+      {/* ========================================================================= */}
+      <div className="w-full lg:w-[70%] relative bg-slate-950 flex flex-col justify-between p-6 sm:p-8 lg:p-12 xl:p-14 text-white overflow-hidden min-h-[380px] lg:min-h-screen">
+        {/* Background Video Player / Image (100% Bright, Crisp, No Blur, Full Color) */}
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          poster="/professional_chauffeur_driver.png"
+          className="absolute inset-0 w-full h-full object-cover"
+        >
+          <source src="/login-video.mp4" type="video/mp4" />
+        </video>
 
-        {/* Card Header: Brand Logo & Title */}
-        <div className="text-center space-y-3">
+        {/* Minimal Bottom Shadow Only for Clean Text Contrast - Zero Blur/Fog on Image */}
+        <div className="absolute bottom-0 inset-x-0 h-64 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none" />
+        <div className="absolute top-0 inset-x-0 h-24 bg-gradient-to-b from-black/50 to-transparent pointer-events-none" />
 
-          {/* Brand Badge */}
-          <div className="inline-flex items-center justify-center gap-3 px-4 py-2 rounded-2xl bg-gradient-to-r from-emerald-950 via-[#023526] to-emerald-950 text-white shadow-md border border-[#c5a880]/40">
-            <div className="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center shadow-sm ring-2 ring-[#c5a880]/50 shrink-0">
-              <img src="/logo.png" alt="DRIVONIX" className="w-full h-full object-contain" />
-            </div>
-            <div className="text-left">
-              <h1 className="font-extrabold text-white text-xs leading-tight tracking-tight">
-                DRIVONIX
-              </h1>
-
-            </div>
+        {/* Top Left Branding Overlay */}
+        <div className="relative z-10 flex items-center justify-between">
+          <div className="flex items-center">
+            <img src="/logo.png" alt="DRIVONIX" className="h-14 sm:h-16 md:h-20 w-auto object-contain drop-shadow-lg" />
           </div>
 
-          <div className="pt-1">
-            <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 tracking-tight">
-              Administrator Sign In
+          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-normal text-[#c5a880] bg-slate-950/85 border border-[#c5a880]/40 rounded-full shadow-md">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            Live Fleet Hub
+          </span>
+        </div>
+
+        {/* Bottom Left Content / Hero Statement */}
+        <div className="relative z-10 space-y-3 pt-12 sm:pt-20 lg:pt-28 max-w-2xl">
+          <div className="space-y-1.5">
+            <span className="text-xs font-medium text-[#c5a880] tracking-widest uppercase flex items-center gap-2">
+              <span className="w-5 h-0.5 bg-[#c5a880]" />
+              Premier Mobility & Logistics
+            </span>
+            <h2 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-normal text-white tracking-tight leading-snug drop-shadow-md">
+              On-Demand Chauffeurs & Luxury Valet Operations
             </h2>
-            <p className="text-slate-500 text-xs font-normal mt-1 max-w-xs mx-auto">
-              Access live operations, driver roster, & platform analytics
+            <p className="text-slate-100 text-xs sm:text-sm font-normal max-w-xl leading-relaxed drop-shadow-sm">
+              Centralized command center for real-time driver dispatch, live biometric face authentication, event valet staff management, and fleet telematics.
             </p>
           </div>
 
+          {/* Feature Pills */}
+          <div className="flex flex-wrap gap-2 pt-1">
+            <span className="px-3 py-1 text-[11px] font-normal rounded-lg bg-black/60 border border-white/20 text-white shadow-sm">
+              Driver On-Demand
+            </span>
+            <span className="px-3 py-1 text-[11px] font-normal rounded-lg bg-black/60 border border-white/20 text-white shadow-sm">
+              Event Valet Staff
+            </span>
+            <span className="px-3 py-1 text-[11px] font-normal rounded-lg bg-black/60 border border-white/20 text-white shadow-sm">
+              Biometric Duty Check
+            </span>
+            <span className="px-3 py-1 text-[11px] font-normal rounded-lg bg-black/60 border border-white/20 text-white shadow-sm">
+              Permanent Drivers
+            </span>
+          </div>
         </div>
+      </div>
 
-        {notificationPermission === 'denied' && (
-          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5 shadow-2xs">
-            <BellOff className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-            <div className="space-y-0.5">
-              <p className="font-bold text-[11px] text-amber-950 uppercase tracking-wide">Notifications Blocked in Browser</p>
-              <p className="text-[11px] text-amber-800 leading-snug">
-                To generate your device FCM token, click the site icon (tune/lock <span className="font-mono bg-amber-100 px-1 py-0.5 rounded text-[10px]">🔒</span>) in your address bar and change Notifications to <strong className="font-bold text-amber-950">Allow</strong>.
+      {/* ========================================================================= */}
+      {/* RIGHT COLUMN (~30% WIDTH): FOCUSED LOGIN FORM                             */}
+      {/* ========================================================================= */}
+      <div className="w-full lg:w-[32%] xl:w-[28%] min-w-[360px] xl:min-w-[420px] lg:shrink-0 p-6 sm:p-8 lg:p-10 xl:p-12 flex flex-col justify-between bg-white border-t lg:border-t-0 lg:border-l border-slate-200/90 shadow-2xl relative z-20 overflow-y-auto">
+
+        {/* Form Container Centered Vertically */}
+        <div className="my-auto py-4 sm:py-6 w-full max-w-sm mx-auto space-y-6">
+
+          {/* Merged Brand Header (Logo + Column of Title & Subtitle in a Row) */}
+          <div className="flex items-start gap-4">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center shrink-0">
+              <img src="/logo.png" alt="DRIVONIX" className="w-full h-full object-contain" />
+            </div>
+            <div className="space-y-1">
+              <span className="font-bold text-xl sm:text-xl tracking-wider uppercase text-slate-900 block leading-tight">
+                DRIVONIX
+              </span>
+              <p className="text-xs text-slate-500 font-medium leading-relaxed">
+                Enter your credentials to access the operations portal.
               </p>
             </div>
           </div>
-        )}
 
-        {activeErrorMessage && (
-          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-center gap-2">
-            <Lock className="w-4 h-4 text-rose-500 shrink-0" />
-            <span>{activeErrorMessage}</span>
-          </div>
-        )}
-
-        {/* Login Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
-
-          {/* Email Field */}
-          <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-              Administrator Email
-            </label>
-            <div className="relative">
-              <Mail className="w-4 h-4 text-slate-400 absolute left-4 top-3.5" />
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@drivepulse.com"
-                className="w-full pl-11 pr-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-slate-900 text-xs sm:text-sm font-medium focus:outline-none focus:bg-white focus:border-[#023526] focus:ring-1 focus:ring-[#023526] transition-colors placeholder:text-slate-400"
-              />
+          {/* Browser Notification Alert */}
+          {notificationPermission === 'denied' && (
+            <div className="p-3.5 rounded-xl bg-amber-50/90 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5 shadow-2xs">
+              <BellOff className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <div className="space-y-0.5">
+                <p className="font-medium text-[11px] text-amber-950 tracking-wide">Notifications Blocked</p>
+                <p className="text-[11px] text-amber-800 leading-snug">
+                  Click the lock icon <span className="font-mono bg-amber-100 px-1 py-0.2 rounded text-[10px]">🔒</span> in the address bar and switch Notifications to <span className="font-medium text-amber-950">Allow</span> for real-time dispatch alerts.
+                </p>
+              </div>
             </div>
-          </div>
+          )}
 
-          {/* Password Field */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+          {/* Error Alert */}
+          {activeErrorMessage && (
+            <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200/90 text-rose-700 text-xs font-medium flex items-center gap-2.5 shadow-2xs">
+              <Lock className="w-4 h-4 text-rose-500 shrink-0" />
+              <span>{activeErrorMessage}</span>
+            </div>
+          )}
+
+          {/* Login Form */}
+          <form onSubmit={handleSubmit} className="space-y-4">
+
+            {/* Email Field */}
+            <div className="space-y-1.5">
+              <label className="block text-xs font-medium text-slate-700">
+                Email address
+              </label>
+              <div className="relative group">
+                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 group-focus-within:text-[#023526] transition-colors" />
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="admin@drivepulse.com"
+                  className="w-full pl-10 pr-4 py-2.5 bg-slate-50/70 border border-slate-200 hover:border-slate-300 rounded-xl text-slate-900 text-xs sm:text-sm font-normal focus:outline-none focus:bg-white focus:border-[#023526] focus:ring-3 focus:ring-[#023526]/10 transition-all placeholder:text-slate-400 shadow-2xs"
+                />
+              </div>
+            </div>
+
+            {/* Password Field */}
+            <div className="space-y-1.5">
+              <label className="block text-xs font-medium text-slate-700">
                 Password
               </label>
+              <div className="relative group">
+                <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 group-focus-within:text-[#023526] transition-colors" />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••••••"
+                  className="w-full pl-10 pr-11 py-2.5 bg-slate-50/70 border border-slate-200 hover:border-slate-300 rounded-xl text-slate-900 text-xs sm:text-sm font-normal focus:outline-none focus:bg-white focus:border-[#023526] focus:ring-3 focus:ring-[#023526]/10 transition-all placeholder:text-slate-400 shadow-2xs"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
-            <div className="relative">
-              <KeyRound className="w-4 h-4 text-slate-400 absolute left-4 top-3.5" />
-              <input
-                type={showPassword ? 'text' : 'password'}
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full pl-11 pr-11 py-3 bg-stone-50 border border-stone-200 rounded-xl text-slate-900 text-xs sm:text-sm font-medium focus:outline-none focus:bg-white focus:border-[#023526] focus:ring-1 focus:ring-[#023526] transition-colors placeholder:text-slate-400"
-              />
+
+            {/* Remember Device & Help Link */}
+            <div className="flex items-center justify-between text-xs pt-0.5">
+              <label className="flex items-center gap-2 cursor-pointer select-none text-slate-600 font-normal">
+                <input
+                  type="checkbox"
+                  className="w-4 h-4 rounded border-slate-300 text-[#023526] focus:ring-[#023526]/20 cursor-pointer accent-[#023526]"
+                  defaultChecked
+                />
+                <span className="text-[11px]">Remember device</span>
+              </label>
               <button
                 type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+                onClick={() => toast.info('Super Admin Support', 'Contact platform owner to reset or recover your master credentials.')}
+                className="text-[11px] font-normal text-slate-500 hover:text-slate-800 hover:underline cursor-pointer"
               >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                Need help?
               </button>
             </div>
-          </div>
 
-          {/* Submit Button */}
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full py-3.5 px-4 bg-gradient-to-r from-emerald-950 via-[#023526] to-emerald-950 hover:opacity-95 text-white font-bold text-xs sm:text-sm rounded-xl border border-[#c5a880]/40 shadow-md shadow-emerald-950/20 flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-50 active:scale-[0.99]"
-          >
-            {isSubmitting ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin text-[#c5a880]" />
-                <span>Authenticating...</span>
-              </>
-            ) : (
-              <>
-                <span>Sign In to Dashboard</span>
-                <ArrowRight className="w-4 h-4 text-[#c5a880]" />
-              </>
-            )}
-          </button>
-        </form>
+            {/* Submit Button */}
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full py-3 px-4 bg-gradient-to-r from-emerald-950 via-[#023526] to-emerald-950 hover:from-emerald-900 hover:to-emerald-900 text-white font-medium text-xs sm:text-sm rounded-xl border border-[#c5a880]/40 shadow-md shadow-emerald-950/20 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-[0.99] disabled:opacity-50 mt-2"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin text-[#c5a880]" />
+                  <span>Authenticating...</span>
+                </>
+              ) : (
+                <>
+                  <span>Sign In to Dashboard</span>
+                  <ArrowRight className="w-4 h-4 text-[#c5a880]" />
+                </>
+              )}
+            </button>
+          </form>
+
+        </div>
 
         {/* Card Footer: System Info & Copyright */}
-        <div className="pt-2 border-t border-stone-100 text-center space-y-1">
-          <div className="flex items-center justify-center gap-1.5 text-slate-600 text-[11px]">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#023526]" />
-            <span className="font-semibold">DrivePulse & Valet Premier System</span>
+        <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+          <div className="flex items-center gap-1.5 text-slate-500">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="font-normal text-slate-600">DrivePulse & Valet Hub</span>
           </div>
-          <p className="text-[10px] text-slate-400">© 2026 DrivePulse • Authorized Personnel Only</p>
+          <p className="text-[10px] text-slate-400 font-normal">© 2026 DRIVONIX</p>
         </div>
 
       </div>

@@ -175,6 +175,16 @@ export interface DriverBooking {
   driverPhone?: string;
   driverRating?: number;
   driverAvatar?: string;
+  startTripPhoto?: string;
+  startTripPhotoTime?: string;
+  endTripPhoto?: string;
+  endTripPhotoTime?: string;
+  handoverPhotos?: {
+    startPhoto?: string;
+    startPhotoTime?: string;
+    endPhoto?: string;
+    endPhotoTime?: string;
+  };
   pricing: {
     baseAmount: number;
     durationCharge: number;

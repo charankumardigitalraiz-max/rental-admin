@@ -70,6 +70,10 @@ export interface DriverBookingInterface extends Document {
     tripStartedAt?: Date | null;
     tripCompletedAt?: Date | null;
     startOtp?: string;
+    startTripPhoto?: string | null;
+    startTripPhotoTime?: Date | string | null;
+    endTripPhoto?: string | null;
+    endTripPhotoTime?: Date | string | null;
 
     pricingId?: mongoose.Types.ObjectId | null;
     baseAmount?: number;

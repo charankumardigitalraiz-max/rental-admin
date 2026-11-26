@@ -1,0 +1,35 @@
+### Implement Backend Face Authentication with Passive Liveness Detection
+
+Implement a complete backend-based facial authentication system in my existing Next.js application using Node.js. The website, admin panel, and backend are already developed in Next.js, so integrate this functionality into the existing backend architecture without disturbing current features or changing the existing technology stack.
+
+**Required workflow:**
+
+1. **User Face Registration:** During user onboarding, capture and securely store the user's original verified face image. This image will be used as the reference image for future authentication.
+2. **Live Face Capture:** When the user opens the application and initiates authentication, capture a fresh camera image or a short sequence of video frames. For now, implement a desktop webcam-based testing flow. Flutter mobile integration will be done later.
+3. **Passive Liveness Detection:** Implement passive liveness detection to determine whether the captured face belongs to a real, physically present person. The user should not need to blink, smile, turn their head, or perform any other actions. The system should work naturally while the user looks at the camera.
+4. **Face Matching:** Compare the live face against the original registered face using a suitable face recognition model and calculate a similarity score.
+5. **Authentication Result:** Return a clear backend response indicating whether authentication is successful, rejected, or requires manual review. Authentication must succeed only when both liveness detection and face matching pass their configured thresholds.
+
+**Technical requirements:**
+
+- First investigate suitable open-source libraries and pretrained models for face detection, face recognition, and passive liveness detection.
+- Use only libraries and pretrained models whose licences explicitly permit commercial use and deployment. Do not use research-only or non-commercial models.
+- Prefer free, self-hosted solutions. Do not depend on paid third-party APIs, AWS Rekognition, or per-request cloud services.
+- Keep Next.js as the main backend. If Python provides better support for face recognition or liveness detection, create a separate internal Python FastAPI service and integrate it with the existing Next.js backend.
+- Keep face detection, face matching, and liveness detection as separate reusable services.
+- Implement secure image handling, input validation, authenticated API access, and protected storage of registered face data.
+- Do not trust a user ID supplied directly by the client; associate verification with the authenticated user session.
+- Prevent basic photo and video replay attacks as far as the selected passive liveness approach allows.
+- Do not assume that comparing two still images proves liveness. Use a sequence of fresh camera frames or a short video for liveness verification.
+- Keep model files and dependencies locally hosted wherever possible. Document their licences and commercial-use permissions.
+- Do not hardcode arbitrary similarity or liveness thresholds. Make them configurable and document how they should be calibrated and tested.
+
+**Development and testing requirements:**
+
+First implement and test the complete backend functionality on desktop using a webcam. Create the necessary API endpoints, model/service files, configuration, and a simple testing interface if required. Test successful verification, face mismatch, no-face detection, multiple-face detection, and spoof attempts using printed photos or screen replays.
+
+Do not start Flutter integration now. The backend must be independently functional and tested first so that the same APIs can later be consumed by the Flutter mobile application.
+
+Before implementing, inspect the existing project structure and reuse its current authentication, database, storage, and API conventions. Do not unnecessarily rewrite existing code or introduce paid dependencies.
+
+**Important:** This must be a real facial authentication implementation, not just face detection or a comparison of two uploaded images. Clearly document any limitations of the selected passive liveness model and do not claim production-grade spoof protection without proper testing.

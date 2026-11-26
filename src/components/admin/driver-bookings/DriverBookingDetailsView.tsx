@@ -24,6 +24,14 @@ import {
   ExternalLink,
   AlertTriangle,
   XCircle,
+  Navigation,
+  Sparkles,
+  Calendar,
+  Fuel,
+  Gauge,
+  Camera,
+  Eye,
+  X,
 } from 'lucide-react';
 import { RejectedDriver } from '@/types';
 
@@ -52,6 +60,13 @@ export default function DriverBookingDetailsView({ bookingId }: DriverBookingDet
   } = useDriverBookingStore();
 
   const targetId = bookingId || selectedDriverBookingId;
+
+  const [selectedPhoto, setSelectedPhoto] = React.useState<{
+    url: string;
+    title: string;
+    description: string;
+    time?: string;
+  } | null>(null);
 
   useEffect(() => {
     if (targetId) {
@@ -154,24 +169,34 @@ export default function DriverBookingDetailsView({ bookingId }: DriverBookingDet
           </button>
           <div className="h-6 w-px bg-slate-200" />
           <div>
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight font-mono leading-none">
-              {booking.bookingNumber || booking.bookingId || booking.id || 'N/A'}
-            </h2>
-            <span className="text-[11px] text-slate-500 font-medium mt-0.5 block">
+            <div className="flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight font-mono leading-none">
+                {booking.bookingNumber || booking.bookingId || booking.id || 'N/A'}
+              </h2>
+              <span className="text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded uppercase tracking-wider">
+                {booking.bookingType}
+              </span>
+            </div>
+            <span className="text-xs text-slate-500 font-medium mt-0.5 block">
               Driver Booking Details
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 ml-auto sm:ml-0">
+        <div className="flex items-center gap-3 ml-auto sm:ml-0">
+          <div className="hidden sm:flex items-center gap-1.5 text-xs font-bold text-slate-900 bg-slate-50 border border-slate-200/80 px-3 py-1.5 rounded-lg shadow-2xs">
+            <span className="text-slate-500 font-medium">Total:</span>
+            <span className="text-emerald-800 font-mono">₹{booking.pricing.totalCustomerAmount.toLocaleString('en-IN')}</span>
+          </div>
+
           <span
-            className={`px-3 py-1 rounded-md text-xs font-bold inline-flex items-center gap-1.5 shadow-2xs ${booking.status === 'Completed'
-              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 shadow-2xs border ${booking.status === 'Completed'
+              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
               : booking.status === 'Searching Driver'
-                ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                ? 'bg-amber-50 text-amber-800 border-amber-200'
                 : booking.status === 'Cancelled' || booking.status === 'Rejected'
-                  ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                  : 'bg-primary-light text-primary border border-primary/20'
+                  ? 'bg-rose-50 text-rose-800 border-rose-200'
+                  : 'bg-emerald-50 text-emerald-800 border-emerald-200'
               }`}
           >
             <span
@@ -181,7 +206,7 @@ export default function DriverBookingDetailsView({ bookingId }: DriverBookingDet
                   ? 'bg-amber-500 animate-pulse'
                   : booking.status === 'Cancelled' || booking.status === 'Rejected'
                     ? 'bg-rose-500'
-                    : 'bg-primary'
+                    : 'bg-emerald-600'
                 }`}
             />
             {booking.status}
@@ -194,208 +219,500 @@ export default function DriverBookingDetailsView({ bookingId }: DriverBookingDet
         {/* Left 2 Columns: Details */}
         <div className="lg:col-span-2 space-y-6">
           {/* Booking Overview Card */}
-          <div className="card-white overflow-hidden shadow-2xs hover:shadow-xs transition-shadow">
-            <div className="bg-primary px-4 py-2.5 flex items-center justify-between text-white">
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-md bg-white/15 flex items-center justify-center text-white backdrop-blur-xs">
-                  <CalendarCheck className="w-3.5 h-3.5" />
+          <div className="card-white p-5 space-y-4 shadow-2xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center border border-emerald-100 shrink-0">
+                  <CalendarCheck className="w-4 h-4" />
                 </div>
-                <h3 className="font-bold text-xs uppercase tracking-wider text-white">
-                  Booking Lifecycle & Core Info
-                </h3>
+                <div>
+                  <h3 className="font-bold text-xs uppercase tracking-wider text-slate-900">
+                    Booking Overview
+                  </h3>
+                  <p className="text-[11px] text-slate-500 font-medium">
+                    Created on {booking.timeline.created}
+                  </p>
+                </div>
               </div>
-              <span className="text-[10px] font-bold bg-white/20 text-white px-2 py-0.5 rounded-full tracking-wide">
+              <span className="text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/80 px-2.5 py-0.5 rounded-full">
                 {booking.bookingType} Service
               </span>
             </div>
 
-            <div className="p-5">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
-                <div>
-                  <span className="text-slate-400 text-[10px] block font-medium uppercase">Service Type</span>
-                  <span className="font-bold text-primary text-sm">{booking.bookingType} Driver</span>
+            {/* Even 4-Column Details Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-1.5 flex flex-col justify-between">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-600">Service Type</span>
+                  <div className="w-6 h-6 rounded-md bg-emerald-100/70 text-emerald-800 flex items-center justify-center">
+                    <Sparkles className="w-3.5 h-3.5" />
+                  </div>
                 </div>
-                <div>
-                  <span className="text-slate-400 text-[10px] block font-medium uppercase">Duration</span>
-                  <span className="font-bold text-slate-900 text-sm">{booking.durationHours} Hours</span>
+                <span className="font-bold text-slate-900 text-sm block truncate">
+                  {booking.bookingType} Driver
+                </span>
+              </div>
+
+              <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-1.5 flex flex-col justify-between">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-600">Booking Date</span>
+                  <div className="w-6 h-6 rounded-md bg-emerald-100/70 text-emerald-800 flex items-center justify-center">
+                    <Calendar className="w-3.5 h-3.5" />
+                  </div>
                 </div>
-                <div>
-                  <span className="text-slate-400 text-[10px] block font-medium uppercase">Date & Time</span>
-                  <span className="font-bold text-slate-800">{booking.bookingDate} @ {booking.bookingTime}</span>
+                <span className="font-bold text-slate-900 text-sm block truncate">
+                  {booking.bookingDate}
+                </span>
+              </div>
+
+              <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-1.5 flex flex-col justify-between">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-600">Start Time</span>
+                  <div className="w-6 h-6 rounded-md bg-sky-100/70 text-sky-800 flex items-center justify-center">
+                    <Clock className="w-3.5 h-3.5" />
+                  </div>
                 </div>
-                <div>
-                  <span className="text-slate-400 text-[10px] block font-medium uppercase">Created At</span>
-                  <span className="font-medium text-slate-600">{booking.timeline.created}</span>
+                <span className="font-bold text-slate-900 text-sm font-mono block truncate">
+                  {booking.bookingTime}
+                </span>
+              </div>
+
+              <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-1.5 flex flex-col justify-between">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-600">Duration</span>
+                  <div className="w-6 h-6 rounded-md bg-indigo-100/70 text-indigo-800 flex items-center justify-center">
+                    <Gauge className="w-3.5 h-3.5" />
+                  </div>
                 </div>
+                <span className="font-bold text-slate-900 text-sm block truncate">
+                  {booking.durationHours} Hours Base
+                </span>
               </div>
             </div>
           </div>
 
-          {/* Customer & Vehicle Info Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Customer Information */}
-            <div className="card-white overflow-hidden shadow-2xs hover:shadow-xs transition-shadow flex flex-col justify-between">
-              <div className="bg-primary px-4 py-2.5 flex items-center justify-between text-white">
-                <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-md bg-white/15 flex items-center justify-center text-white backdrop-blur-xs">
-                    <User className="w-3.5 h-3.5" />
+          {/* Customer & Vehicle Info Cards (Even side-by-side grid) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
+            {/* Customer Information Card */}
+            <div className="card-white p-5 space-y-4 shadow-2xs flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center border border-blue-100 shrink-0">
+                      <User className="w-4 h-4" />
+                    </div>
+                    <h4 className="font-bold text-xs uppercase tracking-wider text-slate-900">
+                      Customer Profile
+                    </h4>
                   </div>
-                  <h4 className="font-bold text-xs uppercase tracking-wider text-white">
-                    Customer Profile
-                  </h4>
+                  <span className="text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/80 px-2.5 py-0.5 rounded-full">
+                    Passenger
+                  </span>
                 </div>
-                <span className="text-[10px] font-bold bg-white/20 text-white px-2 py-0.5 rounded-full tracking-wide">
-                  Passenger
-                </span>
-              </div>
 
-              <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
-                <div className="flex items-start justify-between gap-3">
+                {/* Customer Identity Row */}
+                <div className="flex items-center justify-between gap-3 pt-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <img
                       src={booking.customerAvatar}
                       alt={booking.customerName}
-                      className="w-11 h-11 rounded-full object-cover ring-2 ring-primary/20 shadow-2xs shrink-0"
+                      className="w-11 h-11 rounded-full object-cover ring-2 ring-slate-100 shadow-2xs shrink-0"
                     />
                     <div className="min-w-0">
                       <h5 className="font-bold text-slate-900 text-sm truncate">{booking.customerName}</h5>
-                      <a
-                        href={booking.customerPhone ? `tel:${booking.customerPhone}` : undefined}
-                        className="text-[11px] text-slate-500 hover:text-primary flex items-center gap-1.5 transition-colors mt-0.5 font-medium"
-                      >
-                        <Phone className="w-3 h-3 text-slate-400" /> {booking.customerPhone}
-                      </a>
+                      <span className="text-xs text-slate-500 font-medium block">Verified Customer</span>
                     </div>
                   </div>
 
                   <Link
                     href={booking.customerId ? `/admin/customers/${booking.customerId}` : (booking.userId ? `/admin/customers/${booking.userId}` : '/admin/customers')}
-                    className="group px-2.5 py-1 text-[11px] font-bold text-white bg-primary hover:bg-slate-100 hover:text-primary border border-transparent hover:border-slate-300 rounded-lg flex items-center gap-1 shadow-2xs transition-all shrink-0 cursor-pointer"
+                    className="group px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg flex items-center gap-1.5 shadow-2xs transition-all shrink-0 cursor-pointer"
                     title="View Customer Profile"
                   >
                     <span>Profile</span>
-                    <ExternalLink className="w-3 h-3 text-white group-hover:text-primary transition-colors" />
+                    <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700 transition-colors" />
                   </Link>
                 </div>
+              </div>
 
-                <div className="pt-2 border-t border-slate-100">
+              {/* Even Details Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-1 min-w-0">
+                  <span className="text-xs font-semibold text-slate-600 block">Phone</span>
+                  <a
+                    href={booking.customerPhone ? `tel:${booking.customerPhone}` : undefined}
+                    className="text-xs font-bold text-slate-900 hover:text-emerald-700 flex items-center gap-1.5 truncate"
+                  >
+                    <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    <span className="truncate">{booking.customerPhone || '—'}</span>
+                  </a>
+                </div>
+
+                <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-1 min-w-0">
+                  <span className="text-xs font-semibold text-slate-600 block">Email</span>
                   <a
                     href={booking.customerEmail ? `mailto:${booking.customerEmail}` : undefined}
-                    className="flex items-center gap-1.5 text-[11px] text-slate-500 hover:text-primary transition-colors truncate"
+                    className="text-xs font-bold text-slate-900 hover:text-emerald-700 flex items-center gap-1.5 truncate"
                     title={booking.customerEmail}
                   >
                     <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                    <span className="truncate">{booking.customerEmail}</span>
+                    <span className="truncate">{booking.customerEmail || '—'}</span>
                   </a>
                 </div>
               </div>
             </div>
 
-            {/* Vehicle Information (Customer's Car) */}
-            <div className="card-white overflow-hidden shadow-2xs hover:shadow-xs transition-shadow flex flex-col justify-between">
-              <div className="bg-slate-900 px-4 py-2.5 flex items-center justify-between text-white">
-                <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-md bg-white/15 flex items-center justify-center text-white backdrop-blur-xs">
-                    <Car className="w-3.5 h-3.5" />
+            {/* Vehicle Information Card */}
+            <div className="card-white p-5 space-y-4 shadow-2xs flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center border border-indigo-100 shrink-0">
+                      <Car className="w-4 h-4" />
+                    </div>
+                    <h4 className="font-bold text-xs uppercase tracking-wider text-slate-900">
+                      Customer's Vehicle
+                    </h4>
                   </div>
-                  <h4 className="font-bold text-xs uppercase tracking-wider text-white">
-                    Customer's Vehicle
-                  </h4>
+                  <span className="text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200/80 px-2.5 py-0.5 rounded-full">
+                    {booking.vehicleInfo.type || 'Vehicle'}
+                  </span>
                 </div>
-                <span className="text-[10px] font-bold bg-white/20 text-white px-2 py-0.5 rounded-full tracking-wide">
-                  {booking.vehicleInfo.type || 'Vehicle'}
-                </span>
+
+                {/* Vehicle Model & Plate Row */}
+                <div className="flex items-center justify-between gap-3 pt-3">
+                  <div className="min-w-0">
+                    <h5 className="font-bold text-slate-900 text-sm truncate">
+                      {booking.vehicleInfo.model || 'Unknown Model'}
+                    </h5>
+                    <span className="text-xs text-slate-500 font-medium block">
+                      Customer Owned Car
+                    </span>
+                  </div>
+                  <span className="font-mono font-bold text-xs bg-slate-100 border border-slate-200 px-2.5 py-1.5 rounded-md text-slate-800 shrink-0">
+                    {booking.vehicleInfo.plateNumber || 'N/A'}
+                  </span>
+                </div>
               </div>
 
-              <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
-                <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Vehicle Model</span>
-                  <div className="flex items-center justify-between gap-2 mt-0.5">
-                    <h5 className="font-bold text-slate-900 text-sm truncate">{booking.vehicleInfo.model}</h5>
-                    <span className="font-mono font-bold text-xs bg-slate-100 border border-slate-200 px-2 py-0.5 rounded text-slate-800 shrink-0">
-                      {booking.vehicleInfo.plateNumber}
-                    </span>
-                  </div>
+              {/* Even Details Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-1 min-w-0">
+                  <span className="text-xs font-semibold text-slate-600 block">Body Type</span>
+                  <span className="text-xs font-bold text-slate-900 block truncate">
+                    {booking.vehicleInfo.type || '—'}
+                  </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-xs text-slate-600 border-t border-slate-100 pt-2">
-                  <div>
-                    <span className="text-slate-400 text-[10px] block uppercase font-medium">Body Type</span>
-                    <span className="font-bold text-slate-800">{booking.vehicleInfo.type}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 text-[10px] block uppercase font-medium">Fuel / Trans</span>
-                    <span className="font-bold text-slate-800 truncate block">
-                      {booking.vehicleInfo.fuelType} • {booking.vehicleInfo.transmission}
-                    </span>
-                  </div>
+                <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-1 min-w-0">
+                  <span className="text-xs font-semibold text-slate-600 block">Fuel / Trans</span>
+                  <span className="text-xs font-bold text-slate-900 block truncate" title={`${booking.vehicleInfo.fuelType || '—'} • ${booking.vehicleInfo.transmission || '—'}`}>
+                    {booking.vehicleInfo.fuelType || '—'} • {booking.vehicleInfo.transmission || '—'}
+                  </span>
                 </div>
-
               </div>
             </div>
           </div>
 
           {/* Pickup & Destination Location Card */}
-          <div className="card-white p-5 space-y-3">
-            <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-2 border-b border-slate-100 pb-2">
-              <MapPin className="w-4 h-4 text-emerald-600" /> Location Details
-            </h4>
-            <div className="space-y-3 text-xs">
-              <div className="flex items-start gap-3 p-2.5 bg-emerald-50/50 border border-emerald-100 rounded-lg">
-                <MapPin className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                <div>
-                  <span className="text-[10px] font-bold text-emerald-800 uppercase block">Pickup Location</span>
-                  <p className="font-semibold text-slate-900 mt-0.5">{booking.pickupLocation}</p>
+          <div className="card-white p-5 space-y-4 shadow-2xs">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center border border-emerald-100 shrink-0">
+                  <Navigation className="w-4 h-4 text-emerald-700" />
+                </div>
+                <h4 className="font-bold text-xs uppercase tracking-wider text-slate-900">
+                  Trip Route & Locations
+                </h4>
+              </div>
+              <span className="text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/80 px-2.5 py-0.5 rounded-full">
+                Direct Route
+              </span>
+            </div>
+
+            <div className="relative pl-6 space-y-4 pt-1 before:absolute before:left-2.5 before:top-4 before:bottom-4 before:w-0.5 before:bg-gradient-to-b before:from-emerald-500 before:to-rose-500">
+              {/* Pickup Location */}
+              <div className="relative">
+                <div className="absolute -left-6 top-1.5 w-5 h-5 rounded-full bg-emerald-100 border-2 border-emerald-600 flex items-center justify-center">
+                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-700" />
+                </div>
+                <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-1">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-emerald-700 block">
+                    Pickup Location
+                  </span>
+                  <p className="text-sm font-semibold text-slate-900 leading-snug">
+                    {booking.pickupLocation || 'Not specified'}
+                  </p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 p-2.5 bg-rose-50/50 border border-rose-100 rounded-lg">
-                <MapPin className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+              {/* Destination Location */}
+              <div className="relative">
+                <div className="absolute -left-6 top-1.5 w-5 h-5 rounded-full bg-rose-100 border-2 border-rose-600 flex items-center justify-center">
+                  <div className="w-1.5 h-1.5 rounded-full bg-rose-700" />
+                </div>
+                <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-1">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-rose-700 block">
+                    Destination Location
+                  </span>
+                  <p className="text-sm font-semibold text-slate-900 leading-snug">
+                    {booking.destinationLocation || 'Not specified'}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Handover & Safety Verification Photos Card */}
+          <div className="card-white p-5 space-y-4 shadow-2xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center border border-emerald-100 shrink-0">
+                  <Camera className="w-4 h-4 text-emerald-700" />
+                </div>
                 <div>
-                  <span className="text-[10px] font-bold text-rose-800 uppercase block">Destination Location</span>
-                  <p className="font-semibold text-slate-900 mt-0.5">{booking.destinationLocation}</p>
+                  <h4 className="font-bold text-xs uppercase tracking-wider text-slate-900">
+                    Handover & Milestone Photos
+                  </h4>
+                  <p className="text-[11px] text-slate-500 font-medium">
+                    Driver verified with customer & vehicle at trip start and completion
+                  </p>
+                </div>
+              </div>
+
+              <span
+                className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${booking.endTripPhoto
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200/80'
+                    : booking.startTripPhoto
+                      ? 'bg-sky-50 text-sky-800 border-sky-200/80'
+                      : 'bg-slate-100 text-slate-600 border-slate-200'
+                  }`}
+              >
+                {booking.endTripPhoto
+                  ? 'Both Milestones Verified ✓'
+                  : booking.startTripPhoto
+                    ? 'Start Handover Verified'
+                    : 'Pending Trip Start'}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Trip Start Photo */}
+              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200/80 flex flex-col justify-between space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                    <span className="text-xs font-bold text-slate-900 uppercase tracking-wide">
+                      Trip Start Handover
+                    </span>
+                  </div>
+                  {booking.startTripPhoto ? (
+                    <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100/80 border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1">
+                      <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                      Verified
+                    </span>
+                  ) : (
+                    <span className="text-[10px] font-bold text-amber-800 bg-amber-100/80 border border-amber-200 px-2 py-0.5 rounded-full">
+                      Awaiting Start Photo
+                    </span>
+                  )}
+                </div>
+
+                <div className="relative aspect-4/3 rounded-xl overflow-hidden border border-slate-200/90 bg-slate-100 shadow-2xs group">
+                  {booking.startTripPhoto ? (
+                    <>
+                      <img
+                        src={booking.startTripPhoto}
+                        alt="Trip Start with Customer & Vehicle"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200 cursor-pointer"
+                        onClick={() =>
+                          setSelectedPhoto({
+                            url: booking.startTripPhoto!,
+                            title: 'Trip Start Handover Photo',
+                            description: `Driver verified with customer (${booking.customerName}) and vehicle (${booking.vehicleInfo.model})`,
+                            time: booking.startTripPhotoTime || booking.timeline.started || booking.bookingTime,
+                          })
+                        }
+                      />
+                      <div
+                        onClick={() =>
+                          setSelectedPhoto({
+                            url: booking.startTripPhoto!,
+                            title: 'Trip Start Handover Photo',
+                            description: `Driver verified with customer (${booking.customerName}) and vehicle (${booking.vehicleInfo.model})`,
+                            time: booking.startTripPhotoTime || booking.timeline.started || booking.bookingTime,
+                          })
+                        }
+                        className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer"
+                      >
+                        <span className="px-3 py-1.5 text-xs font-semibold bg-white/95 text-slate-900 rounded-lg shadow-sm flex items-center gap-1.5">
+                          <Eye className="w-3.5 h-3.5" />
+                          Zoom Photo
+                        </span>
+                      </div>
+                      <span className="absolute bottom-2 left-2 px-2 py-0.5 text-[10.5px] font-semibold bg-black/70 text-white rounded-md backdrop-blur-xs flex items-center gap-1">
+                        <Camera className="w-3 h-3 text-emerald-400" />
+                        Customer + Vehicle
+                      </span>
+                    </>
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center text-center p-4 text-slate-400">
+                      <Camera className="w-8 h-8 text-slate-300 mb-1" />
+                      <p className="text-xs font-semibold text-slate-600">Start Photo Pending</p>
+                      <p className="text-[10.5px] text-slate-400 mt-0.5">
+                        Driver captures photo with customer and car when starting booking.
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                <div className="bg-white p-2.5 rounded-lg border border-slate-200/70 text-xs flex items-center justify-between">
+                  <span className="text-slate-500 font-medium text-[11px]">Capture Timestamp:</span>
+                  <span className="font-bold text-slate-900 font-mono text-xs">
+                    {booking.startTripPhotoTime || booking.timeline.started || (booking.status === 'Service Started' || booking.status === 'Completed' ? booking.bookingTime : 'Pending')}
+                  </span>
+                </div>
+              </div>
+
+              {/* Trip Completion Photo */}
+              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200/80 flex flex-col justify-between space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
+                    <span className="text-xs font-bold text-slate-900 uppercase tracking-wide">
+                      Trip Completion Return
+                    </span>
+                  </div>
+                  {booking.endTripPhoto ? (
+                    <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100/80 border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1">
+                      <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                      Verified
+                    </span>
+                  ) : (
+                    <span className="text-[10px] font-bold text-slate-600 bg-slate-200/80 border border-slate-300 px-2 py-0.5 rounded-full">
+                      {booking.status === 'Completed' ? 'Pending Upload' : 'Upon Completion'}
+                    </span>
+                  )}
+                </div>
+
+                <div className="relative aspect-4/3 rounded-xl overflow-hidden border border-slate-200/90 bg-slate-100 shadow-2xs group">
+                  {booking.endTripPhoto ? (
+                    <>
+                      <img
+                        src={booking.endTripPhoto}
+                        alt="Trip Completion with Customer & Vehicle"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200 cursor-pointer"
+                        onClick={() =>
+                          setSelectedPhoto({
+                            url: booking.endTripPhoto!,
+                            title: 'Trip Completion Return Photo',
+                            description: `Driver return with customer (${booking.customerName}) and vehicle (${booking.vehicleInfo.model})`,
+                            time: booking.endTripPhotoTime || booking.timeline.completed || 'Trip End',
+                          })
+                        }
+                      />
+                      <div
+                        onClick={() =>
+                          setSelectedPhoto({
+                            url: booking.endTripPhoto!,
+                            title: 'Trip Completion Return Photo',
+                            description: `Driver return with customer (${booking.customerName}) and vehicle (${booking.vehicleInfo.model})`,
+                            time: booking.endTripPhotoTime || booking.timeline.completed || 'Trip End',
+                          })
+                        }
+                        className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer"
+                      >
+                        <span className="px-3 py-1.5 text-xs font-semibold bg-white/95 text-slate-900 rounded-lg shadow-sm flex items-center gap-1.5">
+                          <Eye className="w-3.5 h-3.5" />
+                          Zoom Photo
+                        </span>
+                      </div>
+                      <span className="absolute bottom-2 left-2 px-2 py-0.5 text-[10.5px] font-semibold bg-black/70 text-white rounded-md backdrop-blur-xs flex items-center gap-1">
+                        <Camera className="w-3 h-3 text-sky-400" />
+                        Customer & Car Return
+                      </span>
+                    </>
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center text-center p-4 text-slate-400">
+                      <Camera className="w-8 h-8 text-slate-300 mb-1" />
+                      <p className="text-xs font-semibold text-slate-600">Completion Photo Pending</p>
+                      <p className="text-[10.5px] text-slate-400 mt-0.5">
+                        Driver captures return photo with car and customer upon completion.
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                <div className="bg-white p-2.5 rounded-lg border border-slate-200/70 text-xs flex items-center justify-between">
+                  <span className="text-slate-500 font-medium text-[11px]">Capture Timestamp:</span>
+                  <span className="font-bold text-slate-900 font-mono text-xs">
+                    {booking.endTripPhotoTime || booking.timeline.completed || (booking.status === 'Completed' ? 'Completed' : 'Pending Completion')}
+                  </span>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Vehicle Inspection Evidence Card */}
-          <div className="card-white p-5 space-y-4">
-            <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-2 border-b border-slate-100 pb-2">
-              <ShieldCheck className="w-4 h-4 text-primary" /> Pre & Post Trip Vehicle Inspection Evidence
-            </h4>
-            <div className="grid grid-cols-2 gap-4 text-xs">
-              <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-2">
-                <span className="text-[10px] font-bold uppercase text-emerald-700 block">Pre-Trip Inspection Baseline</span>
-                <div className="flex justify-between text-[11px]">
-                  <span className="text-slate-500">Odometer:</span>
-                  <span className="font-bold text-slate-900">24,150 km</span>
+          {/* <div className="card-white p-5 space-y-4 shadow-2xs">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-800 flex items-center justify-center border border-teal-100 shrink-0">
+                  <ShieldCheck className="w-4 h-4 text-teal-700" />
                 </div>
-                <div className="flex justify-between text-[11px]">
-                  <span className="text-slate-500">Fuel Level:</span>
-                  <span className="font-bold text-emerald-700">85% Full</span>
+                <h4 className="font-bold text-xs uppercase tracking-wider text-slate-900">
+                  Pre & Post Trip Vehicle Inspection
+                </h4>
+              </div>
+              <span className="text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/80 px-2.5 py-0.5 rounded-full">
+                Inspected
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div className="p-3.5 bg-slate-50 border border-slate-200/80 rounded-xl space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-emerald-800 uppercase tracking-wide">
+                    Pre-Trip Baseline
+                  </span>
+                  <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100/80 border border-emerald-200 px-2 py-0.5 rounded-full">
+                    Customer Verified ✓
+                  </span>
                 </div>
-                <span className="text-[10px] text-emerald-800 font-bold bg-emerald-100 px-2 py-0.5 rounded block text-center">
-                  Verified by Customer ✓
-                </span>
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <div className="bg-white p-2.5 rounded-lg border border-slate-200/70">
+                    <span className="text-xs font-semibold text-slate-500 block">Odometer</span>
+                    <span className="font-bold text-slate-900 text-xs">24,150 km</span>
+                  </div>
+                  <div className="bg-white p-2.5 rounded-lg border border-slate-200/70">
+                    <span className="text-xs font-semibold text-slate-500 block">Fuel Level</span>
+                    <span className="font-bold text-emerald-700 text-xs">85% Full</span>
+                  </div>
+                </div>
               </div>
 
-              <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-2">
-                <span className="text-[10px] font-bold uppercase text-sky-700 block">Post-Trip Inspection Return</span>
-                <div className="flex justify-between text-[11px]">
-                  <span className="text-slate-500">Odometer:</span>
-                  <span className="font-bold text-slate-900">24,215 km (+65km)</span>
+              <div className="p-3.5 bg-slate-50 border border-slate-200/80 rounded-xl space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-sky-800 uppercase tracking-wide">
+                    Post-Trip Return
+                  </span>
+                  <span className="text-[10px] font-bold text-sky-800 bg-sky-100/80 border border-sky-200 px-2 py-0.5 rounded-full">
+                    Completed Clean ✓
+                  </span>
                 </div>
-                <div className="flex justify-between text-[11px]">
-                  <span className="text-slate-500">Fuel Level:</span>
-                  <span className="font-bold text-sky-700">70% Remaining</span>
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <div className="bg-white p-2.5 rounded-lg border border-slate-200/70">
+                    <span className="text-xs font-semibold text-slate-500 block">Odometer</span>
+                    <span className="font-bold text-slate-900 text-xs">24,215 km (+65km)</span>
+                  </div>
+                  <div className="bg-white p-2.5 rounded-lg border border-slate-200/70">
+                    <span className="text-xs font-semibold text-slate-500 block">Fuel Level</span>
+                    <span className="font-bold text-sky-700 text-xs">70% Left</span>
+                  </div>
                 </div>
-                <span className="text-[10px] text-sky-800 font-bold bg-sky-100 px-2 py-0.5 rounded block text-center">
-                  Completed Clean ✓
-                </span>
               </div>
             </div>
-          </div>
+          </div> */}
 
           {/* Rejected Drivers History Card */}
           {booking.rejectedDrivers && booking.rejectedDrivers.length > 0 && (
@@ -540,43 +857,62 @@ export default function DriverBookingDetailsView({ bookingId }: DriverBookingDet
         {/* Right Column: Driver & Pricing Breakdown */}
         <div className="space-y-6">
           {/* Assigned Driver Card */}
-          <div className="card-white p-5 space-y-3">
-            <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-2 border-b border-slate-100 pb-2">
-              <ShieldCheck className="w-4 h-4 text-primary" /> Driver Information
-            </h4>
+          <div className="card-white p-5 space-y-4 shadow-2xs">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center border border-emerald-100 shrink-0">
+                  <ShieldCheck className="w-4 h-4 text-emerald-700" />
+                </div>
+                <h4 className="font-bold text-xs uppercase tracking-wider text-slate-900">
+                  Assigned Driver
+                </h4>
+              </div>
+              <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${booking.driverName ? 'bg-emerald-50 text-emerald-800 border-emerald-200/80' : 'bg-amber-50 text-amber-800 border-amber-200/80'}`}>
+                {booking.driverName ? 'Assigned' : 'Unassigned'}
+              </span>
+            </div>
+
             {booking.driverName ? (
-              <div className="space-y-3 text-xs">
+              <div className="space-y-3.5">
                 <div className="flex items-center gap-3">
                   <img
                     src={booking.driverAvatar}
                     alt={booking.driverName}
-                    className="w-12 h-12 rounded-full object-cover ring-2 ring-primary-light"
+                    className="w-12 h-12 rounded-full object-cover ring-2 ring-emerald-500/20 shadow-2xs shrink-0"
                   />
-                  <div>
-                    <h5 className="font-bold text-slate-900 text-sm">{booking.driverName}</h5>
-                    <p className="text-[11px] text-slate-500 flex items-center gap-1">
-                      <Phone className="w-3 h-3" /> {booking.driverPhone}
-                    </p>
-                    <span className="text-[10px] font-bold text-amber-600">⭐ {booking.driverRating} Driver Rating</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-1">
+                      <h5 className="font-bold text-slate-900 text-sm truncate">{booking.driverName}</h5>
+                      <span className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded-md shrink-0">
+                        ★ {booking.driverRating || '4.9'}
+                      </span>
+                    </div>
+                    <a
+                      href={booking.driverPhone ? `tel:${booking.driverPhone}` : undefined}
+                      className="text-xs text-slate-600 hover:text-emerald-700 font-medium flex items-center gap-1.5 mt-0.5 truncate"
+                    >
+                      <Phone className="w-3.5 h-3.5 text-slate-400" />
+                      <span>{booking.driverPhone || 'No phone'}</span>
+                    </a>
                   </div>
                 </div>
+
                 <Link
                   href={booking.driverId ? `/admin/drivers/${booking.driverId}` : '/admin/drivers'}
-                  className="w-full py-1.5 bg-primary text-white rounded font-bold text-xs transition-colors block text-center"
+                  className="w-full py-2 bg-[#023526] hover:bg-[#034834] text-white rounded-lg font-semibold text-xs transition-colors block text-center shadow-2xs"
                 >
                   View Full Driver Profile
                 </Link>
               </div>
             ) : (
               <div
-                className={`p-4 rounded-lg text-center space-y-2 border ${isBookingRejected
-                  ? 'bg-rose-50 border-rose-200'
-                  : 'bg-amber-50 border-amber-200'
+                className={`p-4 rounded-xl text-center space-y-2.5 border ${isBookingRejected
+                  ? 'bg-rose-50/70 border-rose-200'
+                  : 'bg-amber-50/70 border-amber-200'
                   }`}
               >
                 <p
-                  className={`text-xs font-bold ${isBookingRejected ? 'text-rose-800' : 'text-amber-800'
-                    }`}
+                  className={`text-xs font-semibold ${isBookingRejected ? 'text-rose-800' : 'text-amber-800'}`}
                 >
                   {isBookingRejected
                     ? 'Ride was declined by driver. No driver assigned.'
@@ -584,7 +920,7 @@ export default function DriverBookingDetailsView({ bookingId }: DriverBookingDet
                 </p>
                 <button
                   onClick={() => setActiveTab('driver-requests')}
-                  className="px-3 py-1 bg-primary text-white text-xs font-bold rounded shadow-xs cursor-pointer hover:bg-primary-hover transition-colors"
+                  className="px-3.5 py-1.5 bg-[#023526] hover:bg-[#034834] text-white text-xs font-semibold rounded-lg shadow-2xs cursor-pointer transition-colors"
                 >
                   Go to Dispatch Center
                 </button>
@@ -593,55 +929,116 @@ export default function DriverBookingDetailsView({ bookingId }: DriverBookingDet
           </div>
 
           {/* Pricing & Revenue Split Breakdown */}
-          <div className="card-white p-5 space-y-4">
-            <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-2 border-b border-slate-100 pb-2">
-              <Receipt className="w-4 h-4 text-primary" /> Pricing & Payout Split
-            </h4>
-
-            <div className="space-y-2 text-xs text-slate-600">
-              <div className="flex justify-between">
-                <span className="text-slate-500">Base Fare ({booking.bookingType}):</span>
-                <span className="font-semibold text-slate-800">₹{booking.pricing.baseAmount}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Duration Charge ({booking.durationHours}h):</span>
-                <span className="font-semibold text-slate-800">₹{booking.pricing.durationCharge}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Vehicle Type Charge:</span>
-                <span className="font-semibold text-slate-800">₹{booking.pricing.typeCharge}</span>
-              </div>
-              {booking.pricing.discount > 0 && (
-                <div className="flex justify-between text-emerald-600">
-                  <span>Promo Discount:</span>
-                  <span className="font-bold">-₹{booking.pricing.discount}</span>
+          <div className="card-white p-5 space-y-4 shadow-2xs">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center border border-emerald-100 shrink-0">
+                  <Receipt className="w-4 h-4 text-emerald-700" />
                 </div>
-              )}
-              <div className="flex justify-between">
-                <span className="text-slate-500">GST Tax (18%):</span>
-                <span className="font-semibold text-slate-800">₹{booking.pricing.tax}</span>
+                <h4 className="font-bold text-xs uppercase tracking-wider text-slate-900">
+                  Pricing & Payout Split
+                </h4>
+              </div>
+              <span className="text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/80 px-2.5 py-0.5 rounded-full">
+                Paid In Full
+              </span>
+            </div>
+
+            {/* Total Fare Elevated Callout */}
+            <div className="bg-emerald-50/80 border border-emerald-200/80 rounded-xl p-4 flex items-center justify-between shadow-2xs">
+              <div>
+                <span className="text-xs font-semibold text-emerald-800 block">Total Customer Paid</span>
+                <span className="text-[11px] text-emerald-700 font-medium">All taxes & fees included</span>
+              </div>
+              <span className="text-xl font-bold text-emerald-950 font-mono">
+                ₹{booking.pricing.totalCustomerAmount.toLocaleString('en-IN')}
+              </span>
+            </div>
+
+            {/* Split Details: Driver Payout vs Platform Margin */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-600">Driver Payout</span>
+                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100/80 px-1.5 py-0.2 rounded">80%</span>
+                </div>
+                <span className="text-sm font-bold text-emerald-900 block font-mono">
+                  ₹{booking.pricing.driverEarnings.toLocaleString('en-IN')}
+                </span>
               </div>
 
-              <div className="border-t border-slate-200 pt-2.5 flex justify-between text-sm font-bold text-slate-900">
-                <span>Total Customer Paid:</span>
-                <span className="text-primary">₹{booking.pricing.totalCustomerAmount.toLocaleString('en-IN')}</span>
+              <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-600">Platform Margin</span>
+                  <span className="text-[10px] font-bold text-indigo-700 bg-indigo-100/80 px-1.5 py-0.2 rounded">20%</span>
+                </div>
+                <span className="text-sm font-bold text-indigo-900 block font-mono">
+                  ₹{booking.pricing.platformCommission.toLocaleString('en-IN')}
+                </span>
               </div>
             </div>
 
-            {/* Split Details */}
-            <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs space-y-1.5">
-              <div className="flex justify-between text-emerald-700 font-bold">
-                <span>Driver Earnings (80%):</span>
-                <span>₹{booking.pricing.driverEarnings.toLocaleString('en-IN')}</span>
+            {/* Itemized Fare Lines */}
+            <div className="space-y-2 text-xs border-t border-slate-100 pt-3 text-slate-600">
+              <div className="flex justify-between">
+                <span className="text-slate-500 font-medium">Base Fare ({booking.bookingType}):</span>
+                <span className="font-semibold text-slate-900">₹{booking.pricing.baseAmount}</span>
               </div>
-              <div className="flex justify-between text-indigo-700 font-bold">
-                <span>Platform Commission (20%):</span>
-                <span>₹{booking.pricing.platformCommission.toLocaleString('en-IN')}</span>
+              <div className="flex justify-between">
+                <span className="text-slate-500 font-medium">Duration Charge ({booking.durationHours}h):</span>
+                <span className="font-semibold text-slate-900">₹{booking.pricing.durationCharge}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500 font-medium">Vehicle Type Charge:</span>
+                <span className="font-semibold text-slate-900">₹{booking.pricing.typeCharge}</span>
+              </div>
+              {booking.pricing.discount > 0 && (
+                <div className="flex justify-between text-emerald-700 font-semibold">
+                  <span>Promo Discount:</span>
+                  <span>-₹{booking.pricing.discount}</span>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <span className="text-slate-500 font-medium">GST Tax (18%):</span>
+                <span className="font-semibold text-slate-900">₹{booking.pricing.tax}</span>
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Lightbox / Zoom Modal for Handover Photos */}
+      {selectedPhoto && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col border border-slate-200 overflow-hidden max-h-[92vh]">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50/70">
+              <div className="flex items-center gap-2">
+                <Camera className="w-4 h-4 text-emerald-700" />
+                <h3 className="font-bold text-sm text-slate-900">{selectedPhoto.title}</h3>
+              </div>
+              <button
+                onClick={() => setSelectedPhoto(null)}
+                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-4 bg-slate-900 flex items-center justify-center overflow-hidden">
+              <img
+                src={selectedPhoto.url}
+                alt={selectedPhoto.title}
+                className="max-h-[60vh] w-auto max-w-full rounded-lg object-contain shadow-md"
+              />
+            </div>
+            <div className="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-xs">
+              <span className="font-medium text-slate-600">{selectedPhoto.description}</span>
+              {selectedPhoto.time && (
+                <span className="font-bold text-slate-900 font-mono">{selectedPhoto.time}</span>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

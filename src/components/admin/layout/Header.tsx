@@ -18,7 +18,6 @@ import {
   User,
   Settings,
   LogOut,
-  PanelLeftClose,
   PanelLeftOpen,
 } from 'lucide-react';
 import { useSidebarStore } from '@/store/useSidebarStore';
@@ -312,24 +311,23 @@ export default function Header() {
 
   const currentHeaderInfo = getHeaderInfo();
 
-  const { isCollapsed, toggleSidebar } = useSidebarStore();
+  const { isCollapsed, isMobileOpen, toggleSidebar } = useSidebarStore();
 
   return (
     <header className="h-16 bg-white border-b border-[#e7dbc5]/80 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 shadow-xs">
-      {/* Page Title & Subtitle + Sidebar Toggle */}
+      {/* Page Title & Subtitle + Sidebar Toggle (Visible only when sidebar is closed) */}
       <div className="flex items-center gap-3">
-        <button
-          onClick={toggleSidebar}
-          className="p-1.5 text-slate-600 hover:text-[#023526] hover:bg-emerald-50/70 rounded-lg transition-colors border border-transparent hover:border-[#e7dbc5] focus:outline-none cursor-pointer"
-          title={isCollapsed ? 'Open / Expand Sidebar' : 'Close / Collapse Sidebar'}
-          aria-label="Toggle Sidebar"
-        >
-          {isCollapsed ? (
+        {(isCollapsed || !isMobileOpen) && (
+          <button
+            onClick={toggleSidebar}
+            className={`p-1.5 text-slate-600 hover:text-[#023526] hover:bg-emerald-50/70 rounded-lg transition-colors border border-transparent hover:border-[#e7dbc5] focus:outline-none cursor-pointer ${!isCollapsed ? 'flex lg:hidden' : 'flex'
+              }`}
+            title="Open / Expand Sidebar"
+            aria-label="Open Sidebar"
+          >
             <PanelLeftOpen className="w-5 h-5 text-[#023526]" />
-          ) : (
-            <PanelLeftClose className="w-5 h-5 text-slate-600 hover:text-[#023526]" />
-          )}
-        </button>
+          </button>
+        )}
 
         <div>
           <h2 className="text-base font-bold text-[#023526] tracking-tight flex items-center gap-2">

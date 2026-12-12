@@ -15,6 +15,7 @@ import {
   Briefcase,
   Users,
   CreditCard,
+  Mail,
   Crown,
   Ticket,
   Award,
@@ -177,6 +178,16 @@ export default function Sidebar() {
         href: '/admin/charges-limits',
         label: 'Charges & Limits',
         icon: Scale,
+      },
+      {
+        href: '/admin/payment-config',
+        label: 'Payment Config',
+        icon: CreditCard,
+      },
+      {
+        href: '/admin/email-setting',
+        label: 'Email Setting',
+        icon: Mail,
       },
       {
         href: '/admin/cancellation-policy',

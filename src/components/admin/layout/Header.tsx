@@ -215,6 +215,14 @@ export default function Header() {
       title: 'Staff & Admin Team Management',
       subtitle: 'Manage administrative staff, operational roles, and team permissions',
     },
+    '/admin/payment-config': {
+      title: 'Payment Configuration',
+      subtitle: 'Manage Razorpay API keys, environment mode, and currency settings',
+    },
+    '/admin/email-setting': {
+      title: 'Email & SMTP Settings',
+      subtitle: 'Configure outgoing SMTP server and sender credentials',
+    },
     '/admin/login-devices': {
       title: 'Login Devices & Active Sessions',
       subtitle: 'Monitor and manage active admin device sessions globally',

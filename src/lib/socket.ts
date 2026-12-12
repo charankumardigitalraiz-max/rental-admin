@@ -96,3 +96,19 @@ export function emitJobRejectedByDriver(jobId: string, driverId: string) {
     console.warn(`⚠️ [Socket.io] global.io is not initialized when emitting job:rejected`);
   }
 }
+
+/**
+ * Emit event when one or more admin login devices are kicked out or revoked
+ * so the affected browser(s) immediately log out in real-time without needing a refresh.
+ */
+export function emitAdminDeviceRevoked(
+  adminId: string,
+  deviceIds: string[],
+  reason = "You have been logged out from this device."
+) {
+  if (global.io && deviceIds.length > 0) {
+    const payload = { adminId: String(adminId), deviceIds, reason };
+    console.log(`📡 [Socket.io Emitted] Event: 'admin:device_revoked' for admin ${adminId} | Devices: ${deviceIds.join(", ")}`);
+    global.io.emit("admin:device_revoked", payload);
+  }
+}

@@ -3,6 +3,29 @@ import Admin from "@/models/admin";
 import connectToDatabase from "@/lib/mongodb";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
+import crypto from "crypto";
+import { emitAdminDeviceRevoked } from "@/lib/socket";
+
+function parseUserAgent(ua: string) {
+    let browser = "Unknown Browser";
+    if (/Edg\//i.test(ua)) browser = "Edge";
+    else if (/Chrome\//i.test(ua)) browser = "Chrome";
+    else if (/Firefox\//i.test(ua)) browser = "Firefox";
+    else if (/Safari\//i.test(ua)) browser = "Safari";
+
+    let os = "Unknown OS";
+    if (/Windows/i.test(ua)) os = "Windows";
+    else if (/Mac OS|Macintosh/i.test(ua)) os = "macOS";
+    else if (/Android/i.test(ua)) os = "Android";
+    else if (/iPhone|iPad|iOS/i.test(ua)) os = "iOS";
+    else if (/Linux/i.test(ua)) os = "Linux";
+
+    return {
+        browser,
+        os,
+        deviceName: `${browser} on ${os}`,
+    };
+}
 
 export async function POST(req: NextRequest) {
     try {
@@ -16,7 +39,7 @@ export async function POST(req: NextRequest) {
                 { status: 400 }
             );
 
-        if (!bcrypt.compareSync(password, admin.password))
+        if (!admin.password || !bcrypt.compareSync(password, admin.password))
             return NextResponse.json(
                 { success: false, error: "Invalid credentials" },
                 { status: 400 }
@@ -24,7 +47,6 @@ export async function POST(req: NextRequest) {
 
         if (fcmToken) {
             admin.fcmToken = fcmToken;
-            await admin.save();
             try {
                 const { subscribeTokensToTopic } = await import("@/lib/firebase-admin");
                 await subscribeTokensToTopic([fcmToken], "admin");
@@ -34,8 +56,81 @@ export async function POST(req: NextRequest) {
             }
         }
 
+        // Track login device (Hotstar/Amazon-style session tracking)
+        const ua = req.headers.get("user-agent") || "";
+        const ipAddress =
+            req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+            req.headers.get("x-real-ip") ||
+            "Unknown IP";
+        const { browser, os, deviceName } = parseUserAgent(ua);
+        const deviceId = body.deviceId || crypto.randomUUID();
+
+        const devices = Array.isArray(admin.loginDevices) ? admin.loginDevices : [];
+        const limit = Math.max(1, Number(admin.loginDeviceLimit) || 1);
+        const limitMode = admin.deviceLimitMode || "kick_oldest";
+
+        // Enforce device limit based on admin's configured mode
+        const activeDevices = devices.filter((d: any) => d.isActive);
+        if (activeDevices.length >= limit) {
+            if (limitMode === "block_new") {
+                return NextResponse.json(
+                    {
+                        success: false,
+                        error: `Device limit reached (${limit} active device${limit > 1 ? "s" : ""} allowed). Please log out from another device to continue.`,
+                        code: "DEVICE_LIMIT_REACHED",
+                        loginDeviceLimit: limit,
+                        activeDevices: activeDevices.map((d: any) => ({
+                            deviceId: d.deviceId,
+                            deviceName: d.deviceName,
+                            browser: d.browser,
+                            os: d.os,
+                            ipAddress: d.ipAddress,
+                            loggedInAt: d.loggedInAt,
+                            lastActiveAt: d.lastActiveAt,
+                        })),
+                    },
+                    { status: 403 }
+                );
+            } else {
+                // kick_oldest (Hotstar/Amazon style): deactivate oldest active devices
+                const toDeactivate = activeDevices.length - limit + 1;
+                const kickedIds: string[] = [];
+                let count = 0;
+                for (const d of devices) {
+                    if (d.isActive && count < toDeactivate) {
+                        d.isActive = false;
+                        kickedIds.push(d.deviceId);
+                        count++;
+                    }
+                }
+                if (kickedIds.length > 0) {
+                    emitAdminDeviceRevoked(
+                        String(admin._id),
+                        kickedIds,
+                        "You have been logged out because your account was signed in on another device."
+                    );
+                }
+            }
+        }
+
+        devices.push({
+            deviceId,
+            deviceName,
+            browser,
+            os,
+            ipAddress,
+            userAgent: ua,
+            loggedInAt: new Date(),
+            lastActiveAt: new Date(),
+            isActive: true,
+        });
+
+        admin.loginDevices = devices;
+        admin.lastLogin = new Date();
+        await admin.save();
+
         const token = jwt.sign(
-            { id: admin._id, role: admin.role },
+            { id: admin._id, role: admin.role, deviceId },
             process.env.JWT_SECRET || "fallback_secret",
             { expiresIn: "30d" }
         );

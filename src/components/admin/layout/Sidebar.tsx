@@ -20,6 +20,7 @@ import {
   Award,
   Radio,
   ShieldCheck,
+  MonitorSmartphone,
   Lock,
   ChevronDown,
   ChevronRight,
@@ -260,6 +261,7 @@ export default function Sidebar() {
       groupTitle: 'ADMINISTRATION',
       items: [
         { href: '/admin/admin-users', label: 'Staff & Admin Team', icon: ShieldCheck },
+        { href: '/admin/login-devices', label: 'Login Devices', icon: MonitorSmartphone },
         { href: '/admin/roles-permissions', label: 'Roles & Permissions', icon: Lock },
       ],
     },

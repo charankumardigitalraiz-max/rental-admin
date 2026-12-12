@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToast } from '@/context/ToastContext';
 import { getOrGenerateFcmToken, syncFcmTokenToBackend } from '@/lib/fcm-client';
-import { Crown, Lock, Mail, Eye, EyeOff, KeyRound, ArrowRight, Loader2, ShieldCheck, BellOff } from 'lucide-react';
+import { Crown, Lock, Mail, Eye, EyeOff, KeyRound, ArrowRight, Loader2, ShieldCheck, BellOff, MonitorSmartphone, LogOut } from 'lucide-react';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -17,6 +17,10 @@ export default function AdminLoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [localError, setLocalError] = useState('');
   const [notificationPermission, setNotificationPermission] = useState<string>('default');
+  const [deviceLimitModalOpen, setDeviceLimitModalOpen] = useState(false);
+  const [activeDevicesList, setActiveDevicesList] = useState<any[]>([]);
+  const [revokingDeviceId, setRevokingDeviceId] = useState<string | null>(null);
+  const [pendingFcmToken, setPendingFcmToken] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
@@ -52,13 +56,81 @@ export default function AdminLoginPage() {
       console.warn('FCM token generation notice:', tokenErr);
     }
 
+    setPendingFcmToken(fcmToken);
     const success = await login(email, password, fcmToken);
     if (success) {
+      // Verify session is active before navigating to dashboard
+      try {
+        const sessRes = await fetch('/api/admin/auth/session', {
+          cache: 'no-store',
+          credentials: 'include',
+        });
+        if (!sessRes.ok) {
+          await useAuthStore.getState().logout();
+          toast.error('Session Verification Failed', 'Please try logging in again.');
+          return;
+        }
+      } catch {
+        // Proceed if network check itself failed transiently
+      }
+
       if (fcmToken) {
         syncFcmTokenToBackend(fcmToken, email).catch(() => { });
       }
       toast.success('Welcome Back!', 'Logged into Admin Management Portal.');
       router.replace('/admin/dashboard');
+    } else {
+      const latestError = useAuthStore.getState().error || '';
+      if (latestError.toLowerCase().includes('device limit reached')) {
+        toast.warning('Device Limit Reached', latestError);
+        try {
+          const devRes = await fetch('/api/admin/auth/revoke-device', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password }),
+          });
+          const devJson = await devRes.json();
+          if (devJson.success) {
+            setActiveDevicesList(devJson.activeDevices || []);
+            setDeviceLimitModalOpen(true);
+          }
+        } catch {
+          // fallback to standard error banner
+        }
+      } else if (latestError) {
+        toast.error('Login Failed', latestError);
+      }
+    }
+  };
+
+  const handleRevokeAndContinue = async (deviceId?: string, revokeAll = false) => {
+    setRevokingDeviceId(revokeAll ? 'ALL' : deviceId || null);
+    try {
+      const res = await fetch('/api/admin/auth/revoke-device', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, deviceId, revokeAll }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        setActiveDevicesList(json.activeDevices || []);
+        // Retry login immediately now that a device slot is freed
+        const retrySuccess = await login(email, password, pendingFcmToken);
+        if (retrySuccess) {
+          setDeviceLimitModalOpen(false);
+          if (pendingFcmToken) {
+            syncFcmTokenToBackend(pendingFcmToken, email).catch(() => {});
+          }
+          toast.success('Welcome Back!', 'Device logged out. Redirecting to dashboard...');
+          router.replace('/admin/dashboard');
+        }
+      } else {
+        toast.error('Error', json.error || 'Failed to log out device');
+      }
+    } catch (err: any) {
+      toast.error('Error', err?.message || 'Failed to log out device');
+    } finally {
+      setRevokingDeviceId(null);
     }
   };
 
@@ -283,6 +355,77 @@ export default function AdminLoginPage() {
         </div>
 
       </div>
+
+      {/* Pre-Dashboard Device Limit Modal */}
+      {deviceLimitModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-5 space-y-4">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-amber-50 text-amber-600 border border-amber-200">
+                  <MonitorSmartphone className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">Device Limit Reached</h3>
+                  <p className="text-[11px] text-slate-500">
+                    Log out an active device below to continue to the dashboard.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+              {activeDevicesList.map((dev: any, idx: number) => (
+                <div
+                  key={dev.deviceId || idx}
+                  className="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70"
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-slate-800 truncate">
+                      {dev.deviceName || 'Unknown Device'}
+                    </div>
+                    <div className="text-[11px] text-slate-500">
+                      IP: {dev.ipAddress || 'Unknown'} •{' '}
+                      {dev.lastActiveAt
+                        ? new Date(dev.lastActiveAt).toLocaleString()
+                        : 'Active'}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={revokingDeviceId === dev.deviceId}
+                    onClick={() => handleRevokeAndContinue(dev.deviceId)}
+                    className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold rounded-lg transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1 shrink-0"
+                  >
+                    <LogOut className="w-3 h-3" />
+                    {revokingDeviceId === dev.deviceId ? 'Logging out...' : 'Log Out'}
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setDeviceLimitModalOpen(false)}
+                className="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-800 cursor-pointer"
+              >
+                Cancel
+              </button>
+              {activeDevicesList.length > 1 && (
+                <button
+                  type="button"
+                  disabled={revokingDeviceId === 'ALL'}
+                  onClick={() => handleRevokeAndContinue(undefined, true)}
+                  className="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {revokingDeviceId === 'ALL' ? 'Logging out...' : 'Log Out All Devices'}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

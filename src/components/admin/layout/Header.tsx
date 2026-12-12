@@ -215,6 +215,10 @@ export default function Header() {
       title: 'Staff & Admin Team Management',
       subtitle: 'Manage administrative staff, operational roles, and team permissions',
     },
+    '/admin/login-devices': {
+      title: 'Login Devices & Active Sessions',
+      subtitle: 'Monitor and manage active admin device sessions globally',
+    },
     '/admin/profile': {
       title: 'Admin User Profile & Account Settings',
       subtitle: 'Personal information, security credentials, 2FA, and audit logs',

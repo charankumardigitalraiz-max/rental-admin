@@ -40,6 +40,12 @@ export default function AdminUsersView() {
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingStaff, setEditingStaff] = useState<AdminUser | null>(null);
+  const [devicesModalStaff, setDevicesModalStaff] = useState<AdminUser | null>(null);
+  const [devicesList, setDevicesList] = useState<any[]>([]);
+  const [devicesLimit, setDevicesLimit] = useState<number>(1);
+  const [deviceLimitMode, setDeviceLimitMode] = useState<'kick_oldest' | 'block_new'>('kick_oldest');
+  const [devicesLoading, setDevicesLoading] = useState<boolean>(false);
+  const [revokingDeviceId, setRevokingDeviceId] = useState<string | null>(null);
   const [roleFilter, setRoleFilter] = useState('All');
 
   const [formData, setFormData] = useState({
@@ -190,6 +196,66 @@ export default function AdminUsersView() {
     }
   };
 
+  const openDevicesModal = async (staff: AdminUser) => {
+    setDevicesModalStaff(staff);
+    setDevicesLoading(true);
+    try {
+      const res = await fetch(`/api/admin/admin-users/${staff.id}/devices`);
+      const json = await res.json();
+      if (json.success) {
+        setDevicesList(json.data?.devices || []);
+        setDevicesLimit(json.data?.loginDeviceLimit || 1);
+        setDeviceLimitMode(json.data?.deviceLimitMode || 'kick_oldest');
+      } else {
+        toast.error('Error', json.message || 'Failed to load login devices');
+      }
+    } catch (err: any) {
+      toast.error('Error', err?.message || 'Failed to load login devices');
+    } finally {
+      setDevicesLoading(false);
+    }
+  };
+
+  const handleRevokeDevice = async (staffId: string, deviceId?: string, all = false) => {
+    setRevokingDeviceId(all ? 'ALL' : deviceId || null);
+    try {
+      const query = all ? 'all=true' : `deviceId=${encodeURIComponent(deviceId || '')}`;
+      const res = await fetch(`/api/admin/admin-users/${staffId}/devices?${query}`, {
+        method: 'DELETE',
+      });
+      const json = await res.json();
+      if (json.success) {
+        setDevicesList(json.data || []);
+        toast.success('Success', json.message || 'Device logged out');
+      } else {
+        toast.error('Error', json.message || 'Failed to log out device');
+      }
+    } catch (err: any) {
+      toast.error('Error', err?.message || 'Failed to log out device');
+    } finally {
+      setRevokingDeviceId(null);
+    }
+  };
+
+  const handleUpdateDeviceMode = async (staffId: string, mode: 'kick_oldest' | 'block_new') => {
+    setDeviceLimitMode(mode);
+    try {
+      const res = await fetch(`/api/admin/admin-users/${staffId}/devices`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ deviceLimitMode: mode }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        toast.success('Updated', `Mode set to ${mode === 'kick_oldest' ? 'Kick Oldest Device' : 'Block New Login'}`);
+      } else {
+        toast.error('Error', json.message || 'Failed to update mode');
+      }
+    } catch (err: any) {
+      toast.error('Error', err?.message || 'Failed to update mode');
+    }
+  };
+
   const columns: Column<AdminUser>[] = [
     {
       key: 'name',
@@ -268,6 +334,13 @@ export default function AdminUsersView() {
       align: 'center',
       render: (a) => (
         <div className="flex items-center justify-center gap-1.5">
+          <button
+            onClick={() => openDevicesModal(a)}
+            className="p-1.5 bg-sky-50 hover:bg-sky-600 text-sky-600 hover:text-white rounded-md border border-sky-200 hover:border-sky-600 transition-all shadow-2xs active:scale-95 cursor-pointer"
+            title="Manage Login Devices"
+          >
+            <MonitorSmartphone className="w-3.5 h-3.5" />
+          </button>
           <button
             onClick={() => setEditingStaff(a)}
             className="p-1.5 bg-primary-light hover:bg-primary text-primary hover:text-white rounded-md border border-primary/20 hover:border-primary transition-all shadow-2xs active:scale-95 cursor-pointer"
@@ -654,6 +727,146 @@ export default function AdminUsersView() {
               </button>
             </div>
           </form>
+        </Modal>
+      )}
+
+      {/* Login Devices Management Modal (Hotstar / Amazon style) */}
+      {devicesModalStaff && (
+        <Modal
+          isOpen={!!devicesModalStaff}
+          onClose={() => setDevicesModalStaff(null)}
+          title={`Login Devices — ${devicesModalStaff.name}`}
+          maxWidth="2xl"
+        >
+          <div className="p-5 space-y-5">
+            {/* Top Policy & Summary Bar */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex items-center justify-between">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                    Active Sessions
+                  </span>
+                  <div className="text-base font-bold text-slate-800 mt-0.5">
+                    {devicesList.filter((d) => d.isActive).length}{' '}
+                    <span className="text-xs font-medium text-slate-500">
+                      / {devicesLimit} allowed
+                    </span>
+                  </div>
+                </div>
+                <div className="p-2 rounded-lg bg-sky-100/80 text-sky-600">
+                  <MonitorSmartphone className="w-4 h-4" />
+                </div>
+              </div>
+
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-col justify-center">
+                <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                  When Device Limit Reached
+                </label>
+                <select
+                  value={deviceLimitMode}
+                  onChange={(e) =>
+                    handleUpdateDeviceMode(
+                      devicesModalStaff.id,
+                      e.target.value as 'kick_oldest' | 'block_new'
+                    )
+                  }
+                  className="w-full px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg text-slate-700 focus:outline-none focus:border-primary cursor-pointer"
+                >
+                  <option value="kick_oldest">Kick Oldest Device (Hotstar Style)</option>
+                  <option value="block_new">Block New Login (Strict)</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Devices List Header */}
+            <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Registered Devices ({devicesList.length})
+              </h4>
+              {devicesList.some((d) => d.isActive) && (
+                <button
+                  type="button"
+                  disabled={revokingDeviceId === 'ALL'}
+                  onClick={() => handleRevokeDevice(devicesModalStaff.id, undefined, true)}
+                  className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold rounded-lg transition-colors cursor-pointer disabled:opacity-50 shadow-2xs"
+                >
+                  {revokingDeviceId === 'ALL' ? 'Logging out...' : 'Log Out All Devices'}
+                </button>
+              )}
+            </div>
+
+            {devicesLoading ? (
+              <div className="py-10 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
+                <RefreshCw className="w-4 h-4 animate-spin" /> Loading devices...
+              </div>
+            ) : devicesList.length === 0 ? (
+              <div className="py-10 text-center text-xs text-slate-400 bg-slate-50/60 rounded-xl border border-dashed border-slate-200">
+                No login devices recorded yet for this admin user.
+              </div>
+            ) : (
+              <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+                {devicesList.map((device: any, idx: number) => (
+                  <div
+                    key={device.deviceId || idx}
+                    className={`flex items-center justify-between gap-3 p-3.5 rounded-xl border transition-all ${
+                      device.isActive
+                        ? 'bg-white border-slate-200 shadow-2xs'
+                        : 'bg-slate-50/70 border-slate-100 opacity-75'
+                    }`}
+                  >
+                    <div className="flex items-start gap-3 min-w-0">
+                      <div
+                        className={`p-2 rounded-lg shrink-0 mt-0.5 ${
+                          device.isActive
+                            ? 'bg-emerald-50 text-emerald-600 border border-emerald-200/70'
+                            : 'bg-slate-100 text-slate-400 border border-slate-200'
+                        }`}
+                      >
+                        <MonitorSmartphone className="w-4 h-4" />
+                      </div>
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-xs font-bold text-slate-800 truncate">
+                            {device.deviceName || 'Unknown Device'}
+                          </span>
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              device.isActive
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                : 'bg-slate-100 text-slate-500 border border-slate-200'
+                            }`}
+                          >
+                            {device.isActive ? 'Active' : 'Logged Out'}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                          <span>IP: {device.ipAddress || 'Unknown'}</span>
+                          <span>•</span>
+                          <span>
+                            Last active:{' '}
+                            {device.lastActiveAt
+                              ? new Date(device.lastActiveAt).toLocaleString()
+                              : 'N/A'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {device.isActive && (
+                      <button
+                        type="button"
+                        disabled={revokingDeviceId === device.deviceId}
+                        onClick={() => handleRevokeDevice(devicesModalStaff.id, device.deviceId)}
+                        className="px-3 py-1.5 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 rounded-lg text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                      >
+                        {revokingDeviceId === device.deviceId ? 'Removing...' : 'Log Out'}
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </Modal>
       )}
     </div>

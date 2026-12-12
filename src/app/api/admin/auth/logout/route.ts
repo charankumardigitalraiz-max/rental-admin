@@ -25,6 +25,12 @@ export async function POST(req: NextRequest) {
     if (admin) {
       const tokenToRemove = admin.fcmToken || fcmToken;
       admin.fcmToken = "";
+      if (adminPayload?.deviceId && Array.isArray(admin.loginDevices)) {
+        const device = admin.loginDevices.find((d: any) => d.deviceId === adminPayload.deviceId);
+        if (device) {
+          device.isActive = false;
+        }
+      }
       await admin.save();
 
       if (tokenToRemove) {

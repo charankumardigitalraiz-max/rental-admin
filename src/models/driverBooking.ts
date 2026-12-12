@@ -47,6 +47,14 @@ export interface DriverBookingInterface extends Document {
         };
     };
 
+    stopovers?: {
+        address?: string;
+        location?: {
+            type?: string;
+            coordinates?: number[];
+        };
+    }[];
+
     vehicleType: string;
     transmission: string;
     vehicleOwnership: string;
@@ -266,6 +274,26 @@ const driverBookingSchema: Schema = new Schema(
                     default: [0, 0]
                 }
             }
+        },
+
+        stopovers: {
+            type: [
+                {
+                    address: { type: String, default: "" },
+                    location: {
+                        type: {
+                            type: String,
+                            enum: ["Point"],
+                            default: "Point"
+                        },
+                        coordinates: {
+                            type: [Number],
+                            default: undefined
+                        }
+                    }
+                }
+            ],
+            default: []
         },
 
         vehicleType: {

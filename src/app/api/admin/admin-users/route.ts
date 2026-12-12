@@ -41,6 +41,10 @@ export function formatAdminUser(doc: any) {
       "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
     role: raw.role || "Operations Admin",
     status: statusStr,
+    loginDeviceLimit:
+      typeof raw.loginDeviceLimit === "number" && raw.loginDeviceLimit >= 1
+        ? raw.loginDeviceLimit
+        : 1,
     lastLogin: lastLoginStr,
     createdAt: raw.createdAt,
     updatedAt: raw.updatedAt,
@@ -226,7 +230,8 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { name, email, phone, role, status, avatar, password } = body;
+    const { name, email, phone, role, status, avatar, password, loginDeviceLimit } = body;
+    const parsedDeviceLimit = Math.max(1, Math.min(20, Number(loginDeviceLimit) || 1));
 
     if (!name || !name.trim()) {
       return NextResponse.json({ success: false, error: "Staff name is required" }, { status: 400 });
@@ -271,6 +276,7 @@ export async function POST(req: NextRequest) {
         role: role || "Operations Admin",
         password: hashedPassword,
         status: isActive,
+        loginDeviceLimit: parsedDeviceLimit,
         lastLogin: new Date(),
       });
 
@@ -296,6 +302,7 @@ export async function POST(req: NextRequest) {
           "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
         role: role || "Operations Admin",
         status: isActive ? "Active" : "Inactive",
+        loginDeviceLimit: parsedDeviceLimit,
         lastLogin: "Just now",
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),

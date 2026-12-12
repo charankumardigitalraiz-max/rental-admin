@@ -10,6 +10,9 @@ const LocalTimePricingSchema = new Schema(
     customerPrice: { type: Number, required: false },
     driverPrice: { type: Number, required: false },
     chargeType: { type: String, required: false },
+    distanceLimit: { type: Number, required: false, default: 0 },
+    perSecondChargeEnabled: { type: Boolean, required: false, default: false },
+    perSecondCharge: { type: Number, required: false, default: 0 },
   },
   { _id: false }
 );
@@ -44,6 +47,9 @@ const OutstationTripTypeSchema = new Schema(
     customerPrice: { type: Number, required: false },
     driverPrice: { type: Number, required: false },
     note: { type: String, required: false, default: "" },
+    discountPercentage: { type: Number, required: false, default: 0 },
+    perSecondChargeEnabled: { type: Boolean, required: false, default: false },
+    perSecondCharge: { type: Number, required: false, default: 0 },
     morningHours: { type: LocalTimePricingSchema, required: false },
     nightHours: { type: LocalTimePricingSchema, required: false },
     returnVehicles: { type: [Schema.Types.Mixed], required: false, default: [] },
@@ -71,6 +77,8 @@ const ValetParkingSchema = new Schema(
     hours: { type: Number, required: false },
     customerprice: { type: Number, required: false },
     driverprice: { type: Number, required: false },
+    perSecondChargeEnabled: { type: Boolean, required: false, default: false },
+    perSecondCharge: { type: Number, required: false, default: 0 },
   },
   { _id: false }
 );

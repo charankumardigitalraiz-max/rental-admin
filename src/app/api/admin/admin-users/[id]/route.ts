@@ -79,7 +79,7 @@ export async function PATCH(
 
     const { id } = await params;
     const body = await req.json();
-    const { name, email, phone, role, status, avatar, password } = body;
+    const { name, email, phone, role, status, avatar, password, loginDeviceLimit } = body;
 
     try {
       await connectToDatabase();
@@ -139,6 +139,17 @@ export async function PATCH(
         staffDoc.password = await bcrypt.hash(password.trim(), 10);
       }
 
+      if (loginDeviceLimit !== undefined) {
+        const parsedLimit = Number(loginDeviceLimit);
+        if (!Number.isFinite(parsedLimit) || parsedLimit < 1 || parsedLimit > 20) {
+          return NextResponse.json(
+            { success: false, error: "Login device limit must be between 1 and 20" },
+            { status: 400 }
+          );
+        }
+        staffDoc.loginDeviceLimit = Math.floor(parsedLimit);
+      }
+
       await staffDoc.save();
 
       return NextResponse.json(
@@ -170,6 +181,9 @@ export async function PATCH(
         ...(role && { role }),
         ...(status && { status: typeof status === 'boolean' ? (status ? 'Active' : 'Inactive') : status }),
         ...(avatar && { avatar }),
+        ...(loginDeviceLimit !== undefined && {
+          loginDeviceLimit: Math.max(1, Math.min(20, Math.floor(Number(loginDeviceLimit) || 1))),
+        }),
       };
 
       return NextResponse.json(

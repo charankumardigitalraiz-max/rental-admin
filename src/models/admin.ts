@@ -9,6 +9,7 @@ export interface AdminInterface extends Document {
     role: string;
     password?: string;
     status: boolean;
+    loginDeviceLimit?: number;
     lastLogin?: Date;
     fcmToken?: string;
     createdAt: Date;
@@ -25,6 +26,7 @@ const adminSchema: Schema = new Schema(
         role: { type: String, default: "Operations Admin" },
         password: { type: String },
         status: { type: Boolean, default: true },
+        loginDeviceLimit: { type: Number, default: 1, min: 1 },
         lastLogin: { type: Date },
         fcmToken: { type: String },
     },

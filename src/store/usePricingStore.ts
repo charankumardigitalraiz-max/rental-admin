@@ -10,6 +10,9 @@ export interface TimePricingTier {
   customerPrice: number;
   driverPrice: number;
   chargeType?: string;
+  distanceLimit?: number;
+  perSecondChargeEnabled?: boolean;
+  perSecondCharge?: number;
 }
 
 export interface ReturnVehicleOption {
@@ -107,6 +110,9 @@ export interface OutstationPricingTiers {
     customerPrice: number;
     driverPrice: number;
     note?: string;
+    discountPercentage?: number;
+    perSecondChargeEnabled?: boolean;
+    perSecondCharge?: number;
     morningHours: TimePricingTier;
     nightHours: TimePricingTier;
     returnVehicles?: string[];
@@ -116,6 +122,9 @@ export interface OutstationPricingTiers {
     customerPrice: number;
     driverPrice: number;
     note?: string;
+    discountPercentage?: number;
+    perSecondChargeEnabled?: boolean;
+    perSecondCharge?: number;
     morningHours: TimePricingTier;
     nightHours: TimePricingTier;
   };

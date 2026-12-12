@@ -131,6 +131,18 @@ export function mapBackendBookingToFrontend(b: any): DriverBooking {
     bookingType: b.serviceType?.toLowerCase() === 'outstation' ? 'Outstation' : (b.bookingType || 'Local'),
     pickupLocation: pickupLoc,
     destinationLocation: dropLoc,
+    stopovers: Array.isArray(b.stopovers)
+      ? b.stopovers
+          .map((s: any) =>
+            typeof s === 'string'
+              ? { address: s }
+              : {
+                  address: s?.address || s?.name || '',
+                  coordinates: s?.location?.coordinates || s?.coordinates,
+                }
+          )
+          .filter((s: { address: string }) => Boolean(s.address))
+      : [],
     bookingDate,
     bookingTime,
     durationHours: b.durationHours || (b.durationDays ? b.durationDays * 24 : 4),

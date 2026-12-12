@@ -176,10 +176,11 @@ export default function DriverBookingsView() {
     {
       key: 'bookingNumber',
       header: 'Booking ID',
+      className: 'w-px whitespace-nowrap',
       render: (b) => (
         <Link
           href={`/admin/driver-bookings/${b.id}`}
-          className="font-mono font-bold text-slate-900 hover:text-emerald-700 hover:underline text-left inline-block"
+          className="font-mono font-bold text-slate-900 hover:text-emerald-700 hover:underline text-left inline-block whitespace-nowrap"
         >
           {b.bookingNumber}
         </Link>
@@ -189,15 +190,32 @@ export default function DriverBookingsView() {
       key: 'customerName',
       header: 'Customer',
       render: (b) => (
-        <div>
-          <div className="font-bold text-slate-900">{b.customerName}</div>
-          <div className="text-[10px] text-slate-400">{b.customerPhone || b.customerEmail || 'No contact'}</div>
+        <div className='space-y-2'>
+          <div className="font-bold text-slate-800">{b.customerName}</div>
+          {b.customerPhone ? (
+            <a
+              href={`tel:${b.customerPhone}`}
+              className="text-[12px] text-slate-600 hover:text-emerald-700 hover:underline inline-block transition-colors"
+            >
+              {b.customerPhone}
+            </a>
+          ) : b.customerEmail ? (
+            <a
+              href={`mailto:${b.customerEmail}`}
+              className="text-[12px] text-slate-600 hover:text-emerald-700 hover:underline inline-block transition-colors"
+            >
+              {b.customerEmail}
+            </a>
+          ) : (
+            <div className="text-[12px] text-slate-400">No contact</div>
+          )}
         </div>
       ),
     },
     {
       key: 'bookingType',
       header: 'Type & Vehicle',
+      className: 'w-px whitespace-nowrap',
       render: (b) => (
         <div>
           <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-primary-light text-primary block w-fit mb-0.5">
@@ -213,11 +231,11 @@ export default function DriverBookingsView() {
       key: 'pickupLocation',
       header: 'Pickup & Destination',
       render: (b) => (
-        <div className="max-w-[200px]">
+        <div className="max-w-[200px] space-y-2">
           <div className="text-slate-800 font-medium truncate flex items-center gap-1" title={b.pickupLocation}>
             <MapPin className="w-3 h-3 text-emerald-600 shrink-0" /> {b.pickupLocation}
           </div>
-          <div className="text-slate-500 text-[10px] truncate flex items-center gap-1 mt-0.5" title={b.destinationLocation}>
+          <div className="text-slate-800 font-medium truncate flex items-center gap-1" title={b.destinationLocation}>
             <MapPin className="w-3 h-3 text-rose-500 shrink-0" /> {b.destinationLocation}
           </div>
         </div>
@@ -226,6 +244,7 @@ export default function DriverBookingsView() {
     {
       key: 'bookingDate',
       header: 'Date & Time',
+      className: 'w-px whitespace-nowrap',
       render: (b) => (
         <div>
           <div className="font-semibold text-slate-800">{b.bookingDate}</div>
@@ -236,6 +255,7 @@ export default function DriverBookingsView() {
     {
       key: 'driverName',
       header: 'Assigned Driver',
+      className: 'w-px whitespace-nowrap',
       render: (b) =>
         b.driverName ? (
           <div>

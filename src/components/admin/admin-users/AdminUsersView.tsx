@@ -21,6 +21,7 @@ import {
   Check,
   RefreshCw,
   Trash2,
+  MonitorSmartphone,
 } from 'lucide-react';
 
 export default function AdminUsersView() {
@@ -48,6 +49,7 @@ export default function AdminUsersView() {
     avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
     role: 'Operations Admin' as AdminUser['role'],
     status: 'Active' as AdminUser['status'],
+    loginDeviceLimit: 1,
   });
 
   // Fetch admin users on initial mount
@@ -88,6 +90,7 @@ export default function AdminUsersView() {
         avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
         role: 'Operations Admin',
         status: 'Active',
+        loginDeviceLimit: 1,
       });
     } else {
       toast.error('Creation Failed', res.error || 'Failed to create staff member.');
@@ -150,17 +153,40 @@ export default function AdminUsersView() {
   const getRoleBadgeStyle = (role: AdminUser['role']) => {
     switch (role) {
       case 'Super Admin':
-        return 'bg-emerald-50 text-emerald-800 border-emerald-300 font-extrabold';
+        return {
+          badge: 'bg-emerald-100 text-emerald-900 border-emerald-300 font-extrabold',
+          dot: 'bg-emerald-600',
+        };
       case 'Driver Manager':
-        return 'bg-sky-50 text-sky-800 border-sky-300 font-bold';
+        return {
+          badge: 'bg-sky-100 text-sky-900 border-sky-300 font-bold',
+          dot: 'bg-sky-600',
+        };
       case 'Valet Manager':
-        return 'bg-amber-50 text-amber-800 border-amber-300 font-bold';
+        return {
+          badge: 'bg-amber-100 text-amber-900 border-amber-300 font-bold',
+          dot: 'bg-amber-600',
+        };
       case 'Operations Admin':
-        return 'bg-indigo-50 text-indigo-800 border-indigo-300 font-bold';
+        return {
+          badge: 'bg-indigo-100 text-indigo-900 border-indigo-300 font-bold',
+          dot: 'bg-indigo-600',
+        };
       case 'Finance Admin':
-        return 'bg-purple-50 text-purple-800 border-purple-300 font-bold';
+        return {
+          badge: 'bg-purple-100 text-purple-900 border-purple-300 font-bold',
+          dot: 'bg-purple-600',
+        };
+      case 'Support Staff':
+        return {
+          badge: 'bg-teal-100 text-teal-900 border-teal-300 font-bold',
+          dot: 'bg-teal-600',
+        };
       default:
-        return 'bg-slate-100 text-slate-700 border-slate-300 font-medium';
+        return {
+          badge: 'bg-cyan-100 text-cyan-900 border-cyan-300 font-semibold',
+          dot: 'bg-cyan-600',
+        };
     }
   };
 
@@ -186,16 +212,36 @@ export default function AdminUsersView() {
     {
       key: 'role',
       header: 'Assigned Role',
-      render: (a) => (
-        <span className={`px-2.5 py-1 rounded text-[10.5px] border ${getRoleBadgeStyle(a.role)}`}>
-          {a.role}
-        </span>
-      ),
+      render: (a) => {
+        const style = getRoleBadgeStyle(a.role);
+        return (
+          <span
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] border shadow-2xs ${style.badge}`}
+          >
+            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${style.dot}`} />
+            {a.role}
+          </span>
+        );
+      },
     },
     {
       key: 'phone',
       header: 'Phone Contact',
       render: (a) => <span className="font-medium text-slate-700">{a.phone}</span>,
+    },
+    {
+      key: 'loginDeviceLimit',
+      header: 'Device Limit',
+      align: 'center',
+      render: (a) => {
+        const limit = a.loginDeviceLimit ?? 1;
+        return (
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 text-[10.5px] font-semibold">
+            <MonitorSmartphone className="w-3 h-3 text-slate-500" />
+            {limit} {limit === 1 ? 'Device' : 'Devices'}
+          </span>
+        );
+      },
     },
     {
       key: 'lastLogin',
@@ -207,11 +253,10 @@ export default function AdminUsersView() {
       header: 'Status',
       render: (a) => (
         <span
-          className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-            a.status === 'Active'
+          className={`px-2 py-0.5 rounded text-[10px] font-bold ${a.status === 'Active'
               ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
               : 'bg-rose-50 text-rose-700 border border-rose-200'
-          }`}
+            }`}
         >
           {a.status}
         </span>
@@ -230,7 +275,7 @@ export default function AdminUsersView() {
           >
             <Edit3 className="w-3.5 h-3.5" />
           </button>
-          <button
+          {/* <button
             onClick={() => handleToggleStatus(a)}
             className={`px-2 py-1 text-[10px] font-bold rounded border transition-colors cursor-pointer ${
               a.status === 'Active'
@@ -239,10 +284,10 @@ export default function AdminUsersView() {
             }`}
           >
             {a.status === 'Active' ? 'Deactivate' : 'Activate'}
-          </button>
+          </button> */}
           <button
             onClick={() => handleDeleteStaff(a)}
-            className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-md border border-transparent hover:border-rose-200 transition-all cursor-pointer"
+            className="p-1.5 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white rounded-md border border-rose-200 hover:border-rose-600 transition-all shadow-2xs active:scale-95 cursor-pointer"
             title="Delete Staff Account"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -445,6 +490,32 @@ export default function AdminUsersView() {
             </div>
           </div>
 
+          <div>
+            <label className="block text-slate-700 font-semibold text-xs mb-1">
+              Login Device Limit
+            </label>
+            <div className="relative">
+              <MonitorSmartphone className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="number"
+                min={1}
+                max={20}
+                required
+                value={formData.loginDeviceLimit}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    loginDeviceLimit: Math.max(1, Math.min(20, Number(e.target.value) || 1)),
+                  })
+                }
+                className="w-full pl-8 pr-3 py-2 border border-slate-200 rounded-lg text-slate-800 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary font-semibold"
+              />
+            </div>
+            <p className="text-[10px] text-slate-500 mt-1">
+              Maximum simultaneous active sessions allowed for this staff account (1–20).
+            </p>
+          </div>
+
           <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
             <button
               type="button"
@@ -518,21 +589,44 @@ export default function AdminUsersView() {
               </div>
             </div>
 
-            <div>
-              <label className="block text-slate-700 font-semibold text-xs mb-1">Assigned Operational Role</label>
-              <select
-                value={editingStaff.role}
-                onChange={(e) =>
-                  setEditingStaff({ ...editingStaff, role: e.target.value as AdminUser['role'] })
-                }
-                className="w-full p-2 border border-slate-200 rounded-lg text-slate-800 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary font-semibold"
-              >
-                {rolesList.map((r) => (
-                  <option key={r} value={r}>
-                    {r}
-                  </option>
-                ))}
-              </select>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="block text-slate-700 font-semibold text-xs mb-1">Assigned Operational Role</label>
+                <select
+                  value={editingStaff.role}
+                  onChange={(e) =>
+                    setEditingStaff({ ...editingStaff, role: e.target.value as AdminUser['role'] })
+                  }
+                  className="w-full p-2 border border-slate-200 rounded-lg text-slate-800 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary font-semibold"
+                >
+                  {rolesList.map((r) => (
+                    <option key={r} value={r}>
+                      {r}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-slate-700 font-semibold text-xs mb-1">Login Device Limit</label>
+                <div className="relative">
+                  <MonitorSmartphone className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="number"
+                    min={1}
+                    max={20}
+                    required
+                    value={editingStaff.loginDeviceLimit ?? 1}
+                    onChange={(e) =>
+                      setEditingStaff({
+                        ...editingStaff,
+                        loginDeviceLimit: Math.max(1, Math.min(20, Number(e.target.value) || 1)),
+                      })
+                    }
+                    className="w-full pl-8 pr-3 py-2 border border-slate-200 rounded-lg text-slate-800 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary font-semibold"
+                  />
+                </div>
+              </div>
             </div>
 
             <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">

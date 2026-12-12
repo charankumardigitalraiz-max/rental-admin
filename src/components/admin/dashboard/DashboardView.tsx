@@ -315,7 +315,7 @@ export default function DashboardView() {
         <div className="flex justify-center">
           <Link
             href={`/admin/driver-bookings/${b.id}`}
-            className="p-1.5 bg-primary hover:bg-primary text-white hover:text-white rounded-md border border-primary/20 hover:border-primary transition-all inline-flex items-center justify-center shadow-2xs"
+            className="p-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white rounded-md border border-indigo-200 hover:border-indigo-600 transition-all inline-flex items-center justify-center shadow-2xs active:scale-95"
             title="View Booking Details"
           >
             <Eye className="w-3.5 h-3.5" />
@@ -380,7 +380,7 @@ export default function DashboardView() {
         <div className="flex justify-center">
           <Link
             href={`/admin/drivers/${sub.driverMongoId || sub.driverId || sub.id}`}
-            className="p-1.5 bg-primary hover:bg-primary text-white rounded-md border border-primary/20 hover:border-primary transition-all inline-flex items-center justify-center shadow-2xs"
+            className="p-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white rounded-md border border-indigo-200 hover:border-indigo-600 transition-all inline-flex items-center justify-center shadow-2xs active:scale-95"
             title="View Driver Details"
           >
             <Eye className="w-3.5 h-3.5" />

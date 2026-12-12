@@ -144,6 +144,7 @@ export interface DriverBooking {
   detailsUrl?: string;
   pickupLocation: string;
   destinationLocation: string;
+  stopovers?: { address: string; coordinates?: number[] }[];
   bookingDate: string;
   bookingTime: string;
   durationHours: number;
@@ -489,6 +490,8 @@ export interface ValetParkingPricingTier {
   hours: number;
   customerprice: number;
   driverprice: number;
+  perSecondChargeEnabled?: boolean;
+  perSecondCharge?: number;
 }
 
 export interface ValetPricingConfig {
@@ -596,6 +599,7 @@ export interface AdminUser {
   role: 'Super Admin' | 'Operations Admin' | 'Finance Admin' | 'Driver Manager' | 'Valet Manager' | 'Support Staff';
   lastLogin: string;
   status: 'Active' | 'Inactive';
+  loginDeviceLimit?: number;
 }
 
 export interface SystemSettings {

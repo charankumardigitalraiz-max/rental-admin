@@ -16,6 +16,7 @@ export interface CreateAdminUserInput {
   phone: string;
   role: AdminUser['role'];
   status: AdminUser['status'];
+  loginDeviceLimit?: number;
   avatar?: string;
   password?: string;
 }
@@ -26,6 +27,7 @@ export interface UpdateAdminUserInput {
   phone?: string;
   role?: AdminUser['role'];
   status?: AdminUser['status'];
+  loginDeviceLimit?: number;
   avatar?: string;
   password?: string;
 }

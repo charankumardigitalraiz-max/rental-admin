@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import connectToDatabase from "@/lib/mongodb";
 import DriverBooking from "@/models/driverBooking";
 import DriverPricing from "@/models/driverPricing";
+import CancellationPolicy from "@/models/cancellationPolicy";
 import Customer from "@/models/customer";
 import { verifyDriver } from "@/lib/auth";
 import { dispatchNotification } from "@/lib/notifications";
@@ -97,6 +98,7 @@ async function handleTripStatusUpdate(request: Request) {
       }
 
       booking.bookingStatus = "driver_arrived";
+      booking.driverArrivedAt = new Date();
       await booking.save();
 
       // Notify customer that driver has arrived
@@ -171,7 +173,32 @@ async function handleTripStatusUpdate(request: Request) {
       }
 
       booking.bookingStatus = "trip_started";
-      booking.tripStartedAt = new Date();
+      const startedAt = new Date();
+      booking.tripStartedAt = startedAt;
+
+      let waitingMinutes = 0;
+      let waitingCharge = 0;
+      if (booking.driverArrivedAt) {
+        waitingMinutes = Math.max(
+          0,
+          Math.floor((startedAt.getTime() - new Date(booking.driverArrivedAt).getTime()) / 60000)
+        );
+        try {
+          const policy: any = await CancellationPolicy.findOne().sort({ updatedAt: -1 }).lean();
+          const waitCfg = policy?.waitingConfig || {
+            freeWaitTimeMinutes: 10,
+            chargePerMinute: 3,
+          };
+          if (waitingMinutes > (waitCfg.freeWaitTimeMinutes || 0)) {
+            const extraWaitMinutes = waitingMinutes - (waitCfg.freeWaitTimeMinutes || 0);
+            waitingCharge = Math.round(extraWaitMinutes * (waitCfg.chargePerMinute || 0));
+            booking.totalAmount = Math.round((Number(booking.totalAmount) || 0) + waitingCharge);
+          }
+        } catch (waitErr: any) {
+          console.warn("Could not calculate waiting charge:", waitErr?.message);
+        }
+      }
+
       await booking.save();
 
       // Notify customer that trip has started
@@ -201,6 +228,9 @@ async function handleTripStatusUpdate(request: Request) {
             bookingId: booking.bookingId,
             bookingStatus: booking.bookingStatus,
             tripStartedAt: booking.tripStartedAt,
+            waitingMinutes,
+            waitingCharge,
+            totalAmount: booking.totalAmount,
           },
         },
         { status: 200 }

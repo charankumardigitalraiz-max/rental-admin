@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useToast } from '@/context/ToastContext';
 import {
   Save,
@@ -65,7 +65,28 @@ export default function CancellationPolicyView() {
     useState<DriverCancellationConfig>(DEFAULT_DRIVER_CONFIG);
   const [waitingConfig, setWaitingConfig] =
     useState<WaitingTimeConfig>(DEFAULT_WAITING_CONFIG);
+  const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    const fetchPolicy = async () => {
+      setIsLoading(true);
+      try {
+        const res = await fetch('/api/admin/cancellation-policy');
+        const json = await res.json();
+        if (json.success && json.data) {
+          if (json.data.customerConfig) setCustomerConfig(json.data.customerConfig);
+          if (json.data.driverConfig) setDriverConfig(json.data.driverConfig);
+          if (json.data.waitingConfig) setWaitingConfig(json.data.waitingConfig);
+        }
+      } catch (err: any) {
+        toast.error('Error', err?.message || 'Failed to load cancellation policy');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchPolicy();
+  }, [toast]);
 
   const handleReset = () => {
     setCustomerConfig(DEFAULT_CUSTOMER_CONFIG);
@@ -74,16 +95,42 @@ export default function CancellationPolicyView() {
     toast.info('Settings Reset', 'All cancellation policy rules have been restored to defaults.');
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     setIsSaving(true);
-    setTimeout(() => {
+    try {
+      const res = await fetch('/api/admin/cancellation-policy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerConfig,
+          driverConfig,
+          waitingConfig,
+        }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        toast.success(
+          'Policy Saved',
+          json.message || 'Cancellation charges, driver penalties, and waiting time rules have been updated.'
+        );
+      } else {
+        toast.error('Error', json.message || 'Failed to save cancellation policy');
+      }
+    } catch (err: any) {
+      toast.error('Error', err?.message || 'Failed to save cancellation policy');
+    } finally {
       setIsSaving(false);
-      toast.success(
-        'Policy Saved',
-        'Cancellation charges, driver penalties, and waiting time rules have been updated.'
-      );
-    }, 500);
+    }
   };
+
+  if (isLoading) {
+    return (
+      <div className="py-20 flex flex-col items-center justify-center text-xs text-slate-500 gap-2.5">
+        <RefreshCw className="w-5 h-5 animate-spin text-primary" />
+        <span>Loading cancellation policy...</span>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">

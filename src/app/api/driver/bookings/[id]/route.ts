@@ -1,6 +1,7 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import connectToDatabase from "@/lib/mongodb";
 import DriverBooking from "@/models/driverBooking";
+import CancellationPolicy from "@/models/cancellationPolicy";
 import Customer from "@/models/customer";
 import { verifyDriver } from "@/lib/auth";
 import { dispatchNotification } from "@/lib/notifications";
@@ -346,10 +347,62 @@ export async function PATCH(
       );
     }
 
+    // ─────────────────────────────────────────────────────────────
+    // ACTION 4: CANCEL (Driver cancels an accepted booking)
+    // ─────────────────────────────────────────────────────────────
+    if (normalizedAction === "cancel") {
+      if (["trip_completed", "cancelled"].includes(booking.bookingStatus || "")) {
+        return NextResponse.json(
+          { success: false, message: `Trip is already ${booking.bookingStatus}` },
+          { status: 400 }
+        );
+      }
+
+      const policy: any = await CancellationPolicy.findOne().sort({ updatedAt: -1 }).lean();
+      const cfg = policy?.driverConfig || {
+        gracePeriodMinutes: 2,
+        penaltyAfterAccept: 75,
+        penaltyAfterArrive: 150,
+        weeklyFreeCancels: 2,
+        customerCreditAmount: 50,
+      };
+
+      const now = new Date();
+      const refTime = booking.driverAssignedAt ? new Date(booking.driverAssignedAt) : new Date(booking.updatedAt);
+      const elapsedMinutes = Math.max(0, (now.getTime() - refTime.getTime()) / 60000);
+
+      let driverPenalty = 0;
+      if (booking.bookingStatus === "driver_arrived") {
+        driverPenalty = cfg.penaltyAfterArrive || 0;
+      } else if (elapsedMinutes > (cfg.gracePeriodMinutes || 0)) {
+        driverPenalty = cfg.penaltyAfterAccept || 0;
+      }
+
+      booking.bookingStatus = "cancelled";
+      booking.cancelledBy = "driver";
+      booking.cancellationReason = body.reason || body.cancellationReason || "Cancelled by driver";
+      booking.cancelledAt = now;
+      await booking.save();
+
+      return NextResponse.json(
+        {
+          success: true,
+          message: "Booking cancelled by driver",
+          data: {
+            bookingId: booking.bookingId,
+            bookingStatus: booking.bookingStatus,
+            driverPenalty,
+            customerCreditAmount: cfg.customerCreditAmount || 0,
+          },
+        },
+        { status: 200 }
+      );
+    }
+
     return NextResponse.json(
       {
         success: false,
-        message: `Invalid action '${action}'. Allowed actions: 'reached', 'start', 'end'`,
+        message: `Invalid action '${action}'. Allowed actions: 'reached', 'start', 'end', 'cancel'`,
       },
       { status: 400 }
     );

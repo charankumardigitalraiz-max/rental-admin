@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useValetBookingStore } from '@/store/useValetBookingStore';
@@ -58,7 +59,61 @@ export default function ValetBookingDetailsView({ bookingId }: ValetBookingDetai
   const [selectedStaffIds, setSelectedStaffIds] = useState<string[]>([]);
   const [isStaffPickerOpen, setIsStaffPickerOpen] = useState(false);
   const [staffSearchQuery, setStaffSearchQuery] = useState('');
-  const staffPickerRef = React.useRef<HTMLDivElement>(null);
+  const [isSearchingStaff, setIsSearchingStaff] = useState(false);
+  const [staffPickerCoords, setStaffPickerCoords] = useState<{
+    top: number;
+    left: number;
+    width: number;
+    openUpward: boolean;
+  } | null>(null);
+  const staffPickerRef = useRef<HTMLDivElement>(null);
+  const staffMenuRef = useRef<HTMLDivElement>(null);
+
+  const updateStaffPickerCoords = () => {
+    if (!staffPickerRef.current) return;
+    const rect = staffPickerRef.current.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const openUpward = spaceBelow < 280 && rect.top > 280;
+    setStaffPickerCoords({
+      top: openUpward ? rect.top - 6 : rect.bottom + 6,
+      left: rect.left,
+      width: rect.width,
+      openUpward,
+    });
+  };
+
+  const toggleStaffPicker = () => {
+    if (isStaffPickerOpen) {
+      setIsStaffPickerOpen(false);
+      return;
+    }
+    updateStaffPickerCoords();
+    setIsStaffPickerOpen(true);
+  };
+
+  useEffect(() => {
+    if (!isStaffPickerOpen) return;
+    updateStaffPickerCoords();
+    window.addEventListener('scroll', updateStaffPickerCoords, true);
+    window.addEventListener('resize', updateStaffPickerCoords);
+    return () => {
+      window.removeEventListener('scroll', updateStaffPickerCoords, true);
+      window.removeEventListener('resize', updateStaffPickerCoords);
+    };
+  }, [isStaffPickerOpen]);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
+      const insideTrigger = staffPickerRef.current?.contains(target);
+      const insideMenu = staffMenuRef.current?.contains(target);
+      if (!insideTrigger && !insideMenu) {
+        setIsStaffPickerOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [isAssigning, setIsAssigning] = useState(false);
   const [adminNoteInput, setAdminNoteInput] = useState('');
@@ -80,7 +135,22 @@ export default function ValetBookingDetailsView({ bookingId }: ValetBookingDetai
     };
   }, [bookingId, fetchValetBookingById]);
 
-  // Load live valet staff members from backend
+  // Dynamic server-side search for valet staff when picker is open
+  useEffect(() => {
+    if (!isStaffPickerOpen) return;
+    let active = true;
+    const timer = setTimeout(async () => {
+      setIsSearchingStaff(true);
+      await fetchAvailableStaff(staffSearchQuery.trim() || undefined);
+      if (active) setIsSearchingStaff(false);
+    }, 300);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [staffSearchQuery, isStaffPickerOpen, fetchAvailableStaff]);
+
+  // Load live valet staff members from backend on mount
   useEffect(() => {
     fetchAvailableStaff();
   }, [fetchAvailableStaff]);
@@ -338,182 +408,192 @@ export default function ValetBookingDetailsView({ bookingId }: ValetBookingDetai
   return (
     <div className="space-y-6 pb-12 max-w-6xl mx-auto">
       {/* Top Header Card */}
-      <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div className="flex items-center gap-3.5">
+      <div className="card-white p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div className="flex items-center gap-3.5 min-w-0">
           <Link
             href="/admin/valet-bookings"
-            className="p-2.5 bg-slate-50 border border-slate-200/90 hover:bg-slate-100 text-slate-700 rounded-xl transition-all shadow-2xs shrink-0 flex items-center justify-center hover:text-slate-900"
+            className="p-2 bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-lg transition-all shadow-2xs shrink-0 flex items-center justify-center hover:text-slate-900"
             title="Back to Valet Bookings"
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
-          <div>
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="text-xl font-bold text-slate-900 tracking-tight">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-base font-bold text-slate-900 tracking-tight truncate">
                 {booking.eventName}
               </h1>
-              {/* <span className="font-mono text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-lg border border-slate-200/80">
-                {booking.bookingNumber}
+              {booking.bookingNumber && (
+                <span className="font-mono text-[11px] font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                  {booking.bookingNumber}
+                </span>
+              )}
+              {/* <span className="inline-flex items-center gap-1 text-[10.5px] font-bold capitalize text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                {booking.eventType}
               </span> */}
             </div>
-            <p className="text-xs text-slate-500 mt-1 flex items-center gap-2">
-              <span>Valet Event Booking Management</span>
-              <span className="text-slate-300">•</span>
-              <span className="capitalize font-medium text-slate-600">{booking.eventType}</span>
-            </p>
+            {/* <p className="text-[11.5px] text-slate-500 font-medium mt-0.5">
+              Valet Event Booking Management
+            </p> */}
           </div>
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-2 flex-wrap sm:justify-end">
-          <span
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold border shadow-2xs ${getStatusBadgeStyle(
-              booking.status
-            )}`}
-          >
-            {booking.status}
-          </span>
+        <div className="flex items-center gap-2.5 flex-wrap sm:justify-end shrink-0">
+          <div className="flex items-center gap-1.5">
+            <span className="text-[11px] font-semibold text-slate-500">Status:</span>
+            <span
+              className={`px-3 py-1 rounded-full text-[11px] font-bold border shadow-2xs ${getStatusBadgeStyle(
+                booking.status
+              )}`}
+            >
+              {booking.status}
+            </span>
+          </div>
 
-          {booking.status !== 'In Progress' && booking.status !== 'Completed' && (
-            <>
-              {assignedCount === 0 && (
-                <span className="text-[11px] font-medium text-amber-800 bg-amber-50/90 border border-amber-200/80 px-2.5 py-1.5 rounded-xl">
-                  Allocate staff first to start event
-                </span>
+          {booking.status !== 'Completed' && booking.status !== 'Cancelled' && (
+            <div className="flex items-center gap-2 pl-2.5 border-l border-slate-200">
+              {booking.status !== 'In Progress' ? (
+                <button
+                  type="button"
+                  disabled={isUpdatingStatus || assignedCount === 0}
+                  onClick={() => handleUpdateStatus('In Progress')}
+                  className={`px-3.5 py-1.5 text-xs font-bold rounded-lg shadow-2xs transition-all inline-flex items-center gap-1.5 ${assignedCount > 0
+                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer active:scale-[0.98]'
+                    : 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
+                    }`}
+                  title={
+                    assignedCount > 0
+                      ? 'Start Event Operations'
+                      : 'Allocate at least one valet staff member first to start this event'
+                  }
+                >
+                  Start Event
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={isUpdatingStatus}
+                  onClick={() => handleUpdateStatus('Completed')}
+                  className="px-3.5 py-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-lg shadow-2xs transition-all inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 active:scale-[0.98]"
+                >
+                  Mark Fulfilled ✓
+                </button>
               )}
+
               <button
                 type="button"
-                disabled={isUpdatingStatus || assignedCount === 0}
-                onClick={() => handleUpdateStatus('In Progress')}
-                className={`px-3.5 py-1.5 text-xs font-bold rounded-xl shadow-2xs transition-all flex items-center gap-1.5 ${assignedCount > 0
-                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer active:scale-[0.98]'
-                  : 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed opacity-60'
-                  }`}
-                title={
-                  assignedCount > 0
-                    ? 'Start Event Operations'
-                    : 'Please allocate at least one valet attendant before starting this event'
-                }
+                disabled={isUpdatingStatus}
+                onClick={() => {
+                  if (confirm('Are you sure you want to cancel this event booking?')) {
+                    handleUpdateStatus('Cancelled');
+                  }
+                }}
+                className="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-md shadow-2xs transition-all inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 active:scale-[0.98]"
               >
-                Start Event
+                <XCircle className="w-3.5 h-3.5" />
+                <span>Cancel Event</span>
               </button>
-            </>
+            </div>
           )}
-
-          {booking.status !== 'Completed' && (
-            <button
-              type="button"
-              disabled={isUpdatingStatus}
-              onClick={() => handleUpdateStatus('Completed')}
-              className="px-3.5 py-1.5 bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold rounded-xl shadow-2xs transition-all cursor-pointer disabled:opacity-50 active:scale-[0.98]"
-            >
-              Mark Fulfilled ✓
-            </button>
-          )}
-
-          {booking.status !== 'Cancelled' && booking.status !== 'Completed' && (
-            <button
-              type="button"
-              disabled={isUpdatingStatus}
-              onClick={() => {
-                if (confirm('Are you sure you want to cancel this event booking?')) {
-                  handleUpdateStatus('Cancelled');
-                }
-              }}
-              className="px-3.5 py-1.5 bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold rounded-xl shadow-2xs transition-all cursor-pointer disabled:opacity-50 active:scale-[0.98]"
-            >
-              Cancel Event
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* 4 Quick Stat Highlights */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="card-white p-4 space-y-1">
-          <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 block flex items-center gap-1">
-            <Calendar className="w-3.5 h-3.5 text-slate-400" /> Event Date & Time
-          </span>
-          <div className="text-base font-bold text-slate-900">{booking.eventDate || 'Scheduled'}</div>
-          <span className="text-[11px] text-slate-500 font-medium">
-            {booking.startTime} - {booking.endTime} ({booking.durationHours} hrs)
-          </span>
-        </div>
-
-        <div className="card-white p-4 space-y-1">
-          <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 block flex items-center gap-1">
-            <Users className="w-3.5 h-3.5 text-slate-400" /> Staffing Quota
-          </span>
-          <div className="text-base font-bold text-slate-900">
-            {assignedCount} / {requiredCount} Attendants
-          </div>
-          <span
-            className={`text-[11px] font-semibold ${isQuotaFulfilled ? 'text-emerald-600' : 'text-amber-600'
-              }`}
-          >
-            {isQuotaFulfilled ? 'Full Team Assigned' : `${requiredCount - assignedCount} more required`}
-          </span>
-        </div>
-
-        <div className="card-white p-4 space-y-1">
-          <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 block flex items-center gap-1">
-            <DollarSign className="w-3.5 h-3.5 text-slate-400" /> Total Booking Value
-          </span>
-          <div className="text-base font-bold text-slate-900">
-            ₹{booking.pricing.totalAmount.toLocaleString('en-IN')}
-          </div>
-          <span className="text-[11px] text-slate-500 font-medium capitalize">
-            Payment: {booking.paymentStatus || 'Pending'} ({booking.paymentMethod || 'Online'})
-          </span>
-        </div>
-
-        <div className="card-white p-4 space-y-1">
-          <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 block flex items-center gap-1">
-            <Building2 className="w-3.5 h-3.5 text-slate-400" /> Host Venue
-          </span>
-          <div className="text-base font-bold text-slate-900 truncate" title={booking.venue}>
-            {booking.venue}
-          </div>
-          <span className="text-[11px] text-slate-500 font-medium truncate block" title={booking.venueAddress}>
-            {booking.venueAddress}
-          </span>
         </div>
       </div>
 
       {/* Main Grid: Details Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column (2 cols): Event Details, Staff Allocation, Instructions */}
+        {/* Left Column (2 cols): Event Overview & Logistics, Staff Allocation, Timeline */}
         <div className="lg:col-span-2 space-y-6">
-          {/* Venue & Event Logistics */}
+          {/* Merged Event Overview & Logistics Card */}
           <div className="card-white p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-[#023526]" /> Event Logistics & Venue Information
+            <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <h2 className="font-bold text-slate-900 text-[11px] uppercase tracking-wider flex items-center gap-2">
+                <Building2 className="w-3.5 h-3.5 text-[#023526]" /> Event Overview & Logistics
               </h2>
-              <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-emerald-50 text-[#023526] border border-emerald-200">
+              <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-emerald-50 text-[#023526] border border-emerald-200 capitalize">
                 {booking.eventType}
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-              <div className="space-y-1">
-                <span className="text-[10.5px] font-bold uppercase text-slate-400">Venue Destination</span>
-                <p className="font-bold text-slate-900 text-sm">{booking.venue}</p>
-                <p className="text-slate-500 flex items-start gap-1 pt-0.5">
-                  <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5" />
-                  <span>{booking.venueAddress}</span>
-                </p>
+            <div className="divide-y divide-slate-100 text-xs">
+              <div className="py-2.5 first:pt-0 flex items-center justify-between gap-4">
+                <span className="font-semibold text-slate-600 flex items-center gap-1.5 shrink-0">
+                  <FileText className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  Event ID
+                </span>
+                <span className="font-mono font-bold text-slate-900 text-right">
+                  {booking.bookingNumber || booking.id}
+                </span>
               </div>
 
-              <div className="space-y-1">
-                <span className="text-[10.5px] font-bold uppercase text-slate-400">Schedule & Duration</span>
-                <p className="font-bold text-slate-900 text-sm">
-                  {booking.startTime} - {booking.endTime}
-                </p>
-                <p className="text-slate-500 flex items-center gap-1 pt-0.5">
-                  <Clock className="w-3.5 h-3.5 text-[#023526] shrink-0" />
-                  <span>{booking.durationHours} Hours Dedicated Service Window</span>
-                </p>
+              <div className="py-2.5 flex items-center justify-between gap-4">
+                <span className="font-semibold text-slate-600 flex items-center gap-1.5 shrink-0">
+                  <Sparkles className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  Event Name
+                </span>
+                <span className="font-bold text-slate-900 text-right">{booking.eventName}</span>
+              </div>
+
+              <div className="py-2.5 flex items-center justify-between gap-4">
+                <span className="font-semibold text-slate-600 flex items-center gap-1.5 shrink-0">
+                  <ShieldCheck className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  Booking Status
+                </span>
+                <span
+                  className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-bold border ${getStatusBadgeStyle(
+                    booking.status
+                  )}`}
+                >
+                  {booking.status}
+                </span>
+              </div>
+
+              <div className="py-2.5 flex items-center justify-between gap-4">
+                <span className="font-semibold text-slate-600 flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  Event Date & Time
+                </span>
+                <span className="font-bold text-slate-900 text-right">
+                  {booking.eventDate || 'Scheduled'} · {booking.startTime} - {booking.endTime} ({booking.durationHours} hrs)
+                </span>
+              </div>
+
+              <div className="py-2.5 flex items-center justify-between gap-4">
+                <span className="font-semibold text-slate-600 flex items-center gap-1.5">
+                  <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  Staffing Quota
+                </span>
+                <span className="font-bold text-slate-900 text-right">
+                  {assignedCount} / {requiredCount} Attendants{' '}
+                  <span className={isQuotaFulfilled ? 'text-emerald-700' : 'text-amber-700'}>
+                    ({isQuotaFulfilled ? 'Full Team Assigned' : `${requiredCount - assignedCount} more required`})
+                  </span>
+                </span>
+              </div>
+
+              <div className="py-2.5 flex items-center justify-between gap-4">
+                <span className="font-semibold text-slate-600 flex items-center gap-1.5">
+                  <DollarSign className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  Total Booking Value
+                </span>
+                <span className="font-bold text-slate-900 text-right capitalize">
+                  ₹{booking.pricing.totalAmount.toLocaleString('en-IN')}{' '}
+                  <span className="font-medium text-slate-500">
+                    ({booking.paymentStatus || 'Pending'} · {booking.paymentMethod || 'Online'})
+                  </span>
+                </span>
+              </div>
+
+              <div className="pt-2.5 flex items-start justify-between gap-4">
+                <span className="font-semibold text-slate-600 flex items-center gap-1.5 shrink-0">
+                  <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                  Venue Destination
+                </span>
+                <div className="text-right">
+                  <div className="font-bold text-slate-900">{booking.venue}</div>
+                  {booking.venueAddress && (
+                    <div className="text-[11px] text-slate-500 mt-0.5">{booking.venueAddress}</div>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -532,49 +612,60 @@ export default function ValetBookingDetailsView({ bookingId }: ValetBookingDetai
 
           {/* Valet Staff Allocation Card */}
           <div className="card-white p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
               <div>
-                <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <Users className="w-4 h-4 text-[#023526]" /> On-Ground Valet Team
+                <h2 className="font-bold text-slate-900 text-[11px] uppercase tracking-wider flex items-center gap-2">
+                  <Users className="w-3.5 h-3.5 text-[#023526]" /> On-Ground Valet Team
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-[11px] text-slate-500 mt-0.5">
                   Assigned attendants responsible for guest vehicle intake and return
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-mono font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-lg border border-slate-200">
-                  {assignedCount} / {requiredCount} Attendants
+              <div className="flex items-center gap-2 shrink-0">
+                <span
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border shadow-2xs whitespace-nowrap ${isQuotaFulfilled
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : 'bg-amber-50 text-amber-800 border-amber-200'
+                    }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${isQuotaFulfilled ? 'bg-emerald-600' : 'bg-amber-500'
+                      }`}
+                  />
+                  <span>
+                    {assignedCount} / {requiredCount} Attendants
+                  </span>
                 </span>
               </div>
             </div>
 
             {/* Quota Progress Bar */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+            {/* <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-[11px] font-bold text-slate-700">
                 <span>Staffing Quota Fulfillment</span>
                 <span>{Math.round((assignedCount / requiredCount) * 100)}%</span>
               </div>
-              <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
                 <div
                   className={`h-full transition-all duration-300 ${isQuotaFulfilled ? 'bg-emerald-600' : 'bg-amber-500'
                     }`}
                   style={{ width: `${Math.min(100, (assignedCount / requiredCount) * 100)}%` }}
                 />
               </div>
-            </div>
+            </div> */}
 
             {/* Assigned Staff Members List */}
             <div className="space-y-2">
-              <span className="text-[10.5px] font-bold uppercase text-slate-400 tracking-wider">
+              <span className="text-[10.5px] font-bold uppercase text-slate-600 tracking-wider block">
                 Currently Assigned Valet Attendants
               </span>
 
               {assignedCount === 0 ? (
-                <div className="p-4 bg-slate-50 border border-dashed border-slate-200 rounded-xl text-center text-xs text-slate-500 space-y-1">
-                  <UserPlus className="w-5 h-5 text-slate-400 mx-auto" />
-                  <p className="font-semibold text-slate-700">No staff members allocated yet</p>
-                  <p className="text-[11px] text-slate-500">
+                <div className="p-4 bg-slate-50 border border-dashed border-slate-300 rounded-xl text-center text-xs text-slate-600 space-y-1">
+                  <UserPlus className="w-5 h-5 text-slate-500 mx-auto" />
+                  <p className="font-bold text-slate-800">No staff members allocated yet</p>
+                  <p className="text-[11px] font-medium text-slate-600">
                     Assign at least one valet attendant below to enable starting the event (&quot;In Progress&quot;)
                   </p>
                 </div>
@@ -591,7 +682,7 @@ export default function ValetBookingDetailsView({ bookingId }: ValetBookingDetai
                     return (
                       <div
                         key={staffId}
-                        className="p-3 bg-slate-50 border border-slate-200/90 rounded-xl flex items-center justify-between gap-3 shadow-2xs hover:bg-slate-100/60 transition-colors"
+                        className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between gap-3 shadow-2xs hover:bg-slate-100/80 transition-colors"
                       >
                         <Link
                           href={`/admin/valet-staff/${staffId}`}
@@ -603,8 +694,8 @@ export default function ValetBookingDetailsView({ bookingId }: ValetBookingDetai
                           </div>
                           <div className="min-w-0">
                             <h4 className="text-xs font-bold text-slate-900 truncate group-hover:text-[#023526] transition-colors">{staffName}</h4>
-                            <span className="text-[10.5px] text-slate-500 flex items-center gap-1">
-                              <Phone className="w-3 h-3 text-slate-400 shrink-0" /> {staffPhone}
+                            <span className="text-[11px] font-medium text-slate-600 flex items-center gap-1">
+                              <Phone className="w-3 h-3 text-slate-500 shrink-0" /> {staffPhone}
                             </span>
                           </div>
                         </Link>
@@ -612,7 +703,7 @@ export default function ValetBookingDetailsView({ bookingId }: ValetBookingDetai
                         <button
                           type="button"
                           onClick={() => handleRemoveStaff(staffId)}
-                          className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                          className="p-1.5 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 rounded-lg transition-all shadow-2xs cursor-pointer"
                           title="Remove Attendant"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -629,8 +720,8 @@ export default function ValetBookingDetailsView({ bookingId }: ValetBookingDetai
               <div className="pt-3 border-t border-slate-100 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-slate-700">Allocate Valet Attendants</span>
-                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-semibold">
+                    <span className="text-xs font-bold text-slate-800">Allocate Valet Attendants</span>
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 font-bold">
                       {remainingSlots} more needed
                     </span>
                   </div>
@@ -641,7 +732,7 @@ export default function ValetBookingDetailsView({ bookingId }: ValetBookingDetai
                         <button
                           type="button"
                           onClick={handleClearSelected}
-                          className="text-[11px] text-slate-500 hover:text-slate-800 underline cursor-pointer"
+                          className="text-[11px] font-semibold text-slate-700 hover:text-slate-950 underline cursor-pointer"
                         >
                           Clear
                         </button>
@@ -649,7 +740,7 @@ export default function ValetBookingDetailsView({ bookingId }: ValetBookingDetai
                       <button
                         type="button"
                         onClick={handleSelectAllRemaining}
-                        className="text-[11px] font-semibold text-[#023526] hover:text-[#034431] hover:underline cursor-pointer"
+                        className="text-[11px] font-bold text-[#023526] hover:text-[#034431] hover:underline cursor-pointer"
                       >
                         Auto-select {Math.min(remainingSlots, unassignedStaff.length)} available
                       </button>
@@ -661,120 +752,159 @@ export default function ValetBookingDetailsView({ bookingId }: ValetBookingDetai
                 <div className="relative" ref={staffPickerRef}>
                   <button
                     type="button"
-                    onClick={() => setIsStaffPickerOpen((prev) => !prev)}
-                    className="w-full text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-800 font-medium focus:outline-none focus:ring-1 focus:ring-[#023526] transition-all cursor-pointer shadow-2xs flex items-center justify-between gap-2"
+                    onClick={toggleStaffPicker}
+                    className="w-full text-xs bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-slate-800 font-medium focus:outline-none focus:ring-1 focus:ring-[#023526] transition-all cursor-pointer shadow-2xs flex items-center justify-between gap-2"
                   >
                     <div className="flex items-center gap-2 truncate">
-                      <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <Users className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                       {selectedStaffIds.length === 0 ? (
-                        <span className="text-slate-400">
+                        <span className="text-slate-600 font-medium">
                           Click to select multiple attendants ({unassignedStaff.length} available in roster)...
                         </span>
                       ) : (
-                        <span className="text-slate-800 font-bold">
+                        <span className="text-slate-900 font-bold">
                           {selectedStaffIds.length} attendant{selectedStaffIds.length > 1 ? 's' : ''} selected
-                          <span className="text-slate-400 font-normal ml-1">
+                          <span className="text-slate-500 font-medium ml-1">
                             (max {remainingSlots})
                           </span>
                         </span>
                       )}
                     </div>
                     <ChevronDown
-                      className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${isStaffPickerOpen ? 'rotate-180' : ''
+                      className={`w-4 h-4 text-slate-500 shrink-0 transition-transform ${isStaffPickerOpen ? 'rotate-180' : ''
                         }`}
                     />
                   </button>
 
-                  {/* Dropdown Popover */}
-                  {isStaffPickerOpen && (
-                    <div className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-30 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-                      {/* Search Bar inside Popover */}
-                      <div className="p-2 border-b border-slate-100 bg-slate-50/70">
-                        <div className="relative">
-                          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-                          <input
-                            type="text"
-                            placeholder="Filter by name, location, or phone..."
-                            value={staffSearchQuery}
-                            onChange={(e) => setStaffSearchQuery(e.target.value)}
-                            className="w-full pl-8 pr-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-300"
-                            autoFocus
-                          />
-                        </div>
-                      </div>
-
-                      {/* Staff Checklist */}
-                      <div className="max-h-56 overflow-y-auto divide-y divide-slate-100">
-                        {filteredStaff.length === 0 ? (
-                          <div className="p-4 text-center text-xs text-slate-400">
-                            {unassignedStaff.length === 0
-                              ? 'No unassigned staff available in roster'
-                              : 'No matching attendants found'}
-                          </div>
-                        ) : (
-                          filteredStaff.map((st) => {
-                            const isSelected = selectedStaffIds.includes(st.id);
-                            const isMaxReached =
-                              selectedStaffIds.length >= remainingSlots && !isSelected;
-
-                            return (
+                  {/* Dropdown Popover (Portaled) */}
+                  {isStaffPickerOpen &&
+                    staffPickerCoords &&
+                    typeof document !== 'undefined' &&
+                    createPortal(
+                      <div
+                        ref={staffMenuRef}
+                        style={{
+                          position: 'fixed',
+                          top: staffPickerCoords.top,
+                          left: staffPickerCoords.left,
+                          width: staffPickerCoords.width,
+                          transform: staffPickerCoords.openUpward ? 'translateY(-100%)' : undefined,
+                        }}
+                        className="bg-white border border-slate-300 rounded-md shadow-xl z-[70] overflow-hidden"
+                      >
+                        {/* Search Bar inside Popover */}
+                        <div className="p-2 border-b border-slate-200 bg-slate-50">
+                          <div className="relative">
+                            <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <input
+                              type="text"
+                              placeholder="Search by name, phone, or location..."
+                              value={staffSearchQuery}
+                              onChange={(e) => setStaffSearchQuery(e.target.value)}
+                              className="w-full pl-8 pr-7 py-1.5 text-xs bg-white border border-slate-300 rounded-lg text-slate-900 placeholder-slate-500 focus:outline-none focus:border-slate-400"
+                              autoFocus
+                            />
+                            {staffSearchQuery && (
                               <button
-                                key={st.id}
                                 type="button"
-                                disabled={isMaxReached}
-                                onClick={() => handleToggleStaff(st.id)}
-                                className={`w-full p-2.5 flex items-center justify-between text-left transition-colors cursor-pointer text-xs ${isSelected
-                                  ? 'bg-emerald-50/70 hover:bg-emerald-50'
-                                  : isMaxReached
-                                    ? 'opacity-40 cursor-not-allowed bg-slate-50/50'
-                                    : 'hover:bg-slate-50'
-                                  }`}
+                                onClick={() => setStaffSearchQuery('')}
+                                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
                               >
-                                <div className="flex items-center gap-2.5 min-w-0">
-                                  <div
-                                    className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition-colors ${isSelected
-                                      ? 'bg-[#023526] border-[#023526] text-white'
-                                      : 'border-slate-300 bg-white'
-                                      }`}
-                                  >
-                                    {isSelected && <Check className="w-3 h-3" />}
-                                  </div>
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
 
-                                  <div className="min-w-0">
-                                    <div className="font-bold text-slate-800 truncate">{st.name}</div>
-                                    <div className="text-[10px] text-slate-400 truncate">
-                                      {st.location || 'Bengaluru'} • {st.phone || 'No phone'}
+                        {/* Staff Checklist */}
+                        <div className="max-h-56 overflow-y-auto divide-y divide-slate-100">
+                          {isSearchingStaff ? (
+                            <div className="p-5 flex items-center justify-center gap-2 text-xs font-medium text-slate-500">
+                              <Loader2 className="w-4 h-4 animate-spin text-[#023526]" />
+                              <span>Searching valet roster...</span>
+                            </div>
+                          ) : unassignedStaff.length === 0 ? (
+                            <div className="p-4 text-center text-xs font-medium text-slate-500">
+                              No matching unassigned attendants found.
+                            </div>
+                          ) : (
+                            unassignedStaff.map((st) => {
+                              const isSelected = selectedStaffIds.includes(st.id);
+                              const isMaxReached =
+                                selectedStaffIds.length >= remainingSlots && !isSelected;
+
+                              return (
+                                <button
+                                  key={st.id}
+                                  type="button"
+                                  disabled={isMaxReached}
+                                  onClick={() => handleToggleStaff(st.id)}
+                                  className={`w-full p-2.5 flex items-center justify-between text-left transition-colors cursor-pointer text-xs ${isSelected
+                                    ? 'bg-emerald-50/80 hover:bg-emerald-50'
+                                    : isMaxReached
+                                      ? 'opacity-40 cursor-not-allowed bg-slate-50/50'
+                                      : 'hover:bg-slate-50'
+                                    }`}
+                                >
+                                  <div className="flex items-center gap-2.5 min-w-0">
+                                    <div
+                                      className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition-colors ${isSelected
+                                        ? 'bg-[#023526] border-[#023526] text-white'
+                                        : 'border-slate-400 bg-white'
+                                        }`}
+                                    >
+                                      {isSelected && <Check className="w-3 h-3" />}
+                                    </div>
+
+                                    <div className="w-7 h-7 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200 flex items-center justify-center font-bold text-[11px] shrink-0">
+                                      {st.name ? st.name.charAt(0).toUpperCase() : 'V'}
+                                    </div>
+
+                                    <div className="min-w-0">
+                                      <div className="font-bold text-slate-900 truncate">{st.name}</div>
+                                      <div className="text-[11px] font-medium text-slate-600 truncate">
+                                        {st.location || 'Bengaluru'} • {st.phone || 'No phone'}
+                                      </div>
                                     </div>
                                   </div>
-                                </div>
 
-                                <div className="shrink-0 text-right ml-2">
-                                  <span className="text-[10px] font-mono font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
-                                    ★ {st.rating || 4.8}
-                                  </span>
-                                </div>
-                              </button>
-                            );
-                          })
-                        )}
-                      </div>
+                                  <div className="flex items-center gap-2 shrink-0 ml-2">
+                                    <span
+                                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${st.status === 'Available'
+                                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                        : 'bg-amber-50 text-amber-700 border-amber-200'
+                                        }`}
+                                    >
+                                      {st.status}
+                                    </span>
+                                    <span className="text-[10.5px] font-mono font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                                      ★ {st.rating || 4.8}
+                                    </span>
+                                  </div>
+                                </button>
+                              );
+                            })
+                          )}
+                        </div>
 
-                      {/* Dropdown Footer */}
-                      <div className="p-2 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                        <span className="text-slate-500 font-medium">
-                          Selected:{' '}
-                          <strong className="text-slate-800">{selectedStaffIds.length}</strong> / {remainingSlots}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setIsStaffPickerOpen(false)}
-                          className="px-2.5 py-1 bg-white border border-slate-200 hover:bg-slate-100 font-bold text-slate-700 rounded-lg shadow-2xs cursor-pointer"
-                        >
-                          Done
-                        </button>
-                      </div>
-                    </div>
-                  )}
+                        {/* Dropdown Footer */}
+                        <div className="p-2 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-[11px]">
+                          <span className="text-slate-600 font-semibold">
+                            Selected:{' '}
+                            <strong className="text-slate-900">{selectedStaffIds.length}</strong> /{' '}
+                            {remainingSlots}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setIsStaffPickerOpen(false)}
+                            className="px-2.5 py-1 bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-800 rounded-lg shadow-2xs cursor-pointer"
+                          >
+                            Done
+                          </button>
+                        </div>
+                      </div>,
+                      document.body
+                    )}
                 </div>
 
                 {/* Selected Staff Chips */}
@@ -827,9 +957,107 @@ export default function ValetBookingDetailsView({ bookingId }: ValetBookingDetai
           </div>
 
           {/* Event Lifecycle & Operations Timeline */}
+
+        </div>
+
+        {/* Right Column (1 col): Customer Profile, Financials, Admin Notes */}
+        <div className="space-y-6">
+          {/* Customer / Organizer Profile */}
+          <div className="card-white p-5 space-y-3">
+            <h3 className="font-bold text-slate-900 text-[11px] uppercase tracking-wider flex items-center gap-2 border-b border-slate-100 pb-2">
+              <Users className="w-3.5 h-3.5 text-[#023526]" /> Event Host / Organizer
+            </h3>
+
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-emerald-50 text-[#023526] border border-emerald-200 flex items-center justify-center font-bold text-sm shrink-0">
+                {booking.customerName.charAt(0)}
+              </div>
+              <div className="min-w-0">
+                <h4 className="font-bold text-slate-900 text-sm truncate">{booking.customerName}</h4>
+                <span className="text-[11px] text-slate-500 block">Host / Client Account</span>
+              </div>
+            </div>
+
+            <div className="space-y-2 text-xs pt-2 border-t border-slate-100 text-slate-600">
+              <a
+                href={`tel:${booking.customerPhone}`}
+                className="group flex items-center gap-2 hover:text-[#023526] transition-colors"
+              >
+                <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <span className="font-medium group-hover:underline">{booking.customerPhone}</span>
+              </a>
+
+              {booking.customerEmail && (
+                <a
+                  href={`mailto:${booking.customerEmail}`}
+                  className="group flex items-center gap-2 hover:text-[#023526] transition-colors truncate"
+                  title={booking.customerEmail}
+                >
+                  <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <span className="font-medium truncate group-hover:underline">{booking.customerEmail}</span>
+                </a>
+              )}
+            </div>
+          </div>
+
+          {/* Financial Breakdown Card */}
           <div className="card-white p-5 space-y-4">
-            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
-              <Clock className="w-4 h-4 text-[#023526]" /> Event Lifecycle & Operations Timeline
+            <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <h3 className="font-bold text-slate-900 text-[11px] uppercase tracking-wider flex items-center gap-2">
+                <Receipt className="w-3.5 h-3.5 text-[#023526]" /> Event Financials & Payout
+              </h3>
+              <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                {booking.paymentStatus || 'Pending'}
+              </span>
+            </div>
+
+            <div className="space-y-2 text-xs">
+              <div className="flex items-center justify-between py-1.5 border-b border-slate-100">
+                <span className="font-semibold text-slate-700">Base Event Charge</span>
+                <span className="font-bold text-slate-900 font-bold tabular-nums">
+                  ₹{booking.pricing.totalBaseAmount.toLocaleString('en-IN')}
+                </span>
+              </div>
+
+              {booking.pricing.tax > 0 && (
+                <div className="flex items-center justify-between py-1.5 border-b border-slate-100">
+                  <span className="font-semibold text-slate-700">Applicable GST / Taxes</span>
+                  <span className="font-bold text-slate-900 font-bold tabular-nums">
+                    ₹{booking.pricing.tax.toLocaleString('en-IN')}
+                  </span>
+                </div>
+              )}
+
+              <div className="flex items-center justify-between text-slate-900 font-bold pt-1 text-sm">
+                <span>Total Client Invoice</span>
+                <span className="text-[#023526] font-bold tabular-nums">
+                  ₹{booking.pricing.totalAmount.toLocaleString('en-IN')}
+                </span>
+              </div>
+
+              <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2 mt-3">
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+                  <span>Staff Compensation Pool</span>
+                  <span className="text-slate-900 font-bold font-mono tabular-nums">
+                    ₹{booking.pricing.staffPayoutTotal.toLocaleString('en-IN')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[11px] font-medium text-slate-600">
+                  <span>Per-Valet Pay Rate</span>
+                  <span className="font-mono">₹{booking.pricing.pricePerStaff.toLocaleString('en-IN')} / attendant</span>
+                </div>
+                <div className="flex items-center justify-between text-xs font-bold text-emerald-800 border-t border-slate-200/80 pt-2">
+                  <span>Platform Retained Margin</span>
+                  <span className="font-mono tabular-nums">₹{booking.pricing.platformCommission.toLocaleString('en-IN')}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          <div className="card-white p-5 space-y-4">
+            <h2 className="font-bold text-slate-900 text-[11px] uppercase tracking-wider flex items-center gap-2 border-b border-slate-100 pb-2.5">
+              <Clock className="w-3.5 h-3.5 text-[#023526]" /> Event Lifecycle & Operations Timeline
             </h2>
 
             <div className="space-y-4 text-xs">
@@ -887,102 +1115,6 @@ export default function ValetBookingDetailsView({ bookingId }: ValetBookingDetai
               </div>
             </div>
           </div>
-        </div>
-
-        {/* Right Column (1 col): Customer Profile, Financials, Admin Notes */}
-        <div className="space-y-6">
-          {/* Customer / Organizer Profile */}
-          <div className="card-white p-5 space-y-3">
-            <h3 className="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-2 border-b border-slate-100 pb-2">
-              <Users className="w-4 h-4 text-[#023526]" /> Event Host / Organizer
-            </h3>
-
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-emerald-50 text-[#023526] border border-emerald-200 flex items-center justify-center font-bold text-sm shrink-0">
-                {booking.customerName.charAt(0)}
-              </div>
-              <div className="min-w-0">
-                <h4 className="font-bold text-slate-900 text-sm truncate">{booking.customerName}</h4>
-                <span className="text-[11px] text-slate-500 block">Host / Client Account</span>
-              </div>
-            </div>
-
-            <div className="space-y-2 text-xs pt-2 border-t border-slate-100 text-slate-600">
-              <a
-                href={`tel:${booking.customerPhone}`}
-                className="flex items-center gap-2 hover:text-[#023526] transition-colors"
-              >
-                <Phone className="w-3.5 h-3.5 text-slate-400" />
-                <span className="font-medium">{booking.customerPhone}</span>
-              </a>
-
-              {booking.customerEmail && (
-                <a
-                  href={`mailto:${booking.customerEmail}`}
-                  className="flex items-center gap-2 hover:text-[#023526] transition-colors truncate"
-                  title={booking.customerEmail}
-                >
-                  <Mail className="w-3.5 h-3.5 text-slate-400" />
-                  <span className="font-medium truncate">{booking.customerEmail}</span>
-                </a>
-              )}
-            </div>
-          </div>
-
-          {/* Financial Breakdown Card */}
-          <div className="card-white p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-              <h3 className="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-2">
-                <Receipt className="w-4 h-4 text-[#023526]" /> Event Financials & Payout
-              </h3>
-              <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-                {booking.paymentStatus || 'Pending'}
-              </span>
-            </div>
-
-            <div className="space-y-2.5 text-xs">
-              <div className="flex items-center justify-between text-slate-600">
-                <span>Base Event Charge</span>
-                <span className="font-medium text-slate-900">
-                  ₹{booking.pricing.totalBaseAmount.toLocaleString('en-IN')}
-                </span>
-              </div>
-
-              {booking.pricing.tax > 0 && (
-                <div className="flex items-center justify-between text-slate-600">
-                  <span>Applicable GST / Taxes</span>
-                  <span className="font-medium text-slate-900">
-                    ₹{booking.pricing.tax.toLocaleString('en-IN')}
-                  </span>
-                </div>
-              )}
-
-              <div className="flex items-center justify-between text-slate-900 font-bold border-t border-slate-100 pt-2 text-sm">
-                <span>Total Client Invoice</span>
-                <span className="text-[#023526]">
-                  ₹{booking.pricing.totalAmount.toLocaleString('en-IN')}
-                </span>
-              </div>
-
-              <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2 mt-3">
-                <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
-                  <span>Staff Compensation Pool</span>
-                  <span className="text-slate-900 font-bold">
-                    ₹{booking.pricing.staffPayoutTotal.toLocaleString('en-IN')}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-[10.5px] text-slate-500">
-                  <span>Per-Valet Pay Rate</span>
-                  <span>₹{booking.pricing.pricePerStaff.toLocaleString('en-IN')} / attendant</span>
-                </div>
-                <div className="flex items-center justify-between text-[11px] font-semibold text-emerald-800 border-t border-slate-200/80 pt-1.5">
-                  <span>Platform Retained Margin</span>
-                  <span>₹{booking.pricing.platformCommission.toLocaleString('en-IN')}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
           {/* Internal Operations / Admin Notes */}
           {/* <div className="card-white p-5 space-y-3">
             <h3 className="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-2 border-b border-slate-100 pb-2">

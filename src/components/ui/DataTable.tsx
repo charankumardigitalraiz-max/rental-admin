@@ -216,10 +216,10 @@ export default function DataTable<T>({
   };
 
   return (
-    <div className="card-white overflow-hidden isolate">
+    <div className="overflow-hidden rounded-md border border-[#d5dce0] bg-white stat-card-surface isolate">
       {/* Table Header Bar with Search & Actions */}
       {(searchPlaceholder !== undefined || headerActions) && (
-        <div className="p-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-b border-slate-100 w-full bg-white">
+        <div className="p-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-b border-slate-200 shadow-[0_1px_2px_0_rgba(15,23,42,0.04)] w-full bg-white">
           {searchPlaceholder !== undefined && (
             <div className="relative w-full sm:w-72 shrink-0">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -228,7 +228,7 @@ export default function DataTable<T>({
                 placeholder={searchPlaceholder}
                 value={searchTerm}
                 onChange={handleSearch}
-                className="w-full pl-9.5 pr-3.5 py-2 text-xs bg-white border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-0 focus:border-slate-300 transition-all shadow-2xs"
+                className="w-full pl-9.5 pr-3.5 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 placeholder-slate-400 shadow-[0_1px_3px_0_rgba(15,23,42,0.08)] focus:outline-none focus:ring-0 focus:border-slate-300 focus:shadow-[0_1px_3px_0_rgba(15,23,42,0.08)] transition-all"
               />
             </div>
           )}
@@ -248,13 +248,13 @@ export default function DataTable<T>({
           <TableLoader message="Updating records..." className="top-[38px] z-20" />
         )}
 
-        <table className="w-full text-left text-xs border-collapse">
-          <thead className="bg-[#023526] text-white uppercase text-[10.5px] font-bold tracking-wider border-b border-[#012319] sticky top-0 z-10 shadow-xs">
+        <table className="w-full text-left text-xs text-slate-700 border-collapse">
+          <thead className="bg-slate-100 border-b border-slate-200 text-slate-700 font-bold uppercase tracking-wider text-[10.5px] sticky top-0 z-10 select-none">
             <tr>
               {columns.map((col) => (
                 <th
                   key={col.key}
-                  className={`py-3 px-4 bg-[#023526] ${col.className || ''} ${col.align === 'right'
+                  className={`py-3 px-4 font-bold bg-slate-100 ${col.className || ''} ${col.align === 'right'
                     ? 'text-right'
                     : col.align === 'center'
                       ? 'text-center'
@@ -266,7 +266,7 @@ export default function DataTable<T>({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-slate-100 text-slate-700 bg-white font-normal">
             {currentData.length === 0 ? (
               <tr>
                 <td colSpan={columns.length} className="py-12 px-4 text-center">
@@ -304,12 +304,12 @@ export default function DataTable<T>({
                 return (
                   <tr
                     key={keyExtractor(row)}
-                    className={`${customRowClass || 'hover:bg-slate-50'} transition-colors`}
+                    className={`${customRowClass || 'hover:bg-slate-50/60'} transition-colors duration-150`}
                   >
                     {columns.map((col) => (
                       <td
                         key={col.key}
-                        className={`py-3 px-4 ${col.className || ''} ${col.align === 'right'
+                        className={`py-3.5 px-4 align-middle ${col.className || ''} ${col.align === 'right'
                           ? 'text-right'
                           : col.align === 'center'
                             ? 'text-center'

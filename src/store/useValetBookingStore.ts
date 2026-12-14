@@ -167,7 +167,7 @@ interface ValetBookingStoreState {
     params?: FetchValetBookingsParams
   ) => Promise<{ success: boolean; error?: string }>;
   fetchValetBookingById: (id: string) => Promise<ValetBooking | null>;
-  fetchAvailableStaff: () => Promise<void>;
+  fetchAvailableStaff: (search?: string) => Promise<void>;
   createValetBooking: (payload: CreateValetBookingPayload) => Promise<ValetBooking | null>;
   updateValetBookingStatus: (id: string, status: ValetBookingStatus) => Promise<boolean>;
   assignStaffToBooking: (bookingId: string, staffId: string) => Promise<boolean>;
@@ -261,15 +261,19 @@ export const useValetBookingStore = create<ValetBookingStoreState>((set, get) =>
     return local;
   },
 
-  fetchAvailableStaff: async () => {
+  fetchAvailableStaff: async (search?: string) => {
     try {
-      const res = await fetch('/api/admin/valet-staff?limit=100', {
+      const q = new URLSearchParams({ limit: '50' });
+      if (search && search.trim()) {
+        q.set('search', search.trim());
+      }
+      const res = await fetch(`/api/admin/valet-staff?${q.toString()}`, {
         headers: getAuthHeaders(),
       });
       if (res.ok) {
         const json = await res.json();
         const staffRaw = json.data?.staff || json.data || [];
-        if (Array.isArray(staffRaw) && staffRaw.length > 0) {
+        if (Array.isArray(staffRaw)) {
           const mapped: ValetStaff[] = staffRaw.map((s: any) => ({
             id: s._id?.toString() || s.id || '',
             staffId: s.staffId || '',

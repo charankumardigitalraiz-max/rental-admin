@@ -76,7 +76,7 @@ export default function ChargesLimitsView() {
       {/* Top Action Bar */}
       <div className="flex items-center justify-between gap-3 bg-white p-3 sm:p-4 rounded-xl border border-slate-200/80 shadow-2xs">
         <div>
-          <h2 className="text-xs font-semibold text-slate-800 uppercase tracking-wider">
+          <h2 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
             Charges & Limits Configuration
           </h2>
         </div>

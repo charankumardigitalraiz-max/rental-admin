@@ -5,6 +5,7 @@ import { useRentalStore } from '@/store/useRentalStore';
 import { useDriverStore } from '@/store/useDriverStore';
 import Link from 'next/link';
 import DataTable, { Column } from '@/components/ui/DataTable';
+import MetricCard, { MetricCardProps } from '@/components/ui/MetricCard';
 import { Driver } from '@/types';
 import {
   Car,
@@ -182,7 +183,7 @@ export default function DriversView({ filter }: DriversViewProps = {}) {
     {
       key: 'status',
       header: 'Status',
-      className: 'min-w-[150px]',
+      className: 'w-px whitespace-nowrap',
       render: (d) => (
         <span
           className={`inline-block whitespace-nowrap px-2.5 py-1 rounded text-[10px] font-bold ${d.status === 'Approved'
@@ -201,7 +202,7 @@ export default function DriversView({ filter }: DriversViewProps = {}) {
     {
       key: 'dutyStatus',
       header: 'Duty / Availability',
-      className: 'min-w-[170px]',
+      className: 'w-px whitespace-nowrap',
       render: (d) => (
         <div className="flex items-center gap-1.5 whitespace-nowrap">
           <span
@@ -209,14 +210,14 @@ export default function DriversView({ filter }: DriversViewProps = {}) {
               }`}
           ></span>
           <span className="font-semibold text-slate-800">{d.dutyStatus}</span>
-          <span className="text-[10px] text-slate-400">({d.availability})</span>
+          {/* <span className="text-[10px] text-slate-400">({d.availability})</span> */}
         </div>
       ),
     },
     {
       key: 'subscription',
       header: 'Subscription Pass',
-      className: 'min-w-[220px]',
+      className: 'w-px whitespace-nowrap',
       render: (d) =>
         d.subscription.status !== 'None' ? (
           <div className="whitespace-nowrap">
@@ -277,10 +278,10 @@ export default function DriversView({ filter }: DriversViewProps = {}) {
         <div className="flex items-center justify-center gap-1.5">
           <Link
             href={`/admin/drivers/${d.id}`}
-            className="p-1.5 bg-primary-light hover:bg-primary text-primary hover:text-white rounded-md border border-primary/20 hover:border-primary transition-all inline-flex items-center justify-center shadow-2xs"
+            className="p-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white rounded-md border border-indigo-200 hover:border-indigo-600 transition-all inline-flex items-center justify-center shadow-2xs active:scale-95 cursor-pointer"
             title="View Driver Details"
           >
-            <Eye className="w-3.5 h-3.5" />
+            <Eye className="w-4 h-4" />
           </Link>
 
           {/* {d.status === 'Pending Approval' && (
@@ -383,314 +384,184 @@ export default function DriversView({ filter }: DriversViewProps = {}) {
     ).length;
 
   const renderTopStats = () => {
+    let cards: MetricCardProps[] = [];
+    let gridColsClass = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4';
+
     if (effectiveStatus === 'Pending Approval') {
-      return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="card-white p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-sm transition-all border border-stone-200/80 rounded-xl">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Pending Applications</span>
-              <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200/60 flex items-center justify-center text-amber-600">
-                <UserCheck className="w-4 h-4" />
-              </div>
-            </div>
-            <div>
-              <h3 className="text-2xl font-extrabold text-amber-700 tracking-tight">{pendingCount}</h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">Awaiting verification</p>
-            </div>
-          </div>
-
-          <div className="card-white p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-sm transition-all border border-stone-200/80 rounded-xl">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">DL Verified</span>
-              <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200/60 flex items-center justify-center text-emerald-600">
-                <ShieldCheck className="w-4 h-4" />
-              </div>
-            </div>
-            <div>
-              <h3 className="text-2xl font-extrabold text-emerald-700 tracking-tight">
-                {dbDrivers.filter((d) => d.verification.status === 'Verified').length}
-              </h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">Ready for final approval</p>
-            </div>
-          </div>
-
-          <div className="card-white p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-sm transition-all border border-stone-200/80 rounded-xl">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">DL Review Pending</span>
-              <div className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-200/60 flex items-center justify-center text-sky-600">
-                <Clock className="w-4 h-4" />
-              </div>
-            </div>
-            <div>
-              <h3 className="text-2xl font-extrabold text-sky-700 tracking-tight">
-                {dbDrivers.filter((d) => d.verification.status === 'Pending').length}
-              </h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">Documents under review</p>
-            </div>
-          </div>
-
-          <div className="card-white p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-sm transition-all border border-stone-200/80 rounded-xl">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Required Action</span>
-              <div className="w-8 h-8 rounded-lg bg-rose-50 border border-rose-200/60 flex items-center justify-center text-rose-600">
-                <AlertCircle className="w-4 h-4" />
-              </div>
-            </div>
-            <div>
-              <h3 className="text-2xl font-extrabold text-rose-700 tracking-tight">{pendingCount} Drivers</h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">Approve or Reject</p>
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    if (effectiveStatus === 'Approved') {
-      return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="card-white p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-sm transition-all border border-stone-200/80 rounded-xl">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Approved Fleet</span>
-              <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200/60 flex items-center justify-center text-emerald-600">
-                <ShieldCheck className="w-4 h-4" />
-              </div>
-            </div>
-            <div>
-              <h3 className="text-2xl font-extrabold text-emerald-700 tracking-tight">{approvedCount}</h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">Fully verified drivers</p>
-            </div>
-          </div>
-
-          <div className="card-white p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-sm transition-all border border-stone-200/80 rounded-xl">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Active Subscriptions</span>
-              <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200/60 flex items-center justify-center text-amber-600">
-                <Award className="w-4 h-4" />
-              </div>
-            </div>
-            <div>
-              <h3 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-                {dbDrivers.filter((d) => d.subscription?.status === 'Active').length}
-              </h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">Eligible for bookings</p>
-            </div>
-          </div>
-
-          <div className="card-white p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-sm transition-all border border-stone-200/80 rounded-xl">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Expiring Passes</span>
-              <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200/60 flex items-center justify-center text-amber-600">
-                <Clock className="w-4 h-4" />
-              </div>
-            </div>
-            <div>
-              <h3 className="text-2xl font-extrabold text-amber-700 tracking-tight">
-                {dbDrivers.filter((d) => d.subscription?.status === 'Expiring Soon').length}
-              </h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">Requires pass renewal</p>
-            </div>
-          </div>
-
-          <div className="card-white p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-sm transition-all border border-stone-200/80 rounded-xl">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Completed Trips</span>
-              <div className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200/60 flex items-center justify-center text-slate-600">
-                <CheckCircle2 className="w-4 h-4" />
-              </div>
-            </div>
-            <div>
-              <h3 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-                {dbDrivers.reduce((acc, d) => acc + (d.completedBookings || 0), 0)} Trips
-              </h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">Lifetime fulfilled</p>
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    if (effectiveStatus === 'Online') {
+      cards = [
+        {
+          label: 'Pending Applications',
+          value: pendingCount,
+          icon: UserCheck,
+          accentColor: 'amber',
+          valueColor: 'text-amber-700',
+        },
+        {
+          label: 'DL Verified',
+          value: dbDrivers.filter((d) => d.verification.status === 'Verified').length,
+          icon: ShieldCheck,
+          accentColor: 'emerald',
+          valueColor: 'text-emerald-700',
+        },
+        {
+          label: 'DL Review Pending',
+          value: dbDrivers.filter((d) => d.verification.status === 'Pending').length,
+          icon: Clock,
+          accentColor: 'sky',
+          valueColor: 'text-sky-700',
+        },
+        {
+          label: 'Required Action',
+          value: pendingCount,
+          icon: AlertCircle,
+          accentColor: 'rose',
+          valueColor: 'text-rose-700',
+        },
+      ];
+    } else if (effectiveStatus === 'Approved') {
+      cards = [
+        {
+          label: 'Approved Fleet',
+          value: approvedCount,
+          icon: ShieldCheck,
+          accentColor: 'emerald',
+          valueColor: 'text-emerald-700',
+        },
+        {
+          label: 'Active Subscriptions',
+          value: dbDrivers.filter((d) => d.subscription?.status === 'Active').length,
+          icon: Award,
+          accentColor: 'amber',
+          valueColor: 'text-slate-900',
+        },
+        {
+          label: 'Expiring Passes',
+          value: dbDrivers.filter((d) => d.subscription?.status === 'Expiring Soon').length,
+          icon: Clock,
+          accentColor: 'amber',
+          valueColor: 'text-amber-700',
+        },
+        {
+          label: 'Total Completed Trips',
+          value: dbDrivers.reduce((acc, d) => acc + (d.completedBookings || 0), 0),
+          icon: CheckCircle2,
+          accentColor: 'slate',
+          valueColor: 'text-slate-900',
+        },
+      ];
+    } else if (effectiveStatus === 'Online') {
       const avgRating =
         dbDrivers.length > 0
           ? (dbDrivers.reduce((a, b) => a + (b.rating || 5), 0) / dbDrivers.length).toFixed(1)
           : '5.0';
-      return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="card-white p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-sm transition-all border border-stone-200/80 rounded-xl">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Online Duty Fleet</span>
-              <div className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-200/60 flex items-center justify-center text-sky-600">
-                <Car className="w-4 h-4 animate-pulse" />
-              </div>
-            </div>
-            <div>
-              <h3 className="text-2xl font-extrabold text-sky-700 tracking-tight">{onlineCount}</h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">Currently active online</p>
-            </div>
-          </div>
-
-          <div className="card-white p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-sm transition-all border border-stone-200/80 rounded-xl">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Available Drivers</span>
-              <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200/60 flex items-center justify-center text-emerald-600">
-                <UserCheck className="w-4 h-4" />
-              </div>
-            </div>
-            <div>
-              <h3 className="text-2xl font-extrabold text-emerald-700 tracking-tight">
-                {dbDrivers.filter((d) => d.availability === 'Available').length}
-              </h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">Ready for immediate dispatch</p>
-            </div>
-          </div>
-
-          <div className="card-white p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-sm transition-all border border-stone-200/80 rounded-xl">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">On Trip / Busy</span>
-              <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200/60 flex items-center justify-center text-amber-600">
-                <Clock className="w-4 h-4" />
-              </div>
-            </div>
-            <div>
-              <h3 className="text-2xl font-extrabold text-amber-700 tracking-tight">
-                {dbDrivers.filter((d) => d.availability === 'Busy').length}
-              </h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">Fulfilling active booking</p>
-            </div>
-          </div>
-
-          <div className="card-white p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-sm transition-all border border-stone-200/80 rounded-xl">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Avg Duty Rating</span>
-              <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200/60 flex items-center justify-center text-amber-500">
-                <Star className="w-4 h-4 fill-amber-400" />
-              </div>
-            </div>
-            <div>
-              <h3 className="text-2xl font-extrabold text-amber-600 tracking-tight">⭐ {avgRating}</h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">Active fleet rating</p>
-            </div>
-          </div>
-        </div>
-      );
+      cards = [
+        {
+          label: 'Online Duty Fleet',
+          value: onlineCount,
+          icon: Car,
+          accentColor: 'sky',
+          iconColor: 'animate-pulse',
+          valueColor: 'text-sky-700',
+        },
+        {
+          label: 'Available Drivers',
+          value: dbDrivers.filter((d) => d.availability === 'Available').length,
+          icon: UserCheck,
+          accentColor: 'emerald',
+          valueColor: 'text-emerald-700',
+        },
+        {
+          label: 'On Trip / Busy',
+          value: dbDrivers.filter((d) => d.availability === 'Busy').length,
+          icon: Clock,
+          accentColor: 'amber',
+          valueColor: 'text-amber-700',
+        },
+        {
+          label: 'Avg Duty Rating',
+          value: avgRating,
+          icon: Star,
+          accentColor: 'amber',
+          iconColor: 'fill-amber-400',
+          valueColor: 'text-amber-600',
+        },
+      ];
+    } else if (effectiveStatus === 'Suspended' || effectiveStatus === 'Rejected') {
+      gridColsClass = 'grid grid-cols-1 sm:grid-cols-3 gap-4';
+      cards = [
+        {
+          label: 'Suspended Accounts',
+          value: dbDrivers.filter(
+            (d) => d.status === 'Suspended' || (d as any).status === 'suspended'
+          ).length,
+          icon: UserX,
+          accentColor: 'amber',
+          valueColor: 'text-amber-700',
+        },
+        {
+          label: 'Rejected Applications',
+          value: dbDrivers.filter(
+            (d) => d.status === 'Rejected' || (d as any).status === 'rejected'
+          ).length,
+          icon: AlertCircle,
+          accentColor: 'rose',
+          valueColor: 'text-rose-700',
+        },
+        {
+          label: 'Total Blocked Drivers',
+          value: suspendedCount,
+          icon: UserX,
+          accentColor: 'slate',
+          valueColor: 'text-slate-900',
+        },
+      ];
+    } else {
+      gridColsClass = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4';
+      cards = [
+        {
+          label: 'Total Fleet',
+          value: totalCount,
+          icon: Users,
+          accentColor: 'emerald',
+          valueColor: 'text-slate-900',
+        },
+        {
+          label: 'Approved',
+          value: approvedCount,
+          icon: ShieldCheck,
+          accentColor: 'emerald',
+          valueColor: 'text-emerald-700',
+        },
+        {
+          label: 'Pending',
+          value: pendingCount,
+          icon: UserCheck,
+          accentColor: 'amber',
+          valueColor: 'text-amber-700',
+        },
+        {
+          label: 'Online Duty',
+          value: onlineCount,
+          icon: Car,
+          accentColor: 'sky',
+          iconColor: 'animate-pulse',
+          valueColor: 'text-sky-700',
+        },
+        {
+          label: 'Suspended',
+          value: suspendedCount,
+          icon: UserX,
+          accentColor: 'rose',
+          valueColor: 'text-rose-700',
+        },
+      ];
     }
 
-    if (effectiveStatus === 'Suspended' || effectiveStatus === 'Rejected') {
-      return (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="card-white p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-sm transition-all border border-stone-200/80 rounded-xl">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Suspended Accounts</span>
-              <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200/60 flex items-center justify-center text-amber-600">
-                <UserX className="w-4 h-4" />
-              </div>
-            </div>
-            <div>
-              <h3 className="text-2xl font-extrabold text-amber-700 tracking-tight">
-                {dbDrivers.filter((d) => d.status === 'Suspended' || (d as any).status === 'suspended').length}
-              </h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">Temporarily blocked</p>
-            </div>
-          </div>
-
-          <div className="card-white p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-sm transition-all border border-stone-200/80 rounded-xl">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Rejected Applications</span>
-              <div className="w-8 h-8 rounded-lg bg-rose-50 border border-rose-200/60 flex items-center justify-center text-rose-600">
-                <AlertCircle className="w-4 h-4" />
-              </div>
-            </div>
-            <div>
-              <h3 className="text-2xl font-extrabold text-rose-700 tracking-tight">
-                {dbDrivers.filter((d) => d.status === 'Rejected' || (d as any).status === 'rejected').length}
-              </h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">Failed DL verification</p>
-            </div>
-          </div>
-
-          <div className="card-white p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-sm transition-all border border-stone-200/80 rounded-xl">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Blocked Drivers</span>
-              <div className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200/60 flex items-center justify-center text-slate-700">
-                <UserX className="w-4 h-4" />
-              </div>
-            </div>
-            <div>
-              <h3 className="text-2xl font-extrabold text-slate-900 tracking-tight">{suspendedCount}</h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">Not eligible for duty</p>
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    // Default 'All Drivers' Individual Cards Grid
     return (
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-        <div className="card-white p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-sm transition-all border border-stone-200/80 rounded-xl">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Fleet</span>
-            <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200/60 flex items-center justify-center text-primary">
-              <Users className="w-4 h-4" />
-            </div>
-          </div>
-          <div>
-            <h3 className="text-2xl font-extrabold text-slate-900 tracking-tight">{totalCount}</h3>
-            <p className="text-[11px] text-slate-500 mt-0.5">All registered drivers</p>
-          </div>
-        </div>
-
-        <div className="card-white p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-sm transition-all border border-stone-200/80 rounded-xl">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Approved</span>
-            <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200/60 flex items-center justify-center text-emerald-600">
-              <ShieldCheck className="w-4 h-4" />
-            </div>
-          </div>
-          <div>
-            <h3 className="text-2xl font-extrabold text-emerald-700 tracking-tight">{approvedCount}</h3>
-            <p className="text-[11px] text-slate-500 mt-0.5">Verified & active</p>
-          </div>
-        </div>
-
-        <div className="card-white p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-sm transition-all border border-stone-200/80 rounded-xl">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Pending</span>
-            <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200/60 flex items-center justify-center text-amber-600">
-              <UserCheck className="w-4 h-4" />
-            </div>
-          </div>
-          <div>
-            <h3 className="text-2xl font-extrabold text-amber-700 tracking-tight">{pendingCount}</h3>
-            <p className="text-[11px] text-slate-500 mt-0.5">Awaiting verification</p>
-          </div>
-        </div>
-
-        <div className="card-white p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-sm transition-all border border-stone-200/80 rounded-xl">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Online Duty</span>
-            <div className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-200/60 flex items-center justify-center text-sky-600">
-              <Car className="w-4 h-4 animate-pulse" />
-            </div>
-          </div>
-          <div>
-            <h3 className="text-2xl font-extrabold text-sky-700 tracking-tight">{onlineCount}</h3>
-            <p className="text-[11px] text-slate-500 mt-0.5">Ready for requests</p>
-          </div>
-        </div>
-
-        <div className="card-white p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-sm transition-all border border-stone-200/80 rounded-xl">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Suspended</span>
-            <div className="w-8 h-8 rounded-lg bg-rose-50 border border-rose-200/60 flex items-center justify-center text-rose-600">
-              <UserX className="w-4 h-4" />
-            </div>
-          </div>
-          <div>
-            <h3 className="text-2xl font-extrabold text-rose-700 tracking-tight">{suspendedCount}</h3>
-            <p className="text-[11px] text-slate-500 mt-0.5">Inactive or blocked</p>
-          </div>
-        </div>
+      <div className={gridColsClass}>
+        {cards.map((card) => (
+          <MetricCard key={card.label} {...card} />
+        ))}
       </div>
     );
   };

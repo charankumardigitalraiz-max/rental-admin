@@ -67,13 +67,13 @@ export default function Modal({
         <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white">
           <div className="flex items-center gap-3">
             {Icon && (
-              <div className="w-10 h-10 rounded-md bg-slate-50 text-primary flex items-center justify-center border border-slate-200/70 shrink-0 shadow-2xs">
-                <Icon className="w-5 h-5 text-primary" />
+              <div className="w-9 h-9 rounded-md bg-slate-50 text-primary flex items-center justify-center border border-slate-200/70 shrink-0 shadow-2xs">
+                <Icon className="w-4 h-4 text-primary" />
               </div>
             )}
             <div>
-              <h3 className="font-bold text-slate-900 text-base sm:text-lg tracking-tight leading-snug">{title}</h3>
-              {subtitle && <p className="text-xs text-slate-500 font-medium tracking-normal mt-0.5 leading-tight">{subtitle}</p>}
+              <h3 className="font-bold text-slate-900 text-sm sm:text-[15px] tracking-tight leading-snug">{title}</h3>
+              {subtitle && <p className="text-[11px] text-slate-500 font-medium tracking-normal mt-0.5 leading-tight">{subtitle}</p>}
             </div>
           </div>
 

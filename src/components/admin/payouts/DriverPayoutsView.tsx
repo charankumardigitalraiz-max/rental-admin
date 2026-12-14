@@ -3,10 +3,13 @@
 import React, { useState } from 'react';
 import { useRentalStore } from '@/store/useRentalStore';
 import DataTable, { Column } from '@/components/ui/DataTable';
+import MetricCard, { MetricCardProps } from '@/components/ui/MetricCard';
 import {
   CreditCard,
   Check,
-  Filter,
+  Clock,
+  TrendingUp,
+  Phone,
 } from 'lucide-react';
 import { DriverPayoutRecord } from '@/types';
 
@@ -31,13 +34,14 @@ export default function DriverPayoutsView() {
     {
       key: 'payoutNumber',
       header: 'Payout ID',
+      className: 'w-px whitespace-nowrap',
       render: (p) => {
         const hasClaimHold = damageClaims?.some((c) => c.driverName === p.driverOrStaffName && c.payoutHoldStatus);
         return (
-          <div>
-            <span className="font-bold text-slate-900 font-mono text-xs">{p.payoutNumber}</span>
+          <div className="whitespace-nowrap">
+            <span className="font-bold text-slate-900 font-mono text-[13px]">{p.payoutNumber}</span>
             {hasClaimHold && (
-              <span className="block text-[9px] font-extrabold text-rose-700 uppercase bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded mt-0.5 w-fit">
+              <span className="block text-[10px] font-bold text-rose-700 uppercase bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded mt-0.5 w-fit">
                 Claim Hold Active
               </span>
             )}
@@ -48,16 +52,31 @@ export default function DriverPayoutsView() {
     {
       key: 'driverOrStaffName',
       header: 'Beneficiary',
+      className: 'whitespace-nowrap',
       render: (p) => (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <img
             src={p.driverOrStaffAvatar}
             alt={p.driverOrStaffName}
-            className="w-9 h-9 rounded-full object-cover border border-slate-200"
+            className="w-9 h-9 rounded-full object-cover ring-2 ring-slate-200 shrink-0"
           />
           <div>
-            <p className="font-bold text-slate-900">{p.driverOrStaffName}</p>
-            <p className="text-[10px] text-slate-500">{p.role} • {p.driverOrStaffPhone}</p>
+            <p className="font-bold text-slate-900 text-[13px] leading-tight">{p.driverOrStaffName}</p>
+            <div className="flex items-center gap-1.5 text-xs text-slate-700 font-medium mt-0.5">
+              <span>{p.role}</span>
+              {p.driverOrStaffPhone && (
+                <>
+                  <span className="text-slate-400">•</span>
+                  <a
+                    href={`tel:${p.driverOrStaffPhone}`}
+                    className="inline-flex items-center gap-1 hover:text-emerald-700 hover:underline font-semibold transition-colors"
+                  >
+                    <Phone className="w-3 h-3 text-slate-500 shrink-0" />
+                    <span>{p.driverOrStaffPhone}</span>
+                  </a>
+                </>
+              )}
+            </div>
           </div>
         </div>
       ),
@@ -65,44 +84,54 @@ export default function DriverPayoutsView() {
     {
       key: 'period',
       header: 'Settlement Period',
+      className: 'whitespace-nowrap',
       render: (p) => (
-        <div>
-          <p className="font-semibold text-slate-800">{p.period}</p>
-          <p className="text-[10px] text-slate-400">{p.totalTripsOrEvents} trips/events</p>
+        <div className="whitespace-nowrap">
+          <p className="font-bold text-slate-900 text-xs">{p.period}</p>
+          <p className="text-[11px] text-slate-600 font-medium mt-0.5">{p.totalTripsOrEvents} trips/events</p>
         </div>
       ),
     },
     {
       key: 'grossAmount',
       header: 'Gross Revenue',
-      render: (p) => <span className="font-bold text-slate-800">₹{p.grossAmount.toLocaleString()}</span>,
+      align: 'right',
+      className: 'w-px whitespace-nowrap',
+      render: (p) => <span className="font-bold text-slate-900 text-[13px]">₹{p.grossAmount.toLocaleString('en-IN')}</span>,
     },
     {
       key: 'platformCommission',
       header: 'Deductions',
+      align: 'right',
+      className: 'w-px whitespace-nowrap',
       render: (p) => (
-        <div>
-          <p className="text-rose-600 font-medium">-₹{p.platformCommission} (Commission)</p>
-          <p className="text-[10px] text-slate-400">-₹{p.taxDeducted} (TDS)</p>
+        <div className="text-right whitespace-nowrap">
+          <p className="text-rose-700 font-semibold text-xs">-₹{p.platformCommission.toLocaleString('en-IN')} (Comm)</p>
+          <p className="text-[11px] text-slate-600 font-medium">-₹{p.taxDeducted.toLocaleString('en-IN')} (TDS)</p>
         </div>
       ),
     },
     {
       key: 'netPayout',
       header: 'Net Payout',
-      render: (p) => <span className="font-black text-emerald-800 text-sm">₹{p.netPayout.toLocaleString()}</span>,
+      align: 'right',
+      className: 'w-px whitespace-nowrap',
+      render: (p) => <span className="font-bold text-emerald-700 text-[13px]">₹{p.netPayout.toLocaleString('en-IN')}</span>,
     },
     {
       key: 'bankAccount',
       header: 'Bank Account',
-      render: (p) => <span className="text-slate-600 font-mono text-[11px]">{p.bankAccount}</span>,
+      className: 'w-px whitespace-nowrap',
+      render: (p) => <span className="text-slate-800 font-mono font-semibold text-xs whitespace-nowrap">{p.bankAccount}</span>,
     },
     {
       key: 'status',
       header: 'Status',
+      align: 'center',
+      className: 'w-px whitespace-nowrap',
       render: (p) => (
         <span
-          className={`px-2.5 py-1 rounded-full text-[10px] font-bold border ${p.status === 'Completed'
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${p.status === 'Completed'
             ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
             : p.status === 'Pending Approval'
               ? 'bg-amber-50 text-amber-800 border-amber-200'
@@ -119,18 +148,20 @@ export default function DriverPayoutsView() {
       key: 'actions',
       header: 'Action',
       align: 'right',
+      className: 'w-px whitespace-nowrap',
       render: (p) => (
-        <div>
+        <div className="whitespace-nowrap">
           {p.status === 'Pending Approval' && (
             <button
+              type="button"
               onClick={() => updatePayoutStatus(p.id, 'Completed')}
-              className="px-3 py-1.5 bg-[#023526] hover:bg-emerald-900 text-white font-bold text-[11px] rounded-lg shadow-2xs transition-colors flex items-center gap-1 ml-auto"
+              className="px-3 py-1.5 bg-[#023526] hover:bg-[#034834] text-white font-bold text-xs rounded-lg shadow-2xs transition-all flex items-center gap-1.5 ml-auto cursor-pointer active:scale-95"
             >
               <Check className="w-3.5 h-3.5" /> Approve Payout
             </button>
           )}
           {p.status === 'Completed' && (
-            <span className="text-[10px] text-slate-400 font-medium">
+            <span className="text-xs text-slate-600 font-medium">
               Paid on {p.processedDate}
             </span>
           )}
@@ -139,39 +170,45 @@ export default function DriverPayoutsView() {
     },
   ];
 
+  const totalCommissionRetention = driverPayouts.reduce((sum, p) => sum + p.platformCommission, 0);
+
+  const statCards: MetricCardProps[] = [
+    {
+      label: 'Pending Approval Volume',
+      value: `₹${pendingPayoutVolume.toLocaleString('en-IN')}`,
+      icon: Clock,
+      accentColor: 'amber',
+      valueColor: 'text-amber-700',
+      active: statusFilter === 'Pending Approval',
+      onClick: () => setStatusFilter(statusFilter === 'Pending Approval' ? 'All' : 'Pending Approval'),
+    },
+    {
+      label: 'Total Payout Disbursed',
+      value: `₹${totalPayoutVolume.toLocaleString('en-IN')}`,
+      icon: CreditCard,
+      accentColor: 'emerald',
+      valueColor: 'text-emerald-700',
+      active: statusFilter === 'Completed',
+      onClick: () => setStatusFilter(statusFilter === 'Completed' ? 'All' : 'Completed'),
+    },
+    {
+      label: 'Platform Commission Retention',
+      value: `₹${totalCommissionRetention.toLocaleString('en-IN')}`,
+      icon: TrendingUp,
+      accentColor: 'slate',
+      valueColor: 'text-slate-900',
+      active: statusFilter === 'All',
+      onClick: () => setStatusFilter('All'),
+    },
+  ];
+
   return (
-    <div className="p-2 space-y-6 max-w-7xl mx-auto">
-      {/* Unified Payout Metrics & Overview Card */}
-      <div className="bg-white p-6 rounded-xl border border-stone-200/80 shadow-xs space-y-5">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 divide-y md:divide-y-0 md:divide-x divide-slate-100">
-          <div className="pt-2 md:pt-0">
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-amber-700 block">
-              Pending Approval Volume
-            </span>
-            <div className="text-xl font-bold text-amber-700 mt-1">₹{pendingPayoutVolume.toLocaleString()}</div>
-            <p className="text-[10px] text-amber-600 font-semibold mt-1">
-              {driverPayouts.filter((p) => p.status === 'Pending Approval').length} settlement batches waiting
-            </p>
-          </div>
-
-          <div className="pt-3 md:pt-0 md:pl-4">
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-emerald-700 block">
-              Total Payout Disbursed
-            </span>
-            <div className="text-xl font-bold text-emerald-700 mt-1">₹{totalPayoutVolume.toLocaleString()}</div>
-            <p className="text-[10px] text-emerald-600 font-semibold mt-1">{completedCount} batches completed</p>
-          </div>
-
-          <div className="pt-3 md:pt-0 md:pl-4">
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 block">
-              Platform Commission Retention
-            </span>
-            <div className="text-xl font-bold text-slate-900 mt-1">
-              ₹{driverPayouts.reduce((sum, p) => sum + p.platformCommission, 0).toLocaleString()}
-            </div>
-            <p className="text-[10px] text-slate-400 mt-1">Total platform revenue cut from payouts</p>
-          </div>
-        </div>
+    <div className="space-y-6 pb-10">
+      {/* Global Stat Cards Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {statCards.map((card) => (
+          <MetricCard key={card.label} {...card} />
+        ))}
       </div>
 
       {/* Global DataTable */}
@@ -190,7 +227,7 @@ export default function DriverPayoutsView() {
               <select
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value)}
-                className="text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#023526]"
+                className="text-xs bg-white border border-slate-200 rounded-lg px-3 py-2 font-medium text-slate-800 focus:outline-none focus:border-slate-300 shadow-2xs cursor-pointer"
               >
                 <option value="All">All Roles</option>
                 <option value="Driver">Drivers</option>
@@ -203,7 +240,7 @@ export default function DriverPayoutsView() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#023526]"
+                className="text-xs bg-white border border-slate-200 rounded-lg px-3 py-2 font-medium text-slate-800 focus:outline-none focus:border-slate-300 shadow-2xs cursor-pointer"
               >
                 <option value="All">All Statuses</option>
                 <option value="Pending Approval">Pending Approval</option>

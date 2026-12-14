@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useDashboardStore } from '@/store/useDashboardStore';
 import { useToast } from '@/context/ToastContext';
 import DataTable, { Column } from '@/components/ui/DataTable';
+import MetricCard, { MetricAccentColor } from '@/components/ui/MetricCard';
 import { DriverBooking, DriverSubscription } from '@/types';
 import {
   CalendarCheck,
@@ -101,6 +102,7 @@ export default function DashboardView() {
     subtextColor?: string;
     icon: any;
     iconColor: string;
+    accentColor: MetricAccentColor;
     valueColor?: string;
     href?: string;
   }
@@ -112,9 +114,10 @@ export default function DashboardView() {
       label: 'Total Bookings',
       value: totalBookings,
       subtext: `${totalDriverBookings} Driver • ${totalDtoDBookings} D-to-D • ${totalValetBookings} Valet`,
-      subtextColor: 'text-emerald-800 font-semibold',
+      subtextColor: 'text-emerald-700 font-medium',
       icon: CalendarCheck,
-      iconColor: 'text-primary',
+      iconColor: 'text-emerald-700',
+      accentColor: 'emerald',
       valueColor: 'text-slate-900',
       href: '/admin/driver-bookings',
     },
@@ -123,9 +126,10 @@ export default function DashboardView() {
       label: 'Driver Bookings',
       value: totalDriverBookings,
       subtext: `${localDriverBookings} Local • ${outstationDriverBookings} Outstation`,
-      subtextColor: 'text-emerald-600 font-semibold',
+      subtextColor: 'text-blue-700 font-medium',
       icon: Car,
-      iconColor: 'text-emerald-600',
+      iconColor: 'text-blue-700',
+      accentColor: 'blue',
       valueColor: 'text-slate-900',
       href: '/admin/driver-bookings',
     },
@@ -134,9 +138,10 @@ export default function DashboardView() {
       label: 'Driver To Driver Bookings',
       value: totalDtoDBookings,
       subtext: `${activeDtoDBookings} Active • ${completedDtoDBookings} Completed`,
-      subtextColor: 'text-sky-600 font-semibold',
+      subtextColor: 'text-sky-700 font-medium',
       icon: Users,
-      iconColor: 'text-sky-600',
+      iconColor: 'text-sky-700',
+      accentColor: 'sky',
       valueColor: 'text-slate-900',
       href: '/admin/d-to-d-bookings',
     },
@@ -145,9 +150,10 @@ export default function DashboardView() {
       label: 'Valet Bookings',
       value: totalValetBookings,
       subtext: `${completedValetBookings} Completed • ${assignedValetStaffCount} Assigned`,
-      subtextColor: 'text-purple-600 font-semibold',
+      subtextColor: 'text-purple-700 font-medium',
       icon: Building2,
-      iconColor: 'text-purple-600',
+      iconColor: 'text-purple-700',
+      accentColor: 'purple',
       valueColor: 'text-slate-900',
       href: '/admin/valet-bookings',
     },
@@ -161,7 +167,8 @@ export default function DashboardView() {
       value: `₹${totalBookingCollection.toLocaleString('en-IN')}`,
       subtext: ``,
       icon: DollarSign,
-      iconColor: 'text-indigo-600',
+      iconColor: 'text-indigo-700',
+      accentColor: 'indigo',
       valueColor: 'text-slate-900',
       href: '/admin/transactions',
     },
@@ -171,7 +178,8 @@ export default function DashboardView() {
       value: `₹${totalDriverBookingCollection.toLocaleString('en-IN')}`,
       subtext: ``,
       icon: Car,
-      iconColor: 'text-emerald-600',
+      iconColor: 'text-emerald-700',
+      accentColor: 'emerald',
       valueColor: 'text-slate-900',
       href: '/admin/driver-bookings',
     },
@@ -181,7 +189,8 @@ export default function DashboardView() {
       value: `₹${totalValetBookingCollection.toLocaleString('en-IN')}`,
       subtext: ``,
       icon: Building2,
-      iconColor: 'text-purple-600',
+      iconColor: 'text-purple-700',
+      accentColor: 'purple',
       valueColor: 'text-slate-900',
       href: '/admin/valet-bookings',
     },
@@ -191,8 +200,9 @@ export default function DashboardView() {
       value: `₹${totalPlatformCommission.toLocaleString('en-IN')}`,
       subtext: '',
       icon: TrendingUp,
-      iconColor: 'text-emerald-600',
-      valueColor: 'text-emerald-600',
+      iconColor: 'text-emerald-700',
+      accentColor: 'emerald',
+      valueColor: 'text-emerald-700',
       href: '/admin/transactions',
     },
   ];
@@ -205,8 +215,9 @@ export default function DashboardView() {
       value: availableDriversCount,
       subtext: ``,
       icon: Car,
-      iconColor: 'text-amber-600',
-      valueColor: 'text-amber-600',
+      iconColor: 'text-amber-700',
+      accentColor: 'amber',
+      valueColor: 'text-amber-700',
       href: '/admin/drivers',
     },
     {
@@ -215,28 +226,31 @@ export default function DashboardView() {
       value: assignedValetStaffCount,
       subtext: ``,
       icon: Building2,
-      iconColor: 'text-purple-600',
-      valueColor: 'text-purple-600',
+      iconColor: 'text-purple-700',
+      accentColor: 'purple',
+      valueColor: 'text-purple-700',
       href: '/admin/valet-staff',
     },
     {
       id: 'active-trips',
       label: 'Active Driver Trips',
-      value: `${activeDriverTrips} Trips`,
+      value: activeDriverTrips,
       subtext: ``,
       icon: Radio,
-      iconColor: 'text-emerald-600 animate-pulse',
-      valueColor: 'text-emerald-600',
+      iconColor: 'text-emerald-700 animate-pulse',
+      accentColor: 'emerald',
+      valueColor: 'text-emerald-700',
       href: '/admin/live-operations',
     },
     {
       id: 'active-valet-bookings',
       label: 'Active Valet Bookings',
-      value: `${activeValetBookings} Running`,
+      value: activeValetBookings,
       subtext: ``,
       icon: Building2,
-      iconColor: 'text-purple-600 animate-pulse',
-      valueColor: 'text-purple-600',
+      iconColor: 'text-purple-700 animate-pulse',
+      accentColor: 'purple',
+      valueColor: 'text-purple-700',
       href: '/admin/valet-bookings',
     },
   ];
@@ -431,40 +445,21 @@ export default function DashboardView() {
     );
   }
 
-  const renderMetricCard = (stat: MetricCardItem) => {
-    const Icon = stat.icon;
-    const CardContent = (
-      <div className="card-white p-4 flex flex-col justify-between h-full transition-all hover:shadow-md hover:border-slate-300 cursor-pointer group">
-        <div className="flex items-start justify-between gap-3">
-          <span className={`text-xs font-medium leading-tight group-hover:text-slate-700 transition-colors ${stat.labelColor || 'text-slate-500'}`}>
-            {stat.label}
-          </span>
-          <div className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-            <Icon className={`w-4 h-4 ${stat.iconColor}`} />
-          </div>
-        </div>
-        <div className="mt-2.5">
-          <h3 className={`text-xl sm:text-[22px] font-semibold tracking-tight ${stat.valueColor || 'text-slate-900'}`}>
-            {stat.value}
-          </h3>
-          {stat.subtext ? (
-            <p className={`text-[11px] mt-1 font-medium ${stat.subtextColor || 'text-slate-500'} line-clamp-1`}>
-              {stat.subtext}
-            </p>
-          ) : null}
-        </div>
-      </div>
-    );
-
-    if (stat.href) {
-      return (
-        <Link key={stat.id} href={stat.href} className="block group">
-          {CardContent}
-        </Link>
-      );
-    }
-    return <div key={stat.id}>{CardContent}</div>;
-  };
+  const renderMetricCard = (stat: MetricCardItem) => (
+    <MetricCard
+      key={stat.id}
+      id={stat.id}
+      label={stat.label}
+      value={stat.value}
+      subtext={stat.subtext}
+      subtextColor={stat.subtextColor}
+      valueColor={stat.valueColor}
+      icon={stat.icon}
+      iconColor={stat.iconColor}
+      accentColor={stat.accentColor}
+      href={stat.href}
+    />
+  );
 
   return (
     <div className="space-y-9 sm:space-y-10 pb-10 relative">

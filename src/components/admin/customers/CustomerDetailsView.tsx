@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import DataTable, { Column } from '@/components/ui/DataTable';
+import MetricCard, { MetricCardProps } from '@/components/ui/MetricCard';
 import { DriverBooking, Transaction, RefundRecord } from '@/types';
 import {
   ArrowLeft,
@@ -251,12 +252,13 @@ export default function CustomerDetailsView({ customerId }: CustomerDetailsViewP
     {
       key: 'bookingNumber',
       header: 'Booking Ref',
+      className: 'w-px whitespace-nowrap',
       render: (b) => {
         const linkUrl = b.detailsUrl || (b.bookingType === 'Valet' || b.bookingNumber?.startsWith('VLT') ? `/admin/valet-bookings/${b.id}` : `/admin/driver-bookings/${b.id}`);
         return (
           <Link
             href={linkUrl}
-            className="font-mono font-bold text-slate-900 hover:text-emerald-700 hover:underline text-left inline-block"
+            className="font-mono font-bold text-slate-900 hover:text-emerald-700 hover:underline text-[13px] inline-block whitespace-nowrap transition-colors"
           >
             {b.bookingNumber}
           </Link>
@@ -264,21 +266,12 @@ export default function CustomerDetailsView({ customerId }: CustomerDetailsViewP
       },
     },
     {
-      key: 'bookingDate',
-      header: 'Date & Time',
-      render: (b) => (
-        <div className="text-slate-600 text-[11px]">
-          <div>{b.bookingDate}</div>
-          <div className="text-[10px] text-slate-400 font-mono">{b.bookingTime}</div>
-        </div>
-      ),
-    },
-    {
       key: 'bookingType',
       header: 'Service Type',
+      className: 'min-w-[150px] whitespace-nowrap',
       render: (b) => (
         <span
-          className={`px-2 py-0.5 rounded text-[10px] font-bold border ${b.bookingType === 'Valet'
+          className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${b.bookingType === 'Valet'
             ? 'bg-amber-50 text-amber-800 border-amber-200'
             : b.bookingType === 'Outstation'
               ? 'bg-sky-50 text-sky-800 border-sky-200'
@@ -293,12 +286,12 @@ export default function CustomerDetailsView({ customerId }: CustomerDetailsViewP
       key: 'pickupLocation',
       header: 'Pickup / Location',
       render: (b) => (
-        <div className="max-w-[220px]">
+        <div className="max-w-[230px]">
           <div className="text-slate-900 font-semibold text-xs truncate flex items-center gap-1.5" title={`Pickup: ${b.pickupLocation}`}>
             <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
             <span className="truncate">{b.pickupLocation}</span>
           </div>
-          <div className="text-slate-500 text-[11px] truncate flex items-center gap-1.5 mt-0.5" title={`Details: ${b.destinationLocation}`}>
+          <div className="text-slate-600 font-medium text-xs truncate flex items-center gap-1.5 mt-0.5" title={`Details: ${b.destinationLocation}`}>
             <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
             <span className="truncate">{b.destinationLocation}</span>
           </div>
@@ -308,32 +301,55 @@ export default function CustomerDetailsView({ customerId }: CustomerDetailsViewP
     {
       key: 'vehicleInfo',
       header: 'Vehicle / Event',
+      className: 'w-px whitespace-nowrap',
       render: (b) => (
-        <div className="text-slate-700">
-          <span className="font-semibold block truncate max-w-[150px]">{b.vehicleInfo.model}</span>
-          <span className="text-[10px] text-slate-400 font-mono">{b.vehicleInfo.plateNumber}</span>
+        <div className="whitespace-nowrap">
+          <span className="font-bold text-slate-900 text-xs block truncate max-w-[160px]">{b.vehicleInfo.model}</span>
+          <span className="text-[11px] text-slate-600 font-semibold font-mono">{b.vehicleInfo.plateNumber}</span>
         </div>
       ),
     },
     {
       key: 'driverName',
       header: 'Assigned Driver / Staff',
+      className: 'w-px whitespace-nowrap',
       render: (b) =>
         b.driverName ? (
-          <div>
-            <span className="font-bold text-slate-900 block truncate max-w-[130px]">{b.driverName}</span>
-            {b.driverPhone && <span className="text-[10px] text-slate-400">{b.driverPhone}</span>}
+          <div className="whitespace-nowrap">
+            <span className="font-bold text-slate-900 text-xs block truncate max-w-[150px]">{b.driverName}</span>
+            {b.driverPhone && (
+              <a
+                href={`tel:${b.driverPhone}`}
+                className="text-xs text-slate-700 hover:text-emerald-700 hover:underline font-medium inline-flex items-center gap-1 mt-0.5 transition-colors"
+              >
+                <Phone className="w-3 h-3 text-slate-500 shrink-0" />
+                <span>{b.driverPhone}</span>
+              </a>
+            )}
           </div>
         ) : (
-          <span className="text-slate-400 text-[11px] italic">Unassigned</span>
+          <span className="text-slate-500 text-xs font-medium italic">Unassigned</span>
         ),
     },
+    {
+      key: 'bookingDate',
+      header: 'Date & Time',
+      className: 'min-w-[145px] whitespace-nowrap',
+      render: (b) => (
+        <div className="whitespace-nowrap">
+          <div className="text-xs font-semibold text-slate-900">{b.bookingDate}</div>
+          <div className="text-xs text-slate-700 font-semibold font-mono mt-0.5">{b.bookingTime}</div>
+        </div>
+      ),
+    },
+
     {
       key: 'amount',
       header: 'Amount (₹)',
       align: 'right',
+      className: 'w-px whitespace-nowrap',
       render: (b) => (
-        <span className="font-bold text-slate-900">
+        <span className="font-bold text-slate-900 text-[13px] whitespace-nowrap">
           ₹{(b.pricing?.totalCustomerAmount || b.totalAmount || 0).toLocaleString('en-IN')}
         </span>
       ),
@@ -342,35 +358,37 @@ export default function CustomerDetailsView({ customerId }: CustomerDetailsViewP
       key: 'status',
       header: 'Status',
       align: 'center',
+      className: 'w-px whitespace-nowrap',
       render: (b) => (
-        <div className="min-w-[110px] text-center">
-          <span
-            className={`px-3 py-1 rounded text-[10px] font-bold inline-block min-w-[80px] ${b.status === 'Completed'
-              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-              : b.status === 'Cancelled'
-                ? 'bg-rose-50 text-rose-800 border border-rose-200'
-                : 'bg-sky-50 text-sky-800 border border-sky-200'
-              }`}
-          >
-            {b.status}
-          </span>
-        </div>
+        <span
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${b.status === 'Completed'
+            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+            : b.status === 'Cancelled'
+              ? 'bg-rose-50 text-rose-800 border-rose-200'
+              : 'bg-sky-50 text-sky-800 border-sky-200'
+            }`}
+        >
+          {b.status}
+        </span>
       ),
     },
     {
       key: 'actions',
       header: 'Action',
-      align: 'right',
+      align: 'center',
+      className: 'w-px whitespace-nowrap',
       render: (b) => {
         const linkUrl = b.detailsUrl || (b.bookingType === 'Valet' || b.bookingNumber?.startsWith('VLT') ? `/admin/valet-bookings/${b.id}` : `/admin/driver-bookings/${b.id}`);
         return (
-          <Link
-            href={linkUrl}
-            className="px-2.5 py-1 text-[11px] font-bold text-white bg-primary hover:bg-emerald-800 border border-emerald-900 rounded-md transition-colors flex items-center gap-1 ml-auto w-fit"
-            title="View Booking Details"
-          >
-            <Eye className="w-3 h-3" />
-          </Link>
+          <div className="flex justify-center">
+            <Link
+              href={linkUrl}
+              className="p-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white rounded-md border border-indigo-200 hover:border-indigo-600 transition-all inline-flex items-center justify-center shadow-2xs active:scale-95 cursor-pointer"
+              title="View Booking Details"
+            >
+              <Eye className="w-4 h-4" />
+            </Link>
+          </div>
         );
       },
     },
@@ -380,53 +398,66 @@ export default function CustomerDetailsView({ customerId }: CustomerDetailsViewP
     {
       key: 'transactionId',
       header: 'Txn ID',
-      render: (t) => <span className="font-mono font-bold text-slate-900">{t.transactionId}</span>,
+      className: 'w-px whitespace-nowrap',
+      render: (t) => (
+        <Link
+          href={`/admin/transactions/${t.id}`}
+          className="font-mono font-bold text-slate-900 hover:text-emerald-700 hover:underline text-[13px] whitespace-nowrap transition-colors"
+        >
+          {t.transactionId}
+        </Link>
+      ),
     },
     {
       key: 'date',
       header: 'Date',
-      render: (t) => <span className="text-slate-500 text-[11px]">{t.date}</span>,
+      className: 'w-px whitespace-nowrap',
+      render: (t) => <span className="text-slate-700 text-xs font-semibold whitespace-nowrap">{t.date}</span>,
     },
     {
       key: 'method',
       header: 'Method',
-      render: (t) => <span className="font-semibold text-slate-700">{t.method}</span>,
+      className: 'whitespace-nowrap',
+      render: (t) => <span className="font-bold text-slate-900 text-xs">{t.method}</span>,
     },
     {
       key: 'amount',
       header: 'Amount',
       align: 'right',
-      render: (t) => <span className="font-bold text-slate-900">₹{t.amount.toLocaleString('en-IN')}</span>,
+      className: 'w-px whitespace-nowrap',
+      render: (t) => <span className="font-bold text-slate-900 text-[13px]">₹{t.amount.toLocaleString('en-IN')}</span>,
     },
     {
       key: 'status',
       header: 'Status',
       align: 'center',
+      className: 'w-px whitespace-nowrap',
       render: (t) => (
-        <div className="min-w-[110px] text-center">
-          <span
-            className={`px-3 py-1 rounded text-[10px] font-bold inline-block min-w-[80px] ${t.status === 'Success'
-              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-              : 'bg-amber-50 text-amber-800 border border-amber-200'
-              }`}
-          >
-            {t.status}
-          </span>
-        </div>
+        <span
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${t.status === 'Success'
+            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+            : 'bg-amber-50 text-amber-800 border-amber-200'
+            }`}
+        >
+          {t.status}
+        </span>
       ),
     },
     {
       key: 'actions',
       header: 'Action',
-      align: 'right',
+      align: 'center',
+      className: 'w-px whitespace-nowrap',
       render: (t) => (
-        <Link
-          href={`/admin/transactions/${t.id}`}
-          className="px-2.5 py-1 text-[11px] font-bold text-white bg-primary hover:bg-emerald-100 border border-emerald-200 rounded-md transition-colors flex items-center gap-1 ml-auto w-fit"
-          title="View Transaction Details"
-        >
-          <Eye className="w-3 h-3" />
-        </Link>
+        <div className="flex justify-center">
+          <Link
+            href={`/admin/transactions/${t.id}`}
+            className="p-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white rounded-md border border-indigo-200 hover:border-indigo-600 transition-all inline-flex items-center justify-center shadow-2xs active:scale-95 cursor-pointer"
+            title="View Transaction Details"
+          >
+            <Eye className="w-4 h-4" />
+          </Link>
+        </div>
       ),
     },
   ];
@@ -435,14 +466,15 @@ export default function CustomerDetailsView({ customerId }: CustomerDetailsViewP
     {
       key: 'bookingId',
       header: 'Booking Ref',
-      render: (r) => <span className="font-mono font-bold text-slate-900">{r.bookingId}</span>,
+      className: 'w-px whitespace-nowrap',
+      render: (r) => <span className="font-mono font-bold text-slate-900 text-[13px]">{r.bookingId}</span>,
     },
     {
       key: 'reason',
       header: 'Reason',
       render: (r) => (
-        <span className="text-slate-600 truncate max-w-[160px] block" title={r.reason}>
-          "{r.reason}"
+        <span className="text-slate-700 text-xs font-medium truncate max-w-[240px] block" title={r.reason}>
+          &quot;{r.reason}&quot;
         </span>
       ),
     },
@@ -450,24 +482,55 @@ export default function CustomerDetailsView({ customerId }: CustomerDetailsViewP
       key: 'refundAmount',
       header: 'Refund Amount',
       align: 'right',
-      render: (r) => <span className="font-bold text-rose-700">₹{r.refundAmount.toLocaleString('en-IN')}</span>,
+      className: 'w-px whitespace-nowrap',
+      render: (r) => <span className="font-bold text-rose-700 text-[13px]">₹{r.refundAmount.toLocaleString('en-IN')}</span>,
     },
     {
       key: 'status',
       header: 'Status',
       align: 'center',
+      className: 'w-px whitespace-nowrap',
       render: (r) => (
-        <div className="min-w-[110px] text-center">
-          <span
-            className={`px-3 py-1 rounded text-[10px] font-bold inline-block min-w-[80px] ${r.status === 'Completed' || r.status === 'Approved'
-              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-              : 'bg-rose-50 text-rose-800 border border-rose-200'
-              }`}
-          >
-            {r.status}
-          </span>
-        </div>
+        <span
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${r.status === 'Completed' || r.status === 'Approved'
+            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+            : 'bg-rose-50 text-rose-800 border-rose-200'
+            }`}
+        >
+          {r.status}
+        </span>
       ),
+    },
+  ];
+
+  const summaryStats: MetricCardProps[] = [
+    {
+      label: 'Total Bookings',
+      value: totalBookingsCount,
+      icon: CalendarCheck,
+      accentColor: 'emerald',
+      valueColor: 'text-slate-900',
+    },
+    {
+      label: 'Completed Trips',
+      value: completedTripsCount,
+      icon: Check,
+      accentColor: 'emerald',
+      valueColor: 'text-emerald-700',
+    },
+    {
+      label: 'Cancelled Trips',
+      value: cancelledTripsCount,
+      icon: Ban,
+      accentColor: 'rose',
+      valueColor: 'text-rose-700',
+    },
+    {
+      label: 'Total Spent',
+      value: `₹${(totalSpentAmount || 0).toLocaleString('en-IN')}`,
+      icon: Receipt,
+      accentColor: 'sky',
+      valueColor: 'text-slate-900',
     },
   ];
 
@@ -497,20 +560,20 @@ export default function CustomerDetailsView({ customerId }: CustomerDetailsViewP
   );
 
   return (
-    <div className="space-y-4 pb-10 max-w-7xl mx-auto">
+    <div className="space-y-5 pb-10">
       {/* Top Header Navigation & Status Card */}
-      <div className="card-white p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+      <div className="card-white p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <button
             onClick={() => router.back()}
-            className="text-xs font-bold text-slate-700 hover:text-slate-900 flex items-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200/90 px-3 py-1.5 rounded-lg shadow-2xs transition-all cursor-pointer active:scale-98"
+            className="text-xs font-bold text-slate-700 hover:text-slate-900 flex items-center gap-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg shadow-2xs transition-all cursor-pointer active:scale-98"
           >
             <ArrowLeft className="w-4 h-4 text-slate-500" />
             <span>Back</span>
           </button>
           <div className="h-6 w-px bg-slate-200" />
           <div>
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight font-mono leading-none">
+            <h2 className="text-base font-bold text-slate-900 tracking-tight font-mono leading-none">
               {customer.custId || customer.id}
             </h2>
             <span className="text-[11px] text-slate-500 font-medium mt-0.5 block">
@@ -519,25 +582,30 @@ export default function CustomerDetailsView({ customerId }: CustomerDetailsViewP
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 ml-auto sm:ml-0">
-          <span
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 shadow-2xs border ${customer.status === 'Active'
-              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-              : 'bg-rose-50 text-rose-800 border-rose-200'
-              }`}
-          >
+        <div className="flex flex-wrap items-center gap-2 ml-auto sm:ml-0">
+          <div className="flex items-center gap-1.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Status:
+            </span>
             <span
-              className={`w-1.5 h-1.5 rounded-full ${customer.status === 'Active' ? 'bg-emerald-500' : 'bg-rose-500'
+              className={`px-3 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1.5 border ${customer.status === 'Active'
+                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                : 'bg-rose-50 text-rose-800 border-rose-200'
                 }`}
-            />
-            {customer.status}
-          </span>
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${customer.status === 'Active' ? 'bg-emerald-500' : 'bg-rose-500'
+                  }`}
+              />
+              {customer.status}
+            </span>
+          </div>
 
           <button
             onClick={() => toggleCustomerStatus(customer.id)}
-            className={`px-3 py-1.5 text-xs font-bold rounded-lg flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-98 ${customer.status === 'Active'
-              ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'
-              : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs'
+            className={`px-3.5 py-1.5 text-xs font-bold text-white rounded-lg flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-98 ${customer.status === 'Active'
+              ? 'bg-rose-600 hover:bg-rose-700'
+              : 'bg-emerald-600 hover:bg-emerald-700'
               }`}
           >
             {customer.status === 'Active' ? (
@@ -550,37 +618,36 @@ export default function CustomerDetailsView({ customerId }: CustomerDetailsViewP
               </>
             )}
           </button>
-
-          {/* <button
-            onClick={() => setShowDeleteModal(true)}
-            className="px-3 py-1.5 text-xs font-bold rounded-lg flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white shadow-2xs transition-all cursor-pointer active:scale-98"
-          >
-            <Trash2 className="w-3.5 h-3.5" /> Delete
-          </button> */}
         </div>
       </div>
 
       {/* Customer Personal & Contact Header Card */}
-      <div className="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 transition-all">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+      <div className="card-white p-5 sm:p-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
           <div className="relative shrink-0">
             <img
               src={customer.avatar}
               alt={customer.name}
-              className="w-20 h-20 rounded-full object-cover ring-4 ring-slate-100 shadow-sm border border-slate-200/80"
+              className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover ring-2 ring-slate-200 shadow-xs"
             />
             <span
-              className={`absolute -bottom-0.5 -right-0.5 w-4.5 h-4.5 rounded-full border-2 border-white shadow-xs ${customer.status === 'Active' ? 'bg-emerald-500' : 'bg-rose-500'
+              className={`absolute bottom-0.5 right-0.5 sm:bottom-1 sm:right-1 w-5 h-5 rounded-full ring-2 ring-white shadow-sm flex items-center justify-center ${customer.status === 'Active' ? 'bg-emerald-500' : 'bg-rose-500'
                 }`}
               title={`Account Status: ${customer.status}`}
-            />
+            >
+              {customer.status === 'Active' ? (
+                <Check className="w-3 h-3 text-white stroke-[3]" />
+              ) : (
+                <Ban className="w-2.5 h-2.5 text-white stroke-[2.5]" />
+              )}
+            </span>
           </div>
 
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 tracking-tight">{customer.name}</h2>
+              <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">{customer.name}</h1>
               {customer.currentBooking && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-sky-50 text-sky-700 border border-sky-200 shadow-2xs">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-sky-50 text-sky-700 border border-sky-200">
                   <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse" />
                   On Active Trip: {customer.currentBooking}
                 </span>
@@ -589,149 +656,89 @@ export default function CustomerDetailsView({ customerId }: CustomerDetailsViewP
                 type="button"
                 onClick={handleCopyId}
                 title="Click to copy Customer ID"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200/90 text-slate-700 hover:text-slate-900 transition-all cursor-pointer group shadow-2xs active:scale-95"
+                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-800 transition-colors cursor-pointer"
               >
-                <span className="text-[10px] font-sans font-extrabold uppercase tracking-wider text-slate-400 group-hover:text-slate-500">
-                  ID :
-                </span>
-                <span className="text-xs font-mono font-bold text-slate-800">
+                <span className="text-[11px] font-mono font-bold">
                   {customer.custId || customer.id}
                 </span>
                 {isCopied ? (
                   <Check className="w-3 h-3 text-emerald-600" />
                 ) : (
-                  <Copy className="w-3 h-3 text-slate-400 group-hover:text-slate-600 transition-colors" />
+                  <Copy className="w-3 h-3 text-slate-500" />
                 )}
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-              {/* Phone Pill */}
-              <button
-                type="button"
-                onClick={handlePhoneClick}
-                title="Click to copy phone number"
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200/90 text-slate-700 hover:text-slate-900 shadow-2xs hover:shadow-xs transition-all cursor-pointer group active:scale-98"
-              >
-                <Phone className="w-3.5 h-3.5 text-emerald-600 group-hover:scale-110 transition-transform shrink-0" />
-                <span className="font-semibold text-slate-800">{customer.phone || 'No phone'}</span>
-              </button>
-
-              {/* Email Pill with Gmail shortcut */}
-              <div className="inline-flex items-center rounded-lg bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs transition-all divide-x divide-slate-200">
-                <button
-                  type="button"
-                  onClick={handleEmailClick}
-                  title="Click to copy email address"
-                  className="inline-flex items-center gap-2 px-3 py-1.5 hover:bg-slate-50 text-slate-700 hover:text-slate-900 transition-all cursor-pointer group rounded-l-lg active:scale-98"
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-700">
+              {customer.phone ? (
+                <a
+                  href={`tel:${customer.phone}`}
+                  className="inline-flex items-center gap-1.5 font-semibold text-slate-800 hover:text-emerald-700 hover:underline transition-colors"
                 >
-                  <Mail className="w-3.5 h-3.5 text-sky-600 group-hover:scale-110 transition-transform shrink-0" />
-                  <span className="font-semibold text-slate-800 truncate max-w-[190px] sm:max-w-[240px]">
-                    {customer.email || 'No email'}
-                  </span>
-                </button>
-                {customer.email && (
-                  <a
-                    href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(customer.email)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title="Open compose in Gmail"
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 hover:bg-sky-50 text-sky-700 hover:text-sky-800 transition-colors font-bold text-[11px] cursor-pointer rounded-r-lg"
-                  >
-                    <span>Gmail</span>
-                    <ExternalLink className="w-3 h-3 text-sky-500" />
-                  </a>
-                )}
-              </div>
+                  <Phone className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                  <span>{customer.phone}</span>
+                </a>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 text-slate-500 font-medium">
+                  <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  No phone
+                </span>
+              )}
 
-              {/* Location Pill */}
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200/90 text-slate-700 shadow-2xs hover:shadow-xs transition-all group">
-                <MapPin className="w-3.5 h-3.5 text-amber-600 group-hover:scale-110 transition-transform shrink-0" />
-                <span
-                  onClick={handleAddressClick}
-                  title={customer.address ? `${customer.address} (Click to copy)` : 'No address provided'}
-                  className="font-semibold text-slate-800 hover:text-slate-900 transition-colors cursor-pointer truncate max-w-[180px] sm:max-w-[260px]"
+              {customer.email ? (
+                <a
+                  href={`mailto:${customer.email}`}
+                  className="inline-flex items-center gap-1.5 font-semibold text-slate-800 hover:text-emerald-700 hover:underline transition-colors"
                 >
+                  <Mail className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                  <span className="truncate max-w-[240px]">{customer.email}</span>
+                </a>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 text-slate-500 font-medium">
+                  <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  No email
+                </span>
+              )}
+
+              <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
+                <MapPin className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                <span className="truncate max-w-[260px]" title={customer.address}>
                   {customer.address || 'No address provided'}
                 </span>
-                {customer.address && (
-                  <a
-                    href={`https://maps.google.com/?q=${encodeURIComponent(customer.address)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title="Open address in Google Maps"
-                    className="text-slate-400 hover:text-amber-600 transition-transform hover:scale-110 shrink-0"
-                  >
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                )}
-              </div>
+              </span>
             </div>
           </div>
         </div>
 
-        {/* Header Right Metric Summary Cards */}
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full lg:w-auto">
-          {/* Joined Date Card */}
-          <div className="flex items-center gap-3.5 px-4 py-3 bg-slate-50/70 hover:bg-slate-50 border border-slate-200/80 rounded-xl min-w-[140px] flex-1 sm:flex-initial transition-all shadow-2xs">
-            <div className="w-10 h-10 rounded-xl bg-white border border-slate-200/90 shadow-2xs text-slate-600 flex items-center justify-center shrink-0">
-              <CalendarCheck className="w-5 h-5 text-slate-600" />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider leading-none">
-                Joined Date
-              </span>
-              <span className="text-sm font-bold text-slate-900 leading-tight pt-1">
-                {customer.joinedDate || 'N/A'}
-              </span>
-            </div>
+        {/* Header Right Summary */}
+        <div className="flex items-center gap-6 pt-3 lg:pt-0 border-t lg:border-t-0 lg:border-l border-slate-100 lg:pl-6 w-full lg:w-auto">
+          <div>
+            <span className="text-[10.5px] font-bold text-slate-600 uppercase tracking-wider block">
+              Joined Date
+            </span>
+            <span className="text-sm font-bold text-slate-900 mt-0.5 block">
+              {customer.joinedDate || 'N/A'}
+            </span>
           </div>
 
-          {/* Total Spent Card */}
-          <div className="flex items-center gap-3.5 px-4 py-3 bg-slate-50/70 hover:bg-slate-50 border border-slate-200/80 rounded-xl min-w-[160px] flex-1 sm:flex-initial transition-all shadow-2xs">
-            <div className="w-10 h-10 rounded-xl bg-white border border-slate-200/90 shadow-2xs text-emerald-600 flex items-center justify-center shrink-0">
-              <Receipt className="w-5 h-5 text-emerald-600" />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider leading-none">
-                Total Spent
-              </span>
-              <span className="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight leading-tight pt-1 flex items-baseline gap-0.5">
-                <span className="text-xs font-bold text-emerald-600">₹</span>
-                {(totalSpentAmount || 0).toLocaleString('en-IN')}
-              </span>
-            </div>
+          <div className="h-8 w-px bg-slate-200" />
+
+          <div>
+            <span className="text-[10.5px] font-bold text-slate-600 uppercase tracking-wider block">
+              Member Status
+            </span>
+            <span className={`text-sm font-bold mt-0.5 block ${customer.status === 'Active' ? 'text-emerald-700' : 'text-rose-700'}`}>
+              {customer.status}
+            </span>
           </div>
         </div>
       </div>
 
-      {/* Customer Performance Summary - Individual Cards */}
+      {/* Customer Performance Summary - Global MetricCards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="card-white p-4 space-y-1">
-          <span className="text-xs font-semibold text-slate-500 block">Total Bookings</span>
-          <div className="text-2xl font-bold text-slate-900 tracking-tight">{totalBookingsCount}</div>
-          <p className="text-xs text-slate-400 font-medium">{driverTripsCount} Driver · {valetTripsCount} Valet</p>
-        </div>
-
-        <div className="card-white p-4 space-y-1">
-          <span className="text-xs font-semibold text-slate-500 block">Completed Trips</span>
-          <div className="text-2xl font-bold text-emerald-600 tracking-tight">{completedTripsCount}</div>
-          <p className="text-xs text-slate-400 font-medium">Successfully fulfilled</p>
-        </div>
-
-        <div className="card-white p-4 space-y-1">
-          <span className="text-xs font-semibold text-slate-500 block">Cancelled Trips</span>
-          <div className="text-2xl font-bold text-rose-600 tracking-tight">{cancelledTripsCount}</div>
-          <p className="text-xs text-slate-400 font-medium">Cancelled orders</p>
-        </div>
-
-        <div className="card-white p-4 space-y-1">
-          <span className="text-xs font-semibold text-slate-500 block">Active Status</span>
-          <div className={`text-2xl font-bold tracking-tight ${customer.status === 'Active' ? 'text-emerald-600' : 'text-rose-600'}`}>
-            {customer.status}
-          </div>
-          <p className="text-xs text-slate-400 font-medium">Account standing</p>
-        </div>
+        {summaryStats.map((card) => (
+          <MetricCard key={card.label} {...card} />
+        ))}
       </div>
 
       {/* Customer Vehicle Information Section (Modern Full Width Card Design) */}
@@ -896,8 +903,8 @@ export default function CustomerDetailsView({ customerId }: CustomerDetailsViewP
         headerActions={
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full">
             <div>
-              <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
-                <CalendarCheck className="w-5 h-5 text-primary" /> Customer Booking History
+              <h3 className="font-bold text-slate-800 text-xs uppercase tracking-wider flex items-center gap-2">
+                <CalendarCheck className="w-4 h-4 text-primary" /> Customer Booking History
               </h3>
             </div>
 
@@ -990,8 +997,8 @@ export default function CustomerDetailsView({ customerId }: CustomerDetailsViewP
               emptyMessage="No payment transactions recorded for this customer."
               headerActions={
                 <div className="flex items-center justify-between w-full">
-                  <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                    <Receipt className="w-4.5 h-4.5 text-primary" /> Payment Transactions
+                  <h3 className="font-bold text-slate-800 text-xs uppercase tracking-wider flex items-center gap-2">
+                    <Receipt className="w-4 h-4 text-primary" /> Payment Transactions
                   </h3>
                   {financialTabButtons}
                 </div>
@@ -1006,8 +1013,8 @@ export default function CustomerDetailsView({ customerId }: CustomerDetailsViewP
               emptyMessage="No refund requests or dispute claims recorded."
               headerActions={
                 <div className="flex items-center justify-between w-full">
-                  <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                    <RotateCcw className="w-4.5 h-4.5 text-rose-500" /> Refund History
+                  <h3 className="font-bold text-slate-800 text-xs uppercase tracking-wider flex items-center gap-2">
+                    <RotateCcw className="w-4 h-4 text-rose-500" /> Refund History
                   </h3>
                   {financialTabButtons}
                 </div>

@@ -280,11 +280,13 @@ export default function Sidebar() {
 
   const groupTitleClass = 'text-[10px] font-bold tracking-wider text-slate-500 uppercase truncate';
   const navItemActiveClass = 'bg-[#023526]/90 text-white shadow-2xs';
+  const navItemSubActiveClass = 'bg-[#023526]/10 text-[#023526] border border-[#023526]/20 shadow-2xs';
   const navItemInactiveClass = 'text-slate-700 hover:text-slate-900 hover:bg-slate-100';
   const navIconActiveClass = 'text-[#c5a880]';
+  const navIconSubActiveClass = 'text-[#023526]';
   const navIconInactiveClass = 'text-slate-500 group-hover:text-slate-800';
-  const subItemActiveClass = 'bg-slate-700 text-white font-semibold shadow-2xs';
-  const subItemInactiveClass = 'text-slate-700 hover:text-slate-900 hover:bg-slate-200/50 font-medium';
+  const subItemActiveClass = 'bg-[#023526] text-white font-semibold shadow-xs';
+  const subItemInactiveClass = 'text-slate-700 hover:text-slate-900 hover:bg-slate-100 font-medium';
 
   return (
     <>
@@ -377,6 +379,7 @@ export default function Sidebar() {
                   // Driver Management Item (accordion in expanded mode, direct link in collapsed)
                   if (item.id === 'drivers') {
                     const isDriversGroupActive = pathname.startsWith('/admin/drivers');
+                    const isDriverSubActive = driverSubItems.some((sub) => pathname === sub.href);
 
                     if (isCollapsed) {
                       return (
@@ -404,11 +407,11 @@ export default function Sidebar() {
                         <Link
                           href="/admin/drivers"
                           onClick={() => setIsDriversExpanded(true)}
-                          className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-[13px] font-semibold transition-all group ${isDriversGroupActive ? navItemActiveClass : navItemInactiveClass}`}
+                          className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-[13px] font-semibold transition-all group ${isDriversGroupActive ? (isDriverSubActive ? navItemSubActiveClass : navItemActiveClass) : navItemInactiveClass}`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <Icon
-                              className={`w-4 h-4 transition-transform group-hover:scale-105 shrink-0 ${isDriversGroupActive ? navIconActiveClass : navIconInactiveClass}`}
+                              className={`w-4 h-4 transition-transform group-hover:scale-105 shrink-0 ${isDriversGroupActive ? (isDriverSubActive ? navIconSubActiveClass : navIconActiveClass) : navIconInactiveClass}`}
                             />
                             <span className="tracking-tight truncate">{item.label}</span>
                           </div>
@@ -435,12 +438,12 @@ export default function Sidebar() {
                             >
                               {isDriversExpanded ? (
                                 <ChevronDown
-                                  className={`w-3.5 h-3.5 ${isDriversGroupActive ? 'text-[#c5a880]' : 'text-slate-600'
+                                  className={`w-3.5 h-3.5 ${isDriversGroupActive ? (isDriverSubActive ? 'text-[#023526]' : 'text-[#c5a880]') : 'text-slate-600'
                                     }`}
                                 />
                               ) : (
                                 <ChevronRight
-                                  className={`w-3.5 h-3.5 ${isDriversGroupActive ? 'text-[#c5a880]' : 'text-slate-600'
+                                  className={`w-3.5 h-3.5 ${isDriversGroupActive ? (isDriverSubActive ? 'text-[#023526]' : 'text-[#c5a880]') : 'text-slate-600'
                                     }`}
                                 />
                               )}
@@ -449,7 +452,7 @@ export default function Sidebar() {
                         </Link>
 
                         {isDriversExpanded && (
-                          <div className="bg-slate-100/50 rounded-r-lg pl-2.5 pr-1.5 py-1.5 space-y-1 border-l-2 border-slate-300 ml-4 my-1.5">
+                          <div className="pl-2.5 py-0.5 space-y-0.5 border-l-2 border-slate-200 ml-5 my-1">
                             {driverSubItems.map((sub) => {
                               const isSubActive = pathname === sub.href;
                               return (
@@ -493,6 +496,7 @@ export default function Sidebar() {
                       pathname.startsWith('/admin/permanent-jobs') ||
                       pathname.startsWith('/admin/charges-limits') ||
                       pathname.startsWith('/admin/cancellation-policy');
+                    const isSettingsSubActive = settingsSubItems.some((sub) => pathname === sub.href);
 
                     if (isCollapsed) {
                       return (
@@ -518,11 +522,11 @@ export default function Sidebar() {
                         <Link
                           href="/admin/pricing"
                           onClick={() => setIsSettingsExpanded(true)}
-                          className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-[13px] font-semibold transition-all group ${isSettingsGroupActive ? navItemActiveClass : navItemInactiveClass}`}
+                          className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-[13px] font-semibold transition-all group ${isSettingsGroupActive ? (isSettingsSubActive ? navItemSubActiveClass : navItemActiveClass) : navItemInactiveClass}`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <Icon
-                              className={`w-4 h-4 transition-transform group-hover:scale-105 shrink-0 ${isSettingsGroupActive ? navIconActiveClass : navIconInactiveClass}`}
+                              className={`w-4 h-4 transition-transform group-hover:scale-105 shrink-0 ${isSettingsGroupActive ? (isSettingsSubActive ? navIconSubActiveClass : navIconActiveClass) : navIconInactiveClass}`}
                             />
                             <span className="tracking-tight truncate">{item.label}</span>
                           </div>
@@ -537,12 +541,12 @@ export default function Sidebar() {
                             >
                               {isSettingsExpanded ? (
                                 <ChevronDown
-                                  className={`w-3.5 h-3.5 ${isSettingsGroupActive ? 'text-[#c5a880]' : 'text-slate-600'
+                                  className={`w-3.5 h-3.5 ${isSettingsGroupActive ? (isSettingsSubActive ? 'text-[#023526]' : 'text-[#c5a880]') : 'text-slate-600'
                                     }`}
                                 />
                               ) : (
                                 <ChevronRight
-                                  className={`w-3.5 h-3.5 ${isSettingsGroupActive ? 'text-[#c5a880]' : 'text-slate-600'
+                                  className={`w-3.5 h-3.5 ${isSettingsGroupActive ? (isSettingsSubActive ? 'text-[#023526]' : 'text-[#c5a880]') : 'text-slate-600'
                                     }`}
                                 />
                               )}
@@ -551,7 +555,7 @@ export default function Sidebar() {
                         </Link>
 
                         {isSettingsExpanded && (
-                          <div className="bg-slate-100/50 rounded-r-lg pl-2.5 pr-1.5 py-1.5 space-y-1 border-l-2 border-slate-300 ml-4 my-1.5">
+                          <div className="pl-2.5 py-0.5 space-y-0.5 border-l-2 border-slate-200 ml-5 my-1">
                             {settingsSubItems.map((sub) => {
                               const SubIcon = sub.icon;
                               const isSubActive = pathname === sub.href;

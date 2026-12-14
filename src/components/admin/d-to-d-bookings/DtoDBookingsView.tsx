@@ -6,6 +6,7 @@ import { useDtoDBookingStore, DtoDBooking } from '@/store/useDtoDBookingStore';
 import { useToast } from '@/context/ToastContext';
 import Modal from '@/components/ui/Modal';
 import DataTable, { Column } from '@/components/ui/DataTable';
+import MetricCard, { MetricAccentColor } from '@/components/ui/MetricCard';
 import {
   CalendarCheck,
   Search,
@@ -194,8 +195,8 @@ export default function DtoDBookingsView() {
       case 'trip_completed':
       case 'completed':
         badge = (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-            <CheckCircle2 className="w-3.5 h-3.5" />
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
             Completed
           </span>
         );
@@ -203,8 +204,8 @@ export default function DtoDBookingsView() {
       case 'trip_started':
       case 'service started':
         badge = (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-            <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse shrink-0" />
             Trip In-Progress
           </span>
         );
@@ -212,8 +213,8 @@ export default function DtoDBookingsView() {
       case 'driver_assigned':
       case 'driver assigned':
         badge = (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
-            <UserCheck className="w-3.5 h-3.5" />
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">
+            <UserCheck className="w-3.5 h-3.5 shrink-0" />
             Driver Assigned
           </span>
         );
@@ -221,16 +222,16 @@ export default function DtoDBookingsView() {
       case 'driver_arriving':
       case 'driver_arrived':
         badge = (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200">
-            <Car className="w-3.5 h-3.5" />
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200 whitespace-nowrap">
+            <Car className="w-3.5 h-3.5 shrink-0" />
             Arrived at Pickup
           </span>
         );
         break;
       case 'cancelled':
         badge = (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
-            <XCircle className="w-3.5 h-3.5" />
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">
+            <XCircle className="w-3.5 h-3.5 shrink-0" />
             Cancelled
           </span>
         );
@@ -238,8 +239,8 @@ export default function DtoDBookingsView() {
       case 'pending':
       default:
         badge = (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-            <Clock className="w-3.5 h-3.5" />
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
+            <Clock className="w-3.5 h-3.5 shrink-0" />
             Searching Driver
           </span>
         );
@@ -247,10 +248,10 @@ export default function DtoDBookingsView() {
     }
 
     return (
-      <div className="space-y-1">
+      <div className="space-y-1 whitespace-nowrap">
         {badge}
         {timeStr && (
-          <div className="text-[10px] text-slate-500 font-mono flex items-center gap-1">
+          <div className="text-[10px] text-slate-500 font-mono flex items-center gap-1 whitespace-nowrap">
             <Clock className="w-2.5 h-2.5 text-slate-400 shrink-0" />
             <span>{timeStr}</span>
           </div>
@@ -262,28 +263,41 @@ export default function DtoDBookingsView() {
   // Table Columns
   const columns: Column<DtoDBooking>[] = [
     {
-      key: 'bookingDetails',
-      header: 'Booking Details',
+      key: 'bookingNumber',
+      header: 'Booking ID',
+      className: 'w-px whitespace-nowrap',
       render: (row: DtoDBooking) => (
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <Link
-              href={`/admin/d-to-d-bookings/${row.id}`}
-              className="font-mono font-bold text-slate-900 hover:text-emerald-700 hover:underline text-sm"
-            >
-              {row.bookingNumber}
-            </Link>
-            <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 border border-stone-200">
-              {row.serviceType}
-            </span>
-          </div>
-          <div className="text-xs text-slate-500 flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-slate-400" />
-            <span>{row.bookingDate} · {row.bookingTime}</span>
-          </div>
-        </div>
+        <Link
+          href={`/admin/d-to-d-bookings/${row.id}`}
+          className="font-mono font-bold text-slate-900 hover:text-emerald-700 hover:underline text-xs inline-block whitespace-nowrap"
+        >
+          {row.bookingNumber}
+        </Link>
       ),
     },
+    {
+      key: 'serviceType',
+      header: 'Service Type',
+      className: 'w-px whitespace-nowrap',
+      render: (row: DtoDBooking) => {
+        const isOutstation = row.serviceType?.toLowerCase() === 'outstation';
+        return (
+          <span
+            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold capitalize border shadow-2xs whitespace-nowrap ${isOutstation
+              ? 'bg-sky-50 text-sky-800 border-sky-200'
+              : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+              }`}
+          >
+            <span
+              className={`w-1.5 h-1.5 rounded-full shrink-0 ${isOutstation ? 'bg-sky-600' : 'bg-emerald-600'
+                }`}
+            />
+            {row.serviceType}
+          </span>
+        );
+      },
+    },
+
     {
       key: 'sourceDriver',
       header: 'Source Driver (Initiator)',
@@ -347,18 +361,32 @@ export default function DtoDBookingsView() {
       render: (row: DtoDBooking) => (
         <div className="space-y-1 max-w-[240px]">
           <div className="flex items-center gap-1.5 text-xs font-medium text-slate-800">
-            <Car className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <Car className="w-3.5 h-3.5 text-slate-700 shrink-0" />
             <span className="capitalize">{row.vehicleInfo.type} ({row.vehicleInfo.transmission})</span>
-            {row.vehicleInfo.vehicleNumber && (
+            {/* {row.vehicleInfo.vehicleNumber && (
               <span className="font-mono text-[10px] bg-slate-100 px-1.5 py-0.2 rounded border border-slate-200">
                 {row.vehicleInfo.vehicleNumber}
               </span>
-            )}
+            )} */}
           </div>
           <div className="text-[11px] text-slate-500 truncate flex items-center gap-1" title={row.pickupLocation}>
             <MapPin className="w-3 h-3 text-emerald-600 shrink-0" />
             <span className="truncate">{row.pickupLocation}</span>
           </div>
+        </div>
+      ),
+    },
+    {
+      key: 'schedule',
+      header: 'Date & Time',
+      className: 'whitespace-nowrap',
+      render: (row: DtoDBooking) => (
+        <div className="flex flex-col gap-0.5 whitespace-nowrap">
+          <span className="text-xs font-semibold text-slate-800">{row.bookingDate}</span>
+          <span className="text-[11px] text-slate-500 font-medium flex items-center gap-1">
+            <Clock className="w-3 h-3 text-slate-400 shrink-0" />
+            <span>{row.bookingTime}</span>
+          </span>
         </div>
       ),
     },
@@ -380,6 +408,7 @@ export default function DtoDBookingsView() {
     {
       key: 'status',
       header: 'Status',
+      className: 'w-px whitespace-nowrap',
       render: (row: DtoDBooking) => renderStatusBadge(row.status, row),
     },
     {
@@ -389,7 +418,7 @@ export default function DtoDBookingsView() {
         <div className="flex items-center gap-1.5">
           <Link
             href={`/admin/d-to-d-bookings/${row.id}`}
-            className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors inline-flex items-center justify-center cursor-pointer"
+            className="p-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white rounded-md border border-indigo-200 hover:border-indigo-600 transition-all inline-flex items-center justify-center shadow-2xs active:scale-95 cursor-pointer"
             title="View Full Details"
           >
             <Eye className="w-4 h-4" />
@@ -420,43 +449,53 @@ export default function DtoDBookingsView() {
     },
   ];
 
-  const statCards = [
-    {
-      label: 'Total Bookings',
-      value: counts?.total ?? bookings.length,
-      subtext: `${counts?.active ?? 0} Active • ${counts?.completed ?? 0} Completed`,
-      icon: CalendarCheck,
-      iconColor: 'text-primary',
-      valueColor: 'text-slate-900',
-    },
-    {
-      label: 'Active Trips',
-      value: `${counts?.active ?? 0} Trips`,
-      subtext: 'In-Transit & Dispatched',
-      icon: Radio,
-      iconColor: 'text-blue-600 animate-pulse',
-      valueColor: 'text-blue-600',
-      subtextColor: 'text-blue-600 font-semibold',
-    },
-    {
-      label: 'Completed Trips',
-      value: `${counts?.completed ?? 0} Trips`,
-      subtext: 'Successfully Fulfilled',
-      icon: CheckCircle2,
-      iconColor: 'text-emerald-600',
-      valueColor: 'text-emerald-600',
-      subtextColor: 'text-emerald-600 font-semibold',
-    },
-    {
-      label: 'Cancelled Trips',
-      value: `${counts?.cancelled ?? 0} Trips`,
-      subtext: 'Declined or Cancelled',
-      icon: XCircle,
-      iconColor: 'text-rose-600',
-      valueColor: 'text-rose-600',
-      subtextColor: 'text-rose-600 font-semibold',
-    },
-  ];
+  const statCards: {
+    label: string;
+    value: string | number;
+    subtext: string;
+    icon: any;
+    accentColor: MetricAccentColor;
+    iconColor?: string;
+    valueColor?: string;
+    subtextColor?: string;
+  }[] = [
+      {
+        label: 'Total Bookings',
+        value: counts?.total ?? bookings.length,
+        subtext: `${counts?.active ?? 0} Active • ${counts?.completed ?? 0} Completed`,
+        icon: CalendarCheck,
+        accentColor: 'emerald',
+        valueColor: 'text-slate-900',
+      },
+      {
+        label: 'Active Trips',
+        value: counts?.active ?? 0,
+        subtext: 'In-Transit & Dispatched',
+        icon: Radio,
+        accentColor: 'blue',
+        iconColor: 'animate-pulse',
+        valueColor: 'text-blue-700',
+        subtextColor: 'text-blue-700 font-medium',
+      },
+      {
+        label: 'Completed Trips',
+        value: counts?.completed ?? 0,
+        subtext: 'Successfully Fulfilled',
+        icon: CheckCircle2,
+        accentColor: 'emerald',
+        valueColor: 'text-emerald-700',
+        subtextColor: 'text-emerald-700 font-medium',
+      },
+      {
+        label: 'Cancelled Trips',
+        value: counts?.cancelled ?? 0,
+        subtext: 'Declined or Cancelled',
+        icon: XCircle,
+        accentColor: 'rose',
+        valueColor: 'text-rose-700',
+        subtextColor: 'text-rose-700 font-medium',
+      },
+    ];
 
   const statuses = [
     { label: 'All Statuses', value: 'All' },
@@ -482,19 +521,19 @@ export default function DtoDBookingsView() {
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* 1. TOP METRICS DASHBOARD CARDS */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {statCards.map((stat) => {
-          const Icon = stat.icon;
-          return (
-            <div key={stat.label} className="card-white p-4 space-y-1">
-              <div className="flex items-center justify-between text-slate-400">
-                <span className="text-[10.5px] font-bold uppercase tracking-wider">{stat.label}</span>
-                <Icon className={`w-4 h-4 ${stat.iconColor}`} />
-              </div>
-              <h3 className={`text-xl font-bold mt-1 tracking-wider ${stat.valueColor}`}>{stat.value}</h3>
-              <p className={`text-[10px] mt-0.5 ${stat.subtextColor || 'text-slate-500'}`}>{stat.subtext}</p>
-            </div>
-          );
-        })}
+        {statCards.map((stat) => (
+          <MetricCard
+            key={stat.label}
+            label={stat.label}
+            value={stat.value}
+            // subtext={stat.subtext}
+            icon={stat.icon}
+            accentColor={stat.accentColor}
+            iconColor={stat.iconColor}
+            valueColor={stat.valueColor}
+            subtextColor={stat.subtextColor}
+          />
+        ))}
       </div>
 
       {/* 2. DATA TABLE WITH INTEGRATED SEARCH & FILTERS */}

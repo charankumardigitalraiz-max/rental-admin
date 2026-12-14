@@ -270,7 +270,7 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
   const commissionRatio = totalAmount > 0 ? Math.round((commissionAmount / totalAmount) * 100) : 0;
 
   return (
-    <div className="space-y-6 pb-12 max-w-6xl mx-auto">
+    <div className="space-y-6 pb-12">
       {/* Breadcrumb Navigation & Top Action Card */}
       <div className="card-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-2 text-xs">
@@ -337,7 +337,7 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
       </div>
 
       {/* Main Highlights Hero Banner */}
-      <div className="p-6 bg-primary rounded-xl text-white shadow-xs relative overflow-hidden">
+      <div className="p-6 bg-primary rounded-md text-white shadow-xs relative overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-[1]">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
@@ -360,13 +360,9 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
                 {transaction.status === 'Success' ? 'Fully Paid' : transaction.status}
               </span>
             </h2>
-
-            <p className="text-xs text-white/80 font-medium">
-              Processed via {transaction.method || 'Online Gateway'} • {displayDate}
-            </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-col items-start md:items-end gap-2">
             <button
               onClick={() => handleCopy(transaction.transactionId)}
               className="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white font-bold text-xs rounded-lg border border-white/20 transition-all flex items-center gap-1.5 cursor-pointer backdrop-blur-xs"
@@ -374,6 +370,9 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
               {copiedId ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copiedId ? 'Copied ID' : 'Copy Transaction ID'}</span>
             </button>
+            <p className="text-xs text-white/80 font-medium md:text-right">
+              Processed via {transaction.method || 'Online Gateway'} • {displayDate}
+            </p>
           </div>
         </div>
       </div>
@@ -384,12 +383,12 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
         <div className="md:col-span-2 space-y-6">
           {/* Transaction Metadata Card */}
           <div className="card-white p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                <Receipt className="w-4.5 h-4.5 text-primary" /> Transaction Metadata & Context
+            <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <h3 className="font-bold text-slate-800 text-[11px] uppercase tracking-wider flex items-center gap-2">
+                <Receipt className="w-3.5 h-3.5 text-primary" /> Transaction Metadata &amp; Context
               </h3>
               <span
-                className={`text-[11px] font-bold px-2.5 py-0.5 rounded border ${getServiceBadgeStyle(
+                className={`text-[10.5px] font-bold px-2.5 py-0.5 rounded-full border ${getServiceBadgeStyle(
                   transaction.serviceType
                 )}`}
               >
@@ -398,39 +397,39 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
-              <div>
-                <span className="text-slate-400 text-[10.5px] font-bold uppercase block">Reference ID</span>
-                <span className="font-mono font-bold text-slate-900 text-xs flex items-center gap-1 mt-0.5">
+              <div className='space-y-2'>
+                <span className="text-slate-600 text-[9.5px] font-bold uppercase tracking-wider block">Reference ID :</span>
+                <span className="font-mono font-bold text-slate-900 text-[13px] flex items-center gap-1 mt-1">
                   {transaction.transactionId}
                 </span>
               </div>
 
-              <div>
-                <span className="text-slate-400 text-[10.5px] font-bold uppercase block">Service Category</span>
-                <span className="font-bold text-slate-800 block mt-0.5">{transaction.serviceType}</span>
+              <div className='space-y-2'>
+                <span className="text-slate-600 text-[9.5px] font-bold uppercase tracking-wider block">Service Category :</span>
+                <span className="font-bold text-slate-900 text-[13px] block mt-1">{transaction.serviceType}</span>
               </div>
 
-              <div>
-                <span className="text-slate-400 text-[10.5px] font-bold uppercase block">Payment Method</span>
-                <span className="font-semibold text-slate-800 block mt-0.5">{transaction.method || 'UPI'}</span>
+              <div className='space-y-2'>
+                <span className="text-slate-600 text-[9.5px] font-bold uppercase tracking-wider block">Payment Method :</span>
+                <span className="font-bold text-slate-900 text-[13px] block mt-1">{transaction.method || 'UPI'}</span>
               </div>
 
-              <div>
-                <span className="text-slate-400 text-[10.5px] font-bold uppercase block">Booking Reference</span>
-                <span className="font-mono font-bold text-slate-900 block mt-0.5">
+              <div className='space-y-2'>
+                <span className="text-slate-600 text-[9.5px] font-bold uppercase tracking-wider block">Booking Reference :</span>
+                <span className="font-mono font-bold text-slate-900 text-[13px] block mt-1">
                   {transaction.bookingId || 'N/A'}
                 </span>
               </div>
 
               <div>
-                <span className="text-slate-400 text-[10.5px] font-bold uppercase block">Timestamp</span>
-                <span className="font-medium text-slate-700 block mt-0.5">{displayDate}</span>
+                <span className="text-slate-600 text-[9.5px] font-bold uppercase tracking-wider block">Timestamp :</span>
+                <span className="font-semibold text-slate-900 text-[13px] block mt-1">{displayDate}</span>
               </div>
 
               <div>
-                <span className="text-slate-400 text-[10.5px] font-bold uppercase block">Settlement Status</span>
+                <span className="text-slate-600 text-[9.5px] font-bold uppercase tracking-wider block">Settlement Status :</span>
                 <span
-                  className={`font-bold block mt-0.5 ${transaction.status === 'Success'
+                  className={`font-bold text-[13px] block mt-1 ${transaction.status === 'Success'
                     ? 'text-emerald-700'
                     : transaction.status === 'Pending'
                       ? 'text-amber-700'
@@ -445,9 +444,9 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
 
           {/* Payer / Account Details Card */}
           <div className="card-white p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                <User className="w-4.5 h-4.5 text-primary" /> Payer / Account Information
+            <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <h3 className="font-bold text-slate-800 text-[11px] uppercase tracking-wider flex items-center gap-2">
+                <User className="w-3.5 h-3.5 text-primary" /> Payer / Account Information
               </h3>
               {relatedCustomer?.id && (
                 <Link
@@ -460,7 +459,7 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
             </div>
 
             <div className="flex items-start gap-4 text-xs">
-              <div className="w-12 h-12 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600 font-bold text-base shrink-0 overflow-hidden">
+              <div className="w-12 h-12 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 font-bold text-base shrink-0 overflow-hidden">
                 {relatedCustomer?.avatar ? (
                   <img src={relatedCustomer.avatar} alt="Payer" className="w-full h-full object-cover" />
                 ) : (
@@ -468,24 +467,30 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
                 )}
               </div>
 
-              <div className="flex-1 space-y-1">
-                <div className="flex items-center gap-2">
+              <div className="flex-1 space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
                   <h4 className="font-bold text-slate-900 text-sm">{transaction.customerOrDriverName}</h4>
-                  <span className="text-[10px] font-semibold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">
+                  <span className="text-[10.5px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full">
                     Account Payer
                   </span>
                 </div>
 
                 {relatedCustomer?.phone && (
-                  <p className="text-slate-600 font-medium flex items-center gap-1.5">
-                    <Phone className="w-3.5 h-3.5 text-slate-400" /> {relatedCustomer.phone}
-                  </p>
+                  <a
+                    href={`tel:${relatedCustomer.phone}`}
+                    className="text-slate-800 hover:text-emerald-700 hover:underline font-semibold flex items-center gap-1.5 w-fit transition-colors"
+                  >
+                    <Phone className="w-3.5 h-3.5 text-slate-500" /> {relatedCustomer.phone}
+                  </a>
                 )}
 
                 {relatedCustomer?.email && (
-                  <p className="text-slate-600 font-medium flex items-center gap-1.5">
-                    <Mail className="w-3.5 h-3.5 text-slate-400" /> {relatedCustomer.email}
-                  </p>
+                  <a
+                    href={`mailto:${relatedCustomer.email}`}
+                    className="text-slate-800 hover:text-emerald-700 hover:underline font-semibold flex items-center gap-1.5 w-fit transition-colors"
+                  >
+                    <Mail className="w-3.5 h-3.5 text-slate-500" /> {relatedCustomer.email}
+                  </a>
                 )}
               </div>
             </div>
@@ -494,9 +499,9 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
           {/* Linked Driver Account Card (if present) */}
           {transaction.driver && (
             <div className="card-white p-5 space-y-3">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                  <Car className="w-4.5 h-4.5 text-primary" /> Assigned Driver Partner
+              <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <h3 className="font-bold text-slate-800 text-[11px] uppercase tracking-wider flex items-center gap-2">
+                  <Car className="w-3.5 h-3.5 text-primary" /> Assigned Driver Partner
                 </h3>
                 {transaction.driver.id && (
                   <Link
@@ -517,10 +522,20 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
                   )}
                 </div>
                 <div>
-                  <h4 className="font-bold text-slate-900">{transaction.driver.name}</h4>
-                  <div className="flex items-center gap-2 text-slate-500 text-[11px] mt-0.5">
-                    <span className="font-mono">{transaction.driver.driverId}</span>
-                    {transaction.driver.phone && <span>• {transaction.driver.phone}</span>}
+                  <h4 className="font-bold text-slate-900 text-sm">{transaction.driver.name}</h4>
+                  <div className="flex items-center gap-2 text-slate-700 text-xs mt-0.5">
+                    <span className="font-mono font-semibold text-slate-600">{transaction.driver.driverId}</span>
+                    {transaction.driver.phone && (
+                      <>
+                        <span className="text-slate-400">•</span>
+                        <a
+                          href={`tel:${transaction.driver.phone}`}
+                          className="font-semibold text-slate-800 hover:text-emerald-700 hover:underline transition-colors"
+                        >
+                          {transaction.driver.phone}
+                        </a>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
@@ -530,9 +545,9 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
           {/* Linked Booking Context Card (if present) */}
           {relatedBooking && (
             <div className="card-white p-5 space-y-3">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                  <CalendarCheck className="w-4.5 h-4.5 text-emerald-600" /> Linked Booking Details
+              <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <h3 className="font-bold text-slate-800 text-[11px] uppercase tracking-wider flex items-center gap-2">
+                  <CalendarCheck className="w-3.5 h-3.5 text-emerald-600" /> Linked Booking Details
                 </h3>
                 {relatedBooking.id && (
                   <Link
@@ -544,27 +559,27 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
                 )}
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
                 <div>
-                  <span className="text-slate-400 text-[10.5px] font-bold uppercase block">Booking ID</span>
-                  <span className="font-mono font-bold text-slate-900 mt-0.5 block">
+                  <span className="text-slate-600 text-[10.5px] font-bold uppercase tracking-wider block">Booking ID</span>
+                  <span className="font-mono font-bold text-slate-900 text-[13px] mt-1 block">
                     {relatedBooking.bookingNumber}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-400 text-[10.5px] font-bold uppercase block">Trip Type</span>
-                  <span className="font-semibold text-slate-800 mt-0.5 block">
+                  <span className="text-slate-600 text-[10.5px] font-bold uppercase tracking-wider block">Trip Type</span>
+                  <span className="font-bold text-slate-900 text-[13px] mt-1 block">
                     {(relatedBooking as any).tripType || (relatedBooking as any).bookingType || 'Local'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-400 text-[10.5px] font-bold uppercase block">Booking Status</span>
-                  <span className="font-bold text-emerald-700 mt-0.5 block">{relatedBooking.status || 'Completed'}</span>
+                  <span className="text-slate-600 text-[10.5px] font-bold uppercase tracking-wider block">Booking Status</span>
+                  <span className="font-bold text-emerald-700 text-[13px] mt-1 block">{relatedBooking.status || 'Completed'}</span>
                 </div>
                 {relatedBooking.pickupLocation && (
                   <div className="col-span-2 sm:col-span-3">
-                    <span className="text-slate-400 text-[10.5px] font-bold uppercase block">Route</span>
-                    <span className="font-medium text-slate-700 mt-0.5 block truncate">
+                    <span className="text-slate-600 text-[10.5px] font-bold uppercase tracking-wider block">Route</span>
+                    <span className="font-semibold text-slate-900 text-xs mt-1 block truncate">
                       {relatedBooking.pickupLocation}{' '}
                       {(relatedBooking as any).dropLocation || (relatedBooking as any).destinationLocation
                         ? `➔ ${(relatedBooking as any).dropLocation || (relatedBooking as any).destinationLocation}`
@@ -612,40 +627,40 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
         <div className="space-y-6">
           {/* Revenue Breakdown Card */}
           <div className="card-white p-5 space-y-4">
-            <h3 className="font-bold text-slate-900 text-sm border-b border-slate-100 pb-3 flex items-center gap-2">
-              <DollarSign className="w-4.5 h-4.5 text-primary" /> Revenue & Payout Split
+            <h3 className="font-bold text-slate-800 text-[11px] uppercase tracking-wider border-b border-slate-100 pb-2.5 flex items-center gap-2">
+              <DollarSign className="w-3.5 h-3.5 text-primary" /> Revenue &amp; Payout Split
             </h3>
 
-            <div className="space-y-3 text-xs text-slate-600">
-              <div className="flex justify-between">
-                <span className="text-slate-500">Gross Customer Paid:</span>
-                <span className="font-bold text-slate-900">₹{totalAmount.toLocaleString('en-IN')}</span>
+            <div className="space-y-3 text-xs">
+              <div className="flex justify-between items-center">
+                <span className="text-slate-600 font-semibold">Gross Customer Paid:</span>
+                <span className="font-bold text-slate-900 text-[13px]">₹{totalAmount.toLocaleString('en-IN')}</span>
               </div>
 
-              <div className="flex justify-between text-emerald-700">
-                <span className="flex items-center gap-1">
+              <div className="flex justify-between items-center text-emerald-700">
+                <span className="flex items-center gap-1.5 font-semibold">
                   <span>Driver / Provider Payout:</span>
-                  <span className="text-[10px] bg-emerald-50 text-emerald-800 px-1 py-0.2 rounded font-bold">
+                  <span className="text-[10.5px] bg-emerald-50 text-emerald-800 border border-emerald-200 px-1.5 py-0.5 rounded font-bold">
                     {payoutRatio}%
                   </span>
                 </span>
-                <span className="font-bold">₹{payoutAmount.toLocaleString('en-IN')}</span>
+                <span className="font-bold text-[13px]">₹{payoutAmount.toLocaleString('en-IN')}</span>
               </div>
 
-              <div className="flex justify-between text-indigo-700">
-                <span className="flex items-center gap-1">
+              <div className="flex justify-between items-center text-indigo-700">
+                <span className="flex items-center gap-1.5 font-semibold">
                   <span>Platform Commission:</span>
-                  <span className="text-[10px] bg-indigo-50 text-indigo-800 px-1 py-0.2 rounded font-bold">
+                  <span className="text-[10.5px] bg-indigo-50 text-indigo-800 border border-indigo-200 px-1.5 py-0.5 rounded font-bold">
                     {commissionRatio}%
                   </span>
                 </span>
-                <span className="font-bold">₹{commissionAmount.toLocaleString('en-IN')}</span>
+                <span className="font-bold text-[13px]">₹{commissionAmount.toLocaleString('en-IN')}</span>
               </div>
 
               {transaction.refundAmount > 0 && (
-                <div className="flex justify-between text-rose-600 font-bold border-t border-slate-100 pt-2.5">
+                <div className="flex justify-between items-center text-rose-700 font-bold border-t border-slate-100 pt-2.5">
                   <span>Refund Disbursed:</span>
-                  <span>-₹{transaction.refundAmount.toLocaleString('en-IN')}</span>
+                  <span className="text-[13px]">-₹{transaction.refundAmount.toLocaleString('en-IN')}</span>
                 </div>
               )}
 
@@ -663,13 +678,13 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
                     title={`Commission: ${commissionRatio}%`}
                   />
                 </div>
-                <div className="flex justify-between text-[10px] text-slate-400 mt-1 font-semibold">
+                <div className="flex justify-between text-[11px] mt-1.5 font-bold">
                   <span className="text-emerald-700">Payout ({payoutRatio}%)</span>
                   <span className="text-indigo-700">Commission ({commissionRatio}%)</span>
                 </div>
               </div>
 
-              <div className="border-t border-slate-200 pt-3 flex justify-between text-sm font-black text-slate-900">
+              <div className="border-t border-slate-200 pt-3 flex justify-between items-center text-xs sm:text-sm font-bold text-slate-900">
                 <span>Net Platform Retained:</span>
                 <span className="text-primary font-bold">₹{commissionAmount.toLocaleString('en-IN')}</span>
               </div>
@@ -678,34 +693,30 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
 
           {/* Payment Method Details Card */}
           <div className="card-white p-5 space-y-3">
-            <h3 className="font-bold text-slate-900 text-sm border-b border-slate-100 pb-3 flex items-center gap-2">
-              <CreditCard className="w-4.5 h-4.5 text-primary" /> Gateway Channel
+            <h3 className="font-bold text-slate-800 text-[11px] uppercase tracking-wider border-b border-slate-100 pb-2.5 flex items-center gap-2">
+              <CreditCard className="w-3.5 h-3.5 text-primary" /> Gateway Channel
             </h3>
 
-            <div className="space-y-2.5 text-xs">
-              <div className="flex justify-between">
-                <span className="text-slate-400">Payment Gateway:</span>
-                <span className="font-semibold text-slate-800">Razorpay / Bank API</span>
+            <div className="divide-y divide-slate-100 text-xs">
+              <div className="py-2 first:pt-0 flex justify-between items-center">
+                <span className="text-slate-600 font-semibold">Payment Gateway:</span>
+                <span className="font-bold text-slate-900">Razorpay / Bank API</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">Method Type:</span>
-                <span className="font-semibold text-slate-800">{transaction.method || 'Online'}</span>
+              <div className="py-2 flex justify-between items-center">
+                <span className="text-slate-600 font-semibold">Method Type:</span>
+                <span className="font-bold text-slate-900">{transaction.method || 'Online'}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">Currency:</span>
-                <span className="font-semibold text-slate-800">INR (₹)</span>
+              <div className="py-2 last:pb-0 flex justify-between items-center">
+                <span className="text-slate-600 font-semibold">Currency:</span>
+                <span className="font-bold text-slate-900">INR (₹)</span>
               </div>
-              {/* <div className="flex justify-between">
-                <span className="text-slate-400">Status Verification:</span>
-                <span className="font-bold text-emerald-700">256-Bit SSL Encrypted</span>
-              </div> */}
             </div>
           </div>
 
           {/* Administrative Actions Quick Card */}
           <div className="card-white p-5 space-y-3">
-            <h3 className="font-bold text-slate-900 text-sm border-b border-slate-100 pb-3 flex items-center gap-2">
-              <RotateCcw className="w-4.5 h-4.5 text-primary" /> Administrative Controls
+            <h3 className="font-bold text-slate-800 text-[11px] uppercase tracking-wider border-b border-slate-100 pb-2.5 flex items-center gap-2">
+              <RotateCcw className="w-3.5 h-3.5 text-primary" /> Administrative Controls
             </h3>
 
             <div className="space-y-2">
@@ -714,7 +725,7 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
                   type="button"
                   disabled={isUpdating}
                   onClick={() => handleStatusChange('Success')}
-                  className="w-full py-2 px-3 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="w-full py-2 px-3 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-2xs active:scale-[0.98]"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" /> Mark as Verified Success
                 </button>
@@ -728,7 +739,7 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
                     setRefundAmountInput(String(transaction.amount));
                     setShowRefundModal(true);
                   }}
-                  className="w-full py-2 px-3 text-xs font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="w-full py-2 px-3 text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-2xs active:scale-[0.98]"
                 >
                   <RotateCcw className="w-3.5 h-3.5" /> Process Full Refund
                 </button>
@@ -739,7 +750,7 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
                   type="button"
                   disabled={isUpdating}
                   onClick={() => handleStatusChange('Failed')}
-                  className="w-full py-2 px-3 text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="w-full py-2 px-3 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-2xs active:scale-[0.98]"
                 >
                   <AlertCircle className="w-3.5 h-3.5" /> Mark as Failed
                 </button>

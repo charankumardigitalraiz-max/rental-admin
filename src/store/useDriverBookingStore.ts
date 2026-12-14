@@ -245,7 +245,7 @@ interface DriverBookingStoreState {
   fetchDriverBookingById: (
     id: string
   ) => Promise<{ success: boolean; data?: DriverBooking; error?: string }>;
-  fetchAvailableDrivers: () => Promise<DriverOption[]>;
+  fetchAvailableDrivers: (search?: string) => Promise<DriverOption[]>;
   assignDriverToBooking: (
     bookingId: string,
     driverId: string,
@@ -359,9 +359,13 @@ export const useDriverBookingStore = create<DriverBookingStoreState>((set, get) 
     }
   },
 
-  fetchAvailableDrivers: async () => {
+  fetchAvailableDrivers: async (search?: string) => {
     try {
-      const res = await fetch('/api/admin/drivers?limit=100', {
+      const q = new URLSearchParams({ limit: '50' });
+      if (search && search.trim()) {
+        q.set('search', search.trim());
+      }
+      const res = await fetch(`/api/admin/drivers?${q.toString()}`, {
         headers: getAuthHeaders(),
       });
       const json = await res.json();

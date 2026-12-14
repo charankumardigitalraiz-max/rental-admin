@@ -49,6 +49,10 @@
   --color-green: #10b981;
   --color-red: #ef4444;
 
+  /* Card & Stat Surface Elevation Tokens (matching carpool-admin) */
+  --shadow-card: 0 2px 8px -2px rgb(17 24 39 / 0.08), 0 1px 3px 0 rgb(17 24 39 / 0.05);
+  --shadow-card-hover: 0 8px 18px -4px rgb(17 24 39 / 0.08), 0 3px 6px -2px rgb(0 0 0 / 0.03);
+
   /* Component Aliases */
   --primary: var(--brand-primary);
   --primary-hover: var(--brand-primary-hover);
@@ -135,9 +139,45 @@ body {
 /* Custom Surface & Card Utilities */
 .card-white {
   background-color: #ffffff;
-  border: 1px solid var(--color-border-color);
-  border-radius: 0.625rem;
-  box-shadow: 0 1px 3px 0 rgba(2, 53, 38, 0.03), 0 1px 2px -1px rgba(2, 53, 38, 0.03);
+  border: 1px solid #d5dce0;
+  border-radius: 0.375rem;
+  box-shadow: var(--shadow-card);
+}
+
+.stat-card-surface {
+  box-shadow: var(--shadow-card);
+}
+
+.stat-card-surface:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+.stat-card-title {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.stat-card-value {
+  font-size: 1.625rem;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: #111827;
+}
+
+.stat-card-sub {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 400;
+  color: #64748b;
+}
+
+.stat-card-badge {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
 }
 
 .card-white-hover {

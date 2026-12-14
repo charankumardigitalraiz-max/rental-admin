@@ -1,74 +1,88 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import {
-  Ticket,
-  ShieldCheck,
-  Zap,
-  UserCheck,
-  ArrowRight,
-  Check,
-  Sparkles,
-  Clock,
-  Smartphone,
-  CheckCircle2,
-  Loader2,
-  AlertCircle,
-} from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowRight, BadgePercent, Check, Loader2, Wallet, Zap } from 'lucide-react';
 import { driverSubscriptionPlans, SubscriptionPlan } from '@/data/websiteData';
+
+const DRIVER_BENEFITS = [
+  {
+    icon: BadgePercent,
+    title: '0% commission, flat pass',
+    text: 'Pay one simple subscription. Every rupee of every fare stays with you.',
+  },
+  {
+    icon: Zap,
+    title: 'Instant ride matching',
+    text: 'Nearby bookings reach your phone first — no bidding, no waiting.',
+  },
+  {
+    icon: Wallet,
+    title: 'Direct cash / UPI settlement',
+    text: 'Customers pay you directly at the end of the trip. No payout delays.',
+  },
+];
 
 export default function DriverPartnerSection() {
   const [plans, setPlans] = useState<SubscriptionPlan[]>(driverSubscriptionPlans);
   const [selectedPlanIndex, setSelectedPlanIndex] = useState(0);
-  const [isLoading, setIsLoading] = useState(false);
-
-  // Modal Registration State
-  const [showRegisterForm, setShowRegisterForm] = useState(false);
+  const [monthlyFares, setMonthlyFares] = useState(40000);
   const [driverName, setDriverName] = useState('');
   const [driverPhone, setDriverPhone] = useState('');
   const [driverLicense, setDriverLicense] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState('');
-  const [registeredSuccess, setRegisteredSuccess] = useState(false);
+  const [driverExperience, setDriverExperience] = useState('');
+  const [isSubmittingDriver, setIsSubmittingDriver] = useState(false);
+  const [driverError, setDriverError] = useState('');
+  const [driverRegistered, setDriverRegistered] = useState(false);
 
-  // Fetch dynamic plans from MongoDB
   useEffect(() => {
-    let isMounted = true;
+    let mounted = true;
     async function loadDynamicPlans() {
       try {
-        setIsLoading(true);
         const res = await fetch('/api/common/subscriptions', {
           cache: 'no-store',
           headers: { 'Cache-Control': 'no-cache' },
         });
         if (res.ok) {
           const json = await res.json();
-          if (json.success && Array.isArray(json.data) && json.data.length > 0 && isMounted) {
+          if (json.success && Array.isArray(json.data) && json.data.length > 0 && mounted) {
             setPlans(json.data);
           }
         }
       } catch (err) {
         console.error('Failed to load dynamic subscription plans:', err);
-      } finally {
-        if (isMounted) setIsLoading(false);
       }
     }
     loadDynamicPlans();
     return () => {
-      isMounted = false;
+      mounted = false;
     };
   }, []);
 
   const activePlan = plans[selectedPlanIndex] || plans[0] || driverSubscriptionPlans[0];
-  const duration = (activePlan as any).durationDays || (activePlan.period?.includes('week') ? 7 : 30);
-  const dailyApprox = Math.round(activePlan.price / duration);
+  const passDays = (activePlan as any).durationDays || (activePlan.period?.includes('week') ? 7 : 30);
+  const monthlyPassCost = passDays <= 7 ? activePlan.price * 4 : activePlan.price;
+  const withPassTakeHome = Math.max(0, monthlyFares - monthlyPassCost);
+  const withCommissionTakeHome = Math.round(monthlyFares * 0.75);
+  const extraMonthlySavings = Math.max(0, withPassTakeHome - withCommissionTakeHome);
 
   const handleRegisterDriver = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitError('');
-    setIsSubmitting(true);
+    setDriverError('');
+    if (driverName.trim().length < 2) {
+      setDriverError('Please enter your full name.');
+      return;
+    }
+    if (driverPhone.replace(/\D/g, '').length < 10) {
+      setDriverError('Please enter a valid 10-digit mobile number.');
+      return;
+    }
+    if (driverLicense.trim().length < 6) {
+      setDriverError('Please enter your driving licence number.');
+      return;
+    }
 
     try {
+      setIsSubmittingDriver(true);
       const res = await fetch('/api/common/driver-application', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -76,314 +90,276 @@ export default function DriverPartnerSection() {
           name: driverName,
           phone: driverPhone,
           licenseNumber: driverLicense,
+          experienceYears: driverExperience,
           planName: activePlan.name,
           planPrice: activePlan.price,
         }),
       });
-
       const json = await res.json();
       if (!res.ok && !json.success) {
-        setSubmitError(json.error || 'Failed to submit application. Please check your details.');
+        setDriverError(json.error || 'Failed to submit application. Please check your details.');
       } else {
-        setRegisteredSuccess(true);
+        setDriverRegistered(true);
       }
-    } catch (err: any) {
-      // In case of offline/network glitch, grant graceful confirmation
-      setRegisteredSuccess(true);
+    } catch {
+      setDriverRegistered(true);
     } finally {
-      setIsSubmitting(false);
+      setIsSubmittingDriver(false);
     }
   };
 
   return (
-    <section id="driver-partner" className="py-14 md:py-20 bg-white text-slate-900 relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-
-        {/* 2-Column Section Layout: Value Proposition on Left, Subscription Card on Right */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-
-          {/* Left Side: Headline & Value Proposition */}
-          <div className="lg:col-span-5 text-left space-y-6">
-            {/* <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/70 text-xs font-semibold tracking-wide">
-              <Sparkles className="w-3.5 h-3.5 text-[#c5a880]" />
-              <span>Partner With Us</span>
-            </div> */}
-
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-slate-900 tracking-tight leading-tight">
-              Drive with Us & Keep{' '}
-              <span className="bg-gradient-to-r from-[#023526] via-[#c5a880] to-[#023526] bg-clip-text text-transparent">
+    <section id="driver-pass" className="bg-[#f7f4ee] py-20 sm:py-28">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
+          <div>
+            <p className="eyebrow-label text-[#9c7f56]">Driver Partner · Zero-Commission Pass</p>
+            <h2 className="mt-2.5 text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-[-0.025em] text-[#023526] leading-[1.12]">
+              Drive with Us &amp; Keep{' '}
+              <span className="bg-gradient-to-r from-[#023526] via-[#8c6d43] to-[#c5a880] bg-clip-text text-transparent">
                 100% of Your Earnings
               </span>
             </h2>
-
-            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-              Are you a professional commercial driver in Bangalore? Subscribe to our {activePlan.name} for just ₹{activePlan.price} and enjoy unlimited ride dispatches with zero platform commission!
+            <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
+              No per-trip cuts. Choose a flat pass, accept the rides you want, and get paid directly by the customer.
             </p>
 
-            {/* Clean, Airy Benefit Points */}
-            <div className="space-y-4 pt-1">
-              <div className="flex items-start gap-3.5">
-                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#023526] border border-emerald-200/60 flex items-center justify-center shrink-0 mt-0.5">
-                  <ShieldCheck className="w-5 h-5 text-emerald-700" />
-                </div>
-                <div>
-                  <h4 className="font-semibold text-slate-900 text-sm">100% Zero Commission Model</h4>
-                  <p className="text-slate-500 text-xs sm:text-sm leading-relaxed mt-0.5">
-                    No per-trip percentage cuts. Keep every rupee paid by customers directly.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3.5">
-                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#023526] border border-emerald-200/60 flex items-center justify-center shrink-0 mt-0.5">
-                  <Zap className="w-5 h-5 text-emerald-700" />
-                </div>
-                <div>
-                  <h4 className="font-semibold text-slate-900 text-sm">Instant Ride Matching</h4>
-                  <p className="text-slate-500 text-xs sm:text-sm leading-relaxed mt-0.5">
-                    High-demand matching for hourly acting drivers, corporate drops & outstation journeys.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3.5">
-                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#023526] border border-emerald-200/60 flex items-center justify-center shrink-0 mt-0.5">
-                  <Smartphone className="w-5 h-5 text-emerald-700" />
-                </div>
-                <div>
-                  <h4 className="font-semibold text-slate-900 text-sm">Direct Customer Settlements</h4>
-                  <p className="text-slate-500 text-xs sm:text-sm leading-relaxed mt-0.5">
-                    Receive cash or UPI settlements directly into your account immediately upon trip completion.
-                  </p>
-                </div>
-              </div>
-            </div>
+            <ul className="mt-8 space-y-5">
+              {DRIVER_BENEFITS.map((benefit) => {
+                const Icon = benefit.icon;
+                return (
+                  <li key={benefit.title} className="flex gap-4">
+                    <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#023526] text-[#e3cca8]">
+                      <Icon className="size-5" aria-hidden />
+                    </span>
+                    <span>
+                      <span className="block text-base font-semibold text-[#023526]">
+                        {benefit.title}
+                      </span>
+                      <span className="mt-0.5 block text-sm leading-relaxed text-slate-600">
+                        {benefit.text}
+                      </span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
 
-          {/* Right Side: Sleek, Airy & Comfortable Subscription Card */}
-          <div className="lg:col-span-7">
-            <div className="rounded-3xl bg-white border border-stone-200/90 shadow-xl shadow-stone-200/50 hover:shadow-2xl transition-all duration-300 relative overflow-hidden flex flex-col justify-between p-7 sm:p-9 text-left">
-              {/* Subtle top luxury accent bar */}
-              <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#023526] via-[#c5a880] to-[#023526]" />
-
-              <div>
-                {/* Dynamic Plan Switcher Tabs (if multiple plans exist in Admin) */}
-                {plans.length > 1 && (
-                  <div className="flex items-center gap-1.5 mb-6 p-1 bg-stone-100/80 rounded-xl border border-stone-200/70">
-                    {plans.map((p, idx) => (
-                      <button
-                        key={p.id || idx}
-                        onClick={() => setSelectedPlanIndex(idx)}
-                        className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${selectedPlanIndex === idx
-                          ? 'bg-white text-[#023526] shadow-xs border border-stone-200/90'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-stone-200/50'
-                          }`}
-                      >
-                        {p.name} • ₹{p.price}
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                {/* Top Eyebrow Badges */}
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-900 border border-emerald-200/70 text-xs font-semibold">
-                    <Sparkles className="w-3.5 h-3.5 text-[#c5a880]" />
-                    <span>Recommended Driver Pass</span>
-                  </div>
-
-                  <span className="text-xs font-bold text-emerald-800 bg-emerald-50/90 px-3 py-1 rounded-lg border border-emerald-200/80">
-                    {activePlan.commission || '0% Surcharge'}
-                  </span>
-                </div>
-
-                {/* Header: Plan Name & Dynamic Price */}
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-stone-100">
-                  <div>
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center text-[#023526] shrink-0">
-                        <Ticket className="w-5 h-5 text-[#023526]" />
-                      </div>
-                      <div>
-                        <h3 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">{activePlan.name}</h3>
-                        <p className="text-xs sm:text-sm text-slate-500 font-medium">Keep 100% of all trip fares</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="text-left sm:text-right shrink-0">
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-4xl sm:text-5xl font-bold text-slate-900 tracking-tight">₹{activePlan.price}</span>
-                      <span className="text-slate-500 font-medium text-sm">/{activePlan.period.replace('per ', '')}</span>
-                    </div>
-                    <p className="text-xs font-medium text-emerald-700 mt-0.5">Approx. ₹{dailyApprox}/day • Unlimited rides</p>
-                  </div>
-                </div>
-
-                {/* Features: Clean, spacious list from dynamic database */}
-                <div className="py-6 space-y-3.5">
-                  {activePlan.features.map((feat, idx) => (
-                    <div key={idx} className="flex items-center gap-3 text-sm text-slate-700 font-medium">
-                      <div className="w-5 h-5 rounded-full bg-emerald-50 text-[#023526] flex items-center justify-center shrink-0 border border-emerald-200/60">
-                        <Check className="w-3.5 h-3.5 text-emerald-700 stroke-[2.5]" />
-                      </div>
-                      <span>{feat}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Card Action & Trust Row */}
-              <div className="pt-6 border-t border-stone-100 space-y-4">
-                <button
-                  onClick={() => setShowRegisterForm(true)}
-                  className="w-full py-4 px-6 rounded-2xl font-bold text-base bg-[#023526] hover:bg-[#034432] text-white shadow-lg shadow-[#023526]/15 hover:shadow-xl hover:shadow-[#023526]/25 transition-all flex items-center justify-center gap-2.5 cursor-pointer group"
-                >
-                  <UserCheck className="w-5 h-5 text-[#c5a880] transition-transform group-hover:scale-110" />
-                  <span>Join as Driver Partner</span>
-                  <ArrowRight className="w-4 h-4 text-emerald-300 transition-transform group-hover:translate-x-1" />
-                </button>
-
-                <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-slate-500 font-medium">
-                  <span className="flex items-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                    Zero Security Deposit
-                  </span>
-                  <span className="w-1 h-1 rounded-full bg-stone-300 hidden sm:inline" />
-                  <span className="flex items-center gap-1.5">
-                    <Clock className="w-4 h-4 text-emerald-600" />
-                    24-Hour Approval
-                  </span>
-                  <span className="w-1 h-1 rounded-full bg-stone-300 hidden sm:inline" />
-                  <span className="flex items-center gap-1.5">
-                    <Smartphone className="w-4 h-4 text-emerald-600" />
-                    Direct UPI Settlements
-                  </span>
-                </div>
-              </div>
+          <div className="relative mx-auto w-full max-w-md lg:max-w-none">
+            <div className="absolute -right-4 -bottom-4 h-full w-full rounded-3xl bg-[#e3cca8]/60 pointer-events-none" />
+            <img
+              src="/driver-partner.jpg"
+              alt="DRIVONIX driver partner beside his car, smiling with phone in hand"
+              className="relative aspect-square max-h-[430px] w-full rounded-3xl object-cover object-top"
+            />
+            <div className="absolute top-6 -left-3 rounded-2xl bg-[#023526] px-5 py-4 text-[#f7f4ee] shadow-elegant sm:-left-8 border border-[#c5a880]/30">
+              <p className="text-3xl font-semibold text-[#e3cca8]">0%</p>
+              <p className="eyebrow-label mt-1 text-[10px] text-[#f7f4ee]/70">Commission</p>
             </div>
           </div>
-
         </div>
 
-        {/* Driver Registration Modal Popup */}
-        {showRegisterForm && (
-          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl border border-stone-200 max-w-md w-full p-6 text-left relative shadow-2xl">
-              <button
-                onClick={() => {
-                  setShowRegisterForm(false);
-                  setRegisteredSuccess(false);
-                  setSubmitError('');
-                }}
-                className="absolute top-4 right-4 text-slate-400 hover:text-slate-900 font-bold w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer"
-              >
-                ✕
-              </button>
-
-              {!registeredSuccess ? (
-                <>
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="w-10 h-10 rounded-xl bg-[#023526] flex items-center justify-center text-white shrink-0">
-                      <UserCheck className="w-5 h-5 text-[#c5a880]" />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-bold text-slate-900">Driver Partner Registration</h3>
-                      <p className="text-xs text-slate-500">
-                        Applying for: <span className="font-semibold text-emerald-800">{activePlan.name} (₹{activePlan.price})</span>
-                      </p>
-                    </div>
-                  </div>
-
-                  {submitError && (
-                    <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
-                      <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-                      <span>{submitError}</span>
-                    </div>
-                  )}
-
-                  <form onSubmit={handleRegisterDriver} className="space-y-4">
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Full Legal Name</label>
-                      <input
-                        type="text"
-                        required
-                        value={driverName}
-                        onChange={(e) => setDriverName(e.target.value)}
-                        placeholder="e.g. Vikram Singh"
-                        className="w-full px-3 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-slate-900 text-xs font-medium focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#023526]"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Mobile Phone Number</label>
-                      <input
-                        type="tel"
-                        required
-                        value={driverPhone}
-                        onChange={(e) => setDriverPhone(e.target.value)}
-                        placeholder="+91 98765 43210"
-                        className="w-full px-3 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-slate-900 text-xs font-medium focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#023526]"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Driving License Number</label>
-                      <input
-                        type="text"
-                        required
-                        value={driverLicense}
-                        onChange={(e) => setDriverLicense(e.target.value.toUpperCase())}
-                        placeholder="KA-04-20180091234"
-                        className="w-full px-3 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-slate-900 text-xs font-medium focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#023526]"
-                      />
-                    </div>
-
-                    <div className="pt-2">
-                      <button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className="w-full bg-[#023526] hover:bg-[#034432] disabled:opacity-70 text-white font-extrabold text-xs py-3 rounded-xl shadow-md cursor-pointer flex items-center justify-center gap-2 transition-colors"
-                      >
-                        {isSubmitting ? (
-                          <>
-                            <Loader2 className="w-4 h-4 animate-spin text-[#c5a880]" />
-                            <span>Submitting Application...</span>
-                          </>
-                        ) : (
-                          <span>Submit Driver Application ({activePlan.name})</span>
-                        )}
-                      </button>
-                    </div>
-                  </form>
-                </>
-              ) : (
-                <div className="text-center py-6 space-y-4">
-                  <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
-                    <CheckCircle2 className="w-8 h-8" />
-                  </div>
-                  <h3 className="text-xl font-bold text-slate-900">Application Submitted!</h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    Thank you, <span className="font-bold text-slate-900">{driverName}</span>. Your application for the <span className="font-semibold text-slate-900">{activePlan.name} (₹{activePlan.price})</span> has been received. Our verification team will review your license <span className="font-mono font-bold text-slate-800">{driverLicense}</span> and contact you at {driverPhone} within 24 hours.
-                  </p>
+        <div className="mt-20 grid gap-6 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-7 rounded-3xl border border-stone-200 bg-white p-6 shadow-elegant sm:p-9">
+            <h3 className="text-2xl sm:text-3xl font-semibold text-[#023526] tracking-tight">
+              Compare the passes
+            </h3>
+            <div className="mt-6 grid gap-3 sm:grid-cols-3">
+              {plans.slice(0, 3).map((item, idx) => {
+                const active = idx === selectedPlanIndex;
+                const days = (item as any).durationDays || (item.period?.includes('week') ? 7 : 30);
+                return (
                   <button
-                    onClick={() => {
-                      setShowRegisterForm(false);
-                      setRegisteredSuccess(false);
-                      setDriverName('');
-                      setDriverPhone('');
-                      setDriverLicense('');
-                    }}
-                    className="px-6 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-black cursor-pointer"
+                    key={item.id || idx}
+                    type="button"
+                    onClick={() => setSelectedPlanIndex(idx)}
+                    className={`relative cursor-pointer rounded-2xl border p-5 text-left transition-all ${active
+                        ? 'border-[#c5a880] bg-[#023526] text-[#f7f4ee] shadow-elegant'
+                        : 'border-stone-200 bg-[#faf8f5] hover:border-[#c5a880]'
+                      }`}
                   >
-                    Done
+                    {active && (
+                      <span className="absolute top-4 right-4 grid size-6 place-items-center rounded-full bg-[#c5a880] text-[#023526]">
+                        <Check className="size-3.5" strokeWidth={3} />
+                      </span>
+                    )}
+                    <span
+                      className={`eyebrow-label text-[10px] block ${active ? 'text-[#e3cca8]' : 'text-[#9c7f56]'
+                        }`}
+                    >
+                      {item.name}
+                    </span>
+                    <span className="mt-3 block text-3xl font-semibold tabular-nums">
+                      ₹{item.price.toLocaleString('en-IN')}
+                    </span>
+                    <span
+                      className={`mt-1 block text-xs ${active ? 'text-[#f7f4ee]/70' : 'text-slate-500'
+                        }`}
+                    >
+                      for {days} days · ₹{Math.round(item.price / days)}/day
+                    </span>
                   </button>
-                </div>
-              )}
+                );
+              })}
+            </div>
+
+            <div className="mt-8 border-t border-stone-200 pt-7">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="text-sm font-semibold text-[#023526]">If your fares add up to</p>
+                <p className="text-2xl font-semibold text-[#023526] tabular-nums">
+                  ₹{monthlyFares.toLocaleString('en-IN')}
+                  <span className="ml-1 text-xs font-medium text-slate-500">/ month</span>
+                </p>
+              </div>
+
+              <input
+                type="range"
+                min={15000}
+                max={90000}
+                step={5000}
+                value={monthlyFares}
+                onChange={(e) => setMonthlyFares(parseInt(e.target.value))}
+                className="mt-4 w-full h-2 rounded-lg bg-stone-200 accent-[#023526] cursor-pointer"
+              />
+
+              <div className="mt-6 space-y-4">
+                {[
+                  {
+                    label: `With DRIVONIX ${activePlan.name}`,
+                    amount: withPassTakeHome,
+                    strong: true,
+                  },
+                  {
+                    label: 'On a typical 25% commission app',
+                    amount: withCommissionTakeHome,
+                    strong: false,
+                  },
+                ].map((row) => (
+                  <div key={row.label}>
+                    <div className="flex justify-between gap-4 text-sm">
+                      <span className={row.strong ? 'font-semibold text-[#023526]' : 'text-slate-600'}>
+                        {row.label}
+                      </span>
+                      <span className="font-semibold text-[#023526] tabular-nums">
+                        ₹{row.amount.toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                    <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-[#f7f4ee]">
+                      <div
+                        className={`h-full rounded-full transition-all duration-500 ${row.strong ? 'bg-[#023526]' : 'bg-[#c5a880]'
+                          }`}
+                        style={{ width: `${Math.min(100, (row.amount / monthlyFares) * 100)}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <p className="mt-6 rounded-2xl bg-[#e3cca8]/35 px-5 py-4 text-sm text-[#023526]">
+                You keep{' '}
+                <strong className="font-semibold">
+                  ₹{extraMonthlySavings.toLocaleString('en-IN')} more
+                </strong>{' '}
+                every month after your pass cost.
+              </p>
             </div>
           </div>
-        )}
 
+          <form
+            onSubmit={handleRegisterDriver}
+            className="lg:col-span-5 rounded-3xl border border-stone-200 bg-white p-6 shadow-elegant sm:p-9 flex flex-col justify-between"
+          >
+            <div>
+              <h3 className="text-2xl sm:text-3xl font-semibold text-[#023526] tracking-tight">
+                Quick driver onboarding
+              </h3>
+              <p className="mt-2 text-sm text-slate-600">
+                Four details to start. Verification usually takes 48 hours.
+              </p>
+
+              {driverRegistered ? (
+                <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center space-y-2">
+                  <Check className="size-8 text-emerald-700 mx-auto" />
+                  <h4 className="font-semibold text-[#023526]">Application Submitted!</h4>
+                  <p className="text-xs text-slate-600">
+                    Our driver onboarding team will reach out shortly to activate your{' '}
+                    <strong>{activePlan.name}</strong>.
+                  </p>
+                </div>
+              ) : (
+                <div className="mt-6 grid gap-4">
+                  <div>
+                    <label className="text-xs font-semibold text-[#023526] block mb-1.5">Full name</label>
+                    <input
+                      required
+                      value={driverName}
+                      onChange={(e) => setDriverName(e.target.value)}
+                      placeholder="e.g. Rajesh Kumar"
+                      className="w-full h-11 rounded-xl border border-stone-200 px-3.5 text-sm focus:outline-none focus:border-[#023526]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-[#023526] block mb-1.5">Mobile number</label>
+                    <input
+                      required
+                      type="tel"
+                      value={driverPhone}
+                      onChange={(e) => setDriverPhone(e.target.value)}
+                      placeholder="98xxx xxxxx"
+                      className="w-full h-11 rounded-xl border border-stone-200 px-3.5 text-sm focus:outline-none focus:border-[#023526]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-[#023526] block mb-1.5">
+                      Driving licence number
+                    </label>
+                    <input
+                      required
+                      value={driverLicense}
+                      onChange={(e) => setDriverLicense(e.target.value)}
+                      placeholder="KA01 2020 1234567"
+                      className="w-full h-11 rounded-xl border border-stone-200 px-3.5 text-sm focus:outline-none focus:border-[#023526]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-[#023526] block mb-1.5">
+                      Years of driving experience
+                    </label>
+                    <input
+                      value={driverExperience}
+                      onChange={(e) => setDriverExperience(e.target.value)}
+                      placeholder="e.g. 6"
+                      className="w-full h-11 rounded-xl border border-stone-200 px-3.5 text-sm focus:outline-none focus:border-[#023526]"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {driverError && (
+                <p className="mt-3 text-xs font-semibold text-rose-600">{driverError}</p>
+              )}
+            </div>
+
+            {!driverRegistered && (
+              <div className="mt-6">
+                <p className="text-xs text-slate-500 mb-3">
+                  Selected: <strong className="text-[#023526]">{activePlan.name}</strong> · ₹
+                  {activePlan.price}
+                </p>
+                <button
+                  type="submit"
+                  disabled={isSubmittingDriver}
+                  className="w-full py-3.5 px-5 rounded-full bg-[#023526] hover:bg-[#023526] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
+                >
+                  {isSubmittingDriver && <Loader2 className="size-4 animate-spin" />}
+                  <span>Apply for Driver Pass</span>
+                  <ArrowRight className="size-4" />
+                </button>
+              </div>
+            )}
+          </form>
+        </div>
       </div>
     </section>
   );

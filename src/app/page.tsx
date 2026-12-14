@@ -12,6 +12,7 @@ import TestimonialsSection from '@/components/website/TestimonialsSection';
 import FAQSection from '@/components/website/FAQSection';
 import Footer from '@/components/website/ui/Footer';
 import BookingModal from '@/components/website/BookingModal';
+import '@/components/website/drivonix-luxury.css';
 
 export default function Home() {
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
@@ -30,26 +31,22 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#faf8f5]">
-      {/* Top Navbar */}
+    <div className="drivonix-luxury min-h-screen flex flex-col bg-[#faf8f5]">
       <Navbar onOpenBooking={handleOpenBooking} />
 
-      {/* Main Content Sections */}
-      <main className="flex-1">
+      <main className="overflow-x-clip flex-1">
         <Hero onOpenBooking={handleOpenBooking} />
         <FareCalculator onOpenBooking={handleOpenBooking} />
         <ServicesSection onOpenBooking={handleOpenBooking} />
         <ValetEventShowcase onOpenBooking={handleOpenBooking} />
-        <DriverPartnerSection />
+        {/* <DriverPartnerSection /> */}
         <SafetyVerification />
         <TestimonialsSection />
         <FAQSection />
       </main>
 
-      {/* Footer */}
-      <Footer />
+      <Footer onOpenBooking={handleOpenBooking} />
 
-      {/* Interactive Booking Modal */}
       <BookingModal
         isOpen={bookingModalOpen}
         onClose={handleCloseBooking}

@@ -10,6 +10,7 @@ import {
   Car,
   AlertTriangle,
   Percent,
+  Receipt,
 } from 'lucide-react';
 
 export interface UserReferConfig {
@@ -29,6 +30,13 @@ export interface DriverRejectionConfig {
   deductionPercentage: number; // Final rejection deduction percentage
 }
 
+export interface TaxConfig {
+  driverBookingGstEnabled: boolean;
+  driverBookingGstPercentage: number;
+  valetParkingGstEnabled: boolean;
+  valetParkingGstPercentage: number;
+}
+
 const DEFAULT_USER_REFER_CONFIG: UserReferConfig = {
   referrerReward: 100,
   refereeReward: 50,
@@ -46,27 +54,42 @@ const DEFAULT_REJECTION_CONFIG: DriverRejectionConfig = {
   deductionPercentage: 10,
 };
 
+const DEFAULT_TAX_CONFIG: TaxConfig = {
+  driverBookingGstEnabled: true,
+  driverBookingGstPercentage: 5,
+  valetParkingGstEnabled: true,
+  valetParkingGstPercentage: 18,
+};
+
 export default function ChargesLimitsView() {
   const { toast } = useToast();
   const [userReferConfig, setUserReferConfig] = useState<UserReferConfig>(DEFAULT_USER_REFER_CONFIG);
   const [driverReferConfig, setDriverReferConfig] = useState<DriverReferConfig>(DEFAULT_DRIVER_REFER_CONFIG);
   const [rejectionConfig, setRejectionConfig] = useState<DriverRejectionConfig>(DEFAULT_REJECTION_CONFIG);
+  const [taxConfig, setTaxConfig] = useState<TaxConfig>(DEFAULT_TAX_CONFIG);
   const [isSaving, setIsSaving] = useState(false);
 
   const handleReset = () => {
     setUserReferConfig(DEFAULT_USER_REFER_CONFIG);
     setDriverReferConfig(DEFAULT_DRIVER_REFER_CONFIG);
     setRejectionConfig(DEFAULT_REJECTION_CONFIG);
-    toast.info('Settings Reset', 'All referral and driver rejection settings have been reset to defaults.');
+    setTaxConfig(DEFAULT_TAX_CONFIG);
+    toast.info('Settings Reset', 'All referral, rejection, and tax settings have been reset to defaults.');
   };
 
   const handleSave = () => {
     setIsSaving(true);
     setTimeout(() => {
       setIsSaving(false);
+      const driverGstLabel = taxConfig.driverBookingGstEnabled
+        ? `${taxConfig.driverBookingGstPercentage}%`
+        : 'Off';
+      const valetGstLabel = taxConfig.valetParkingGstEnabled
+        ? `${taxConfig.valetParkingGstPercentage}%`
+        : 'Off';
       toast.success(
         'Settings Saved',
-        `User Referral (₹${userReferConfig.referrerReward}/₹${userReferConfig.refereeReward}), Driver Referral (₹${driverReferConfig.referrerReward}/₹${driverReferConfig.refereeReward}), Rejections (Limit: ${rejectionConfig.rejectionLimit}, ${rejectionConfig.deductionPercentage}%).`
+        `Referrals (₹${userReferConfig.referrerReward}/₹${driverReferConfig.referrerReward}), Rejections (${rejectionConfig.rejectionLimit}, ${rejectionConfig.deductionPercentage}%), Driver GST (${driverGstLabel}), Valet GST (${valetGstLabel}).`
       );
     }, 500);
   };
@@ -74,7 +97,7 @@ export default function ChargesLimitsView() {
   return (
     <div className="space-y-5">
       {/* Top Action Bar */}
-      <div className="flex items-center justify-between gap-3 bg-white p-3 sm:p-4 rounded-xl border border-slate-200/80 shadow-2xs">
+      <div className="card-white flex items-center justify-between gap-3 p-3 sm:p-4">
         <div>
           <h2 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
             Charges & Limits Configuration
@@ -102,7 +125,7 @@ export default function ChargesLimitsView() {
       </div>
 
       {/* Card 1: Combined Refer & Earn Card (Left: User to User, Right: Driver to Driver) */}
-      <div className="bg-white rounded-xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-5">
+      <div className="card-white p-5 sm:p-6 space-y-5">
         <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
           <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-100">
             <Gift className="w-4 h-4" />
@@ -251,56 +274,195 @@ export default function ChargesLimitsView() {
         </div>
       </div>
 
-      {/* Card 2: Driver Rejection Limit & Final Deduction Percentage */}
-      <div className="bg-white rounded-xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4 max-w-xl">
-        <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-          <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0 border border-amber-100">
-            <AlertTriangle className="w-4 h-4" />
-          </div>
-          <div>
-            <h3 className="text-sm font-semibold text-slate-900 tracking-tight">
-              Driver Rejection & Deductions
-            </h3>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-          {/* Driver Daily Rejection Limit */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-700 block">
-              Driver Daily Rejection Limit
-            </label>
-            <input
-              type="number"
-              min={0}
-              value={rejectionConfig.rejectionLimit}
-              onChange={(e) =>
-                setRejectionConfig({ ...rejectionConfig, rejectionLimit: Number(e.target.value) })
-              }
-              className="w-full px-3 py-2 text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-600 shadow-2xs"
-            />
+      {/* Bottom 2-Column Grid: Driver Rejection & Tax/GST */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* Card 2: Driver Rejection Limit & Final Deduction Percentage */}
+        <div className="card-white p-5 sm:p-6 space-y-4">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
+            <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0 border border-amber-100">
+              <AlertTriangle className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                Driver Rejection &amp; Deductions
+              </h3>
+            </div>
           </div>
 
-          {/* Final Rejection Deduction Percentage */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-700 block">
-              Final Rejection Deduction (%)
-            </label>
-            <div className="relative">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            {/* Driver Daily Rejection Limit */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-700 block">
+                Driver Daily Rejection Limit
+              </label>
               <input
                 type="number"
                 min={0}
-                max={100}
-                value={rejectionConfig.deductionPercentage}
+                value={rejectionConfig.rejectionLimit}
                 onChange={(e) =>
-                  setRejectionConfig({
-                    ...rejectionConfig,
-                    deductionPercentage: Number(e.target.value),
-                  })
+                  setRejectionConfig({ ...rejectionConfig, rejectionLimit: Number(e.target.value) })
                 }
-                className="w-full px-3 py-2 text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-600 shadow-2xs pr-8"
+                className="w-full px-3 py-2 text-xs font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-600 shadow-2xs"
               />
-              <Percent className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-2.5" />
+            </div>
+
+            {/* Final Rejection Deduction Percentage */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-700 block">
+                Final Rejection Deduction (%)
+              </label>
+              <div className="relative">
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={rejectionConfig.deductionPercentage}
+                  onChange={(e) =>
+                    setRejectionConfig({
+                      ...rejectionConfig,
+                      deductionPercentage: Number(e.target.value),
+                    })
+                  }
+                  className="w-full px-3 py-2 text-xs font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-600 shadow-2xs pr-8"
+                />
+                <Percent className="w-3.5 h-3.5 text-slate-500 absolute right-3 top-2.5" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Card 3: Tax & GST Configuration */}
+        <div className="card-white p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-100">
+                <Receipt className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                  Tax &amp; GST Settings
+                </h3>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            {/* Driver Booking GST */}
+            <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <span className="text-xs font-bold text-slate-900 block">Driver Booking GST</span>
+                  <span
+                    className={`text-[10.5px] font-bold ${
+                      taxConfig.driverBookingGstEnabled ? 'text-emerald-700' : 'text-slate-500'
+                    }`}
+                  >
+                    {taxConfig.driverBookingGstEnabled ? 'Enabled' : 'Disabled'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setTaxConfig((prev) => ({
+                      ...prev,
+                      driverBookingGstEnabled: !prev.driverBookingGstEnabled,
+                    }))
+                  }
+                  className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer shrink-0 ${
+                    taxConfig.driverBookingGstEnabled ? 'bg-emerald-600' : 'bg-slate-300'
+                  }`}
+                  aria-label="Toggle Driver Booking GST"
+                >
+                  <span
+                    className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform shadow-xs ${
+                      taxConfig.driverBookingGstEnabled ? 'translate-x-4.5' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-semibold text-slate-700 block">
+                  GST Percentage (%)
+                </label>
+                <div className="relative">
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    step={0.5}
+                    disabled={!taxConfig.driverBookingGstEnabled}
+                    value={taxConfig.driverBookingGstPercentage}
+                    onChange={(e) =>
+                      setTaxConfig({
+                        ...taxConfig,
+                        driverBookingGstPercentage: Math.max(0, Math.min(100, Number(e.target.value))),
+                      })
+                    }
+                    className="w-full px-3 py-2 text-xs font-bold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-600 shadow-2xs pr-8 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
+                  />
+                  <Percent className="w-3.5 h-3.5 text-slate-500 absolute right-3 top-2.5" />
+                </div>
+              </div>
+            </div>
+
+            {/* Valet Parking GST */}
+            <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <span className="text-xs font-bold text-slate-900 block">Valet Parking GST</span>
+                  <span
+                    className={`text-[10.5px] font-bold ${
+                      taxConfig.valetParkingGstEnabled ? 'text-emerald-700' : 'text-slate-500'
+                    }`}
+                  >
+                    {taxConfig.valetParkingGstEnabled ? 'Enabled' : 'Disabled'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setTaxConfig((prev) => ({
+                      ...prev,
+                      valetParkingGstEnabled: !prev.valetParkingGstEnabled,
+                    }))
+                  }
+                  className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer shrink-0 ${
+                    taxConfig.valetParkingGstEnabled ? 'bg-emerald-600' : 'bg-slate-300'
+                  }`}
+                  aria-label="Toggle Valet Parking GST"
+                >
+                  <span
+                    className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform shadow-xs ${
+                      taxConfig.valetParkingGstEnabled ? 'translate-x-4.5' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-semibold text-slate-700 block">
+                  GST Percentage (%)
+                </label>
+                <div className="relative">
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    step={0.5}
+                    disabled={!taxConfig.valetParkingGstEnabled}
+                    value={taxConfig.valetParkingGstPercentage}
+                    onChange={(e) =>
+                      setTaxConfig({
+                        ...taxConfig,
+                        valetParkingGstPercentage: Math.max(0, Math.min(100, Number(e.target.value))),
+                      })
+                    }
+                    className="w-full px-3 py-2 text-xs font-bold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-600 shadow-2xs pr-8 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
+                  />
+                  <Percent className="w-3.5 h-3.5 text-slate-500 absolute right-3 top-2.5" />
+                </div>
+              </div>
             </div>
           </div>
         </div>

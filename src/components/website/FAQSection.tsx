@@ -1,218 +1,129 @@
 'use client';
 
 import React, { useState } from 'react';
-import { HelpCircle, ChevronDown, Search, X } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight, ChevronDown, Clock, Headphones, Phone, ShieldCheck } from 'lucide-react';
+
+const FAQS = [
+  {
+    q: 'How quickly can a driver reach me?',
+    a: 'Across most of Bangalore a verified driver is dispatched within 15–25 minutes of confirmation. You can also schedule a driver in advance for a set date and time.',
+  },
+  {
+    q: 'How do I book, and can I book for someone else?',
+    a: 'Use any Book button on this page or call the 24/7 helpline. You can book for family or guests — just give us their name and number as the trip contact.',
+  },
+  {
+    q: 'How is the fare calculated?',
+    a: 'Local and outstation fares are calculated dynamically from verified admin tariffs with extra hours, night shift and outstation allowances itemised separately. Event valet is billed per staff per hour, with 18% GST added to every fare.',
+  },
+  {
+    q: "What do I pay for besides the driver's fare?",
+    a: 'Fuel, tolls and parking are paid by you, as the trip is in your own car. There are no surge fees and no hidden platform charges.',
+  },
+  {
+    q: 'Are your drivers verified?',
+    a: 'Yes. Every driver clears identity checks, police verification, a commercial driving licence check, a driving record review and a road test before their first trip.',
+  },
+  {
+    q: 'What happens if something goes wrong during a trip?',
+    a: 'Every trip is GPS tracked and you can reach our SOS desk on the helpline at any hour. A duty manager stays on the line until the situation is resolved.',
+  },
+  {
+    q: 'How many valets does my event need?',
+    a: "As a guide, plan one valet for every 12–15 guest cars, plus an on-site supervisor. Share your guest count and venue layout and we'll recommend the team size.",
+  },
+  {
+    q: 'Are guest cars insured while with your valets?',
+    a: "Yes. Vehicles in our valets' care are covered by ₹10 Lakh liability coverage, and every key is logged with a numbered tag from handover to return.",
+  },
+];
 
 export default function FAQSection() {
-  const [activeCategory, setActiveCategory] = useState('All');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [openIdx, setOpenIdx] = useState<number | null>(0);
-
-  const categories = ['All', 'Local Hourly', 'Outstation Drives', 'Valet & Events', 'Driver Partners'];
-
-  const faqsList = [
-    {
-      category: 'Local Hourly',
-      question: 'How quickly can a driver arrive after I book?',
-      answer: 'For Local Hourly bookings in Bangalore metro areas (Indiranagar, Koramangala, Whitefield, MG Road, HSR Layout, etc.), drivers typically arrive at your pickup location within 15 to 25 minutes of booking.',
-    },
-    {
-      category: 'Local Hourly',
-      question: 'Are all your drivers background checked and verified?',
-      answer: 'Yes! Every driver undergoes a strict 5-point verification process including UIDAI Aadhaar authentication, Commercial Driving License check, police background verification, address validation, and driving skill assessment.',
-    },
-    {
-      category: 'Outstation Drives',
-      question: 'How are outstation charges calculated?',
-      answer: 'Outstation trips start at a base rate of ₹1,000 for the first 6 hours (plus ₹150 per additional hour) + driver food allowance of ₹300 per 12 hours. For overnight trips, a night stay allowance of ₹400 applies.',
-    },
-    {
-      category: 'Valet & Events',
-      question: 'Can I hire valet staff for private events or weddings?',
-      answer: 'Absolutely! Our Valet Management service supplies trained, uniformed valets with an on-site supervisor, key-tag tracking system, and full insurance coverage. You can request a custom quote or calculate pricing instantly on our site.',
-    },
-    {
-      category: 'Driver Partners',
-      question: 'How do drivers join the DrivePulse platform?',
-      answer: 'Drivers can sign up through our Driver Onboarding portal, submit required ID & DL documents, choose a zero-commission subscription pass (e.g. ₹999/mo), and get approved by our admin team within 24 hours.',
-    },
-    {
-      category: 'Local Hourly',
-      question: 'What types of vehicles can your drivers operate?',
-      answer: 'Our chauffeurs are skilled in driving all vehicle transmissions including Manual, Automatic, Dual-Clutch, and EV models across Hatchbacks, Sedans, Luxury SUVs, and Premium Imports.',
-    },
-    {
-      category: 'Outstation Drives',
-      question: 'Is my vehicle covered by insurance during the ride?',
-      answer: 'Yes, every completed trip booked through DrivePulse includes comprehensive vehicle damage protection and 24/7 Live Operations Center monitoring.',
-    },
-  ];
-
-  const filteredFaqs = faqsList.filter((faq) => {
-    const matchesCategory = activeCategory === 'All' || faq.category === activeCategory;
-    const matchesSearch =
-      faq.question.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      faq.answer.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
-
-  const toggle = (idx: number) => {
-    setOpenIdx(openIdx === idx ? null : idx);
-  };
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   return (
-    <section id="faqs" className="py-12 md:py-20 bg-white text-slate-900 relative border-t border-stone-200/60">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-10 md:mb-14 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#023526]/10 via-[#c5a880]/15 to-[#023526]/10 border border-[#c5a880]/40 text-[#023526] text-xs font-bold tracking-wide shadow-2xs">
-            <HelpCircle className="w-4 h-4 text-[#c5a880]" />
-            <span>Got Questions? We Have Answers</span>
+    <section id="faqs" className="bg-[#faf8f5] py-12 sm:py-12">
+      <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+        <div className="lg:sticky lg:top-28 lg:self-start space-y-6">
+          <div>
+            <p className="eyebrow-label text-[#9c7f56]">FAQs</p>
+            <h2 className="mt-2.5 text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-[-0.025em] text-[#023526] leading-[1.12]">
+              Everything you&apos;d ask{' '}
+              <span className="bg-gradient-to-r from-[#023526] via-[#8c6d43] to-[#c5a880] bg-clip-text text-transparent">
+                our concierge.
+              </span>
+            </h2>
+            <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
+              Booking, pricing, safety and valet logistics — answered plainly.
+            </p>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-bold text-slate-900 tracking-tight">
-            Frequently Asked{' '}
-            <span className="bg-gradient-to-r from-[#023526] via-[#c5a880] to-[#023526] bg-clip-text text-transparent">
-              Questions
-            </span>
-          </h2>
-          <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto font-normal leading-relaxed">
-            Everything you need to know about booking acting drivers, outstation rates, valet management, and driver subscription passes.
-          </p>
-        </div>
 
-        {/* 2-Column Grid Layout: Image on Left (Desktop only), FAQs on Right */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-
-          {/* Left Side: Illustrative Visual Card (Hidden on Mobile/Tablet, visible on Desktop) */}
-          <div className="hidden lg:block lg:col-span-5 sticky top-24">
-            <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-stone-200/80 group">
-              <img
-                src="/professional_chauffeur_driver.png"
-                alt="Professional Chauffeur Driver Support"
-                className="w-full h-[400px] sm:h-[480px] lg:h-[520px] object-cover object-center group-hover:scale-105 transition-transform duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent flex flex-col justify-end p-6 sm:p-8">
-                <span className="inline-block px-3 py-1 bg-[#c5a880] text-slate-950 font-extrabold text-[10px] tracking-wider uppercase rounded-full w-max mb-2">
-                  24/7 Support Included
-                </span>
-                <h3 className="text-xl sm:text-2xl font-bold text-white leading-snug">
-                  Need Help With Your Booking or Outstation Trip?
-                </h3>
-                <p className="text-slate-300 text-xs sm:text-sm mt-2 leading-relaxed font-light">
-                  Our live operations team is always active to ensure your ride is smooth, safe, and punctual.
-                </p>
+          {/* Concierge Direct Support Card */}
+          <div className="rounded-3xl bg-[#023526] p-6 text-[#f7f4ee] border border-[#c5a880]/25 shadow-elegant space-y-4">
+            <div className="flex items-center gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-[#023526] border border-[#c5a880]/40 text-[#e3cca8]">
+                <Headphones className="size-5" aria-hidden />
+              </span>
+              <div>
+                <p className="text-sm font-semibold text-white">Still have a question?</p>
+                <p className="text-xs text-[#f7f4ee]/70">Speak directly with our 24/7 dispatch desk</p>
               </div>
             </div>
-          </div>
 
-          {/* Right Side: Filters, Search, and FAQs Accordion */}
-          <div className="w-full lg:col-span-7 space-y-5 sm:space-y-6">
-
-            {/* Horizontal Category Filter Pills */}
-            {/* <div className="flex flex-wrap items-center justify-start gap-2">
-              {categories.map((cat) => {
-                const count = cat === 'All' ? faqsList.length : faqsList.filter((f) => f.category === cat).length;
-                const isSelected = activeCategory === cat;
-                return (
-                  <button
-                    key={cat}
-                    onClick={() => setActiveCategory(cat)}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs ${isSelected
-                      ? 'bg-[#023526] text-white shadow-sm'
-                      : 'bg-stone-50 text-slate-700 hover:bg-stone-100 border border-stone-200/80'
-                      }`}
-                  >
-                    <span>{cat}</span>
-                    <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded-full font-extrabold ${isSelected ? 'bg-white/20 text-white' : 'bg-stone-200/80 text-slate-600'
-                        }`}
-                    >
-                      {count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div> */}
-
-            {/* Search Input */}
-            {/* <div className="relative w-full">
-              <Search className="w-4 h-4 text-slate-400 absolute left-4 top-3.5" />
-              <input
-                type="text"
-                placeholder="Search questions (e.g. outstation, insurance, valet)..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-11 pr-10 py-3 bg-stone-50 border border-stone-200 rounded-2xl text-slate-900 text-xs sm:text-sm font-medium focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#023526] shadow-2xs"
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-800"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div> */}
-
-            {/* Accordion Items List */}
-            {filteredFaqs.length > 0 ? (
-              <div className="space-y-3.5 text-left">
-                {filteredFaqs.map((faq, idx) => {
-                  const isOpen = openIdx === idx;
-                  return (
-                    <div
-                      key={idx}
-                      className={`bg-white rounded-2xl border transition-all overflow-hidden ${isOpen
-                        ? 'border-[#023526] ring-2 ring-[#023526]/10 shadow-md'
-                        : 'border-stone-200/90 hover:border-stone-300 shadow-2xs'
-                        }`}
-                    >
-                      <button
-                        onClick={() => toggle(idx)}
-                        className="w-full px-4 sm:px-5 py-3.5 sm:py-4 flex items-center justify-between text-left font-bold text-xs sm:text-sm text-slate-900 hover:text-[#023526] focus:outline-none cursor-pointer gap-3 sm:gap-4"
-                      >
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5">
-                          {/* <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 shrink-0 w-max">
-                            {faq.category}
-                          </span> */}
-                          <span className="leading-snug">{faq.question}</span>
-                        </div>
-                        <ChevronDown
-                          className={`w-4 h-4 text-[#023526] shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''
-                            }`}
-                        />
-                      </button>
-
-                      {isOpen && (
-                        <div className="px-4 sm:px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-stone-100 pt-3 font-normal">
-                          {faq.answer}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+            <div className="space-y-2.5 border-t border-white/10 pt-4 text-xs text-[#f7f4ee]/80">
+              <div className="flex items-center gap-2.5">
+                <Clock className="size-4 text-[#c5a880] shrink-0" />
+                <span>Average driver match in 15–25 minutes</span>
               </div>
-            ) : (
-              <div className="text-center py-12 bg-stone-50 rounded-2xl border border-stone-200/80 space-y-2">
-                <HelpCircle className="w-8 h-8 text-slate-400 mx-auto" />
-                <h4 className="text-sm font-bold text-slate-800">No Matching Questions Found</h4>
-                <p className="text-xs text-slate-500">Try searching for keywords like "outstation", "valet", "hourly", or "insurance".</p>
-                <button
-                  onClick={() => {
-                    setSearchQuery('');
-                    setActiveCategory('All');
-                  }}
-                  className="mt-2 text-xs font-bold text-[#023526] underline cursor-pointer"
-                >
-                  Clear search filters
-                </button>
+              <div className="flex items-center gap-2.5">
+                <ShieldCheck className="size-4 text-[#c5a880] shrink-0" />
+                <span>Verified commercial chauffeurs &amp; ₹10L valet cover</span>
               </div>
-            )}
+            </div>
 
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <a
+                href="tel:+918025211234"
+                className="inline-flex items-center gap-2 rounded-full bg-[#e3cca8] hover:bg-[#c5a880] text-[#023526] font-semibold text-xs px-4 py-2.5 transition-all"
+              >
+                <Phone className="size-3.5" />
+                <span className="tabular-nums">+91 80 2521 1234</span>
+              </a>
+              <Link
+                href="/contact-us"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#e3cca8] hover:text-white transition-colors"
+              >
+                <span>Contact Support</span>
+                <ArrowRight className="size-3.5" />
+              </Link>
+            </div>
           </div>
         </div>
 
+        <div className="rounded-3xl border border-stone-200 bg-white px-6 sm:px-9 divide-y divide-stone-200">
+          {FAQS.map((faq, idx) => {
+            const isOpen = openFaqIndex === idx;
+            return (
+              <div key={faq.q} className="py-5">
+                <button
+                  type="button"
+                  onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                  className="w-full flex items-center justify-between gap-4 text-left font-semibold text-base sm:text-lg text-[#023526] hover:text-[#9c7f56] transition-colors cursor-pointer"
+                >
+                  <span>{faq.q}</span>
+                  <ChevronDown
+                    className={`size-5 shrink-0 text-[#9c7f56] transition-transform duration-200 ${isOpen ? 'rotate-180' : ''
+                      }`}
+                  />
+                </button>
+                {isOpen && (
+                  <p className="mt-3 text-sm leading-relaxed text-slate-600 pr-6">{faq.a}</p>
+                )}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

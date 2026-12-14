@@ -1,105 +1,106 @@
 'use client';
 
-import React from 'react';
-import {
-  Car,
-  Crown,
-  ShieldCheck,
-  Star,
-  ArrowRight,
-  Zap,
-  PhoneCall,
-} from 'lucide-react';
+import React, { useEffect, useState } from 'react';
 
 interface HeroProps {
-  onOpenBooking: (serviceType?: string, initialData?: any) => void;
+  onOpenBooking?: (serviceType?: string, initialData?: any) => void;
 }
 
-export default function Hero({ onOpenBooking }: HeroProps) {
+export default function Hero({ onOpenBooking: _onOpenBooking }: HeroProps) {
+  const [heroScroll, setHeroScroll] = useState(0);
+
+  useEffect(() => {
+    const onScroll = () => setHeroScroll(Math.min(window.scrollY, 900));
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   return (
-    <section className="relative pt-24 pb-12 md:pt-28 md:pb-16 bg-white text-slate-900 overflow-hidden select-none">
-      {/* Background Soft Subtle Gradient Orbs */}
-      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-br from-emerald-100/50 via-amber-50/40 to-transparent rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-emerald-50/60 rounded-full blur-3xl pointer-events-none" />
+    <section
+      id="top"
+      className="relative isolate flex flex-col overflow-hidden bg-[#023526] text-[#f7f4ee] h-[78svh] min-h-[520px] lg:h-svh lg:min-h-[560px]"
+    >
+      {/* Split Showcase Photos */}
+      <div className="relative flex-1 min-h-0 overflow-hidden">
+        <div
+          className="absolute inset-0 [clip-path:polygon(0_0,57%_0,43%_100%,0_100%)]"
+          style={{ transform: `translate3d(0, ${heroScroll * 0.09}px, 0)` }}
+        >
+          <img
+            src="/hero-acting-driver.jpg"
+            alt="Uniformed DRIVONIX acting driver at the wheel of a luxury sedan"
+            className="anim-hero-zoom-left absolute inset-y-0 left-0 h-full w-[57%] object-cover object-[28%_top]"
+          />
+        </div>
+        <div
+          className="absolute inset-0 [clip-path:polygon(57%_0,100%_0,100%_100%,43%_100%)]"
+          style={{ transform: `translate3d(0, ${heroScroll * 0.14}px, 0)` }}
+        >
+          <img
+            src="/hero-event-valet.jpg"
+            alt="DRIVONIX event valet attendant welcoming guests at a luxury hotel"
+            className="anim-hero-zoom-right absolute inset-y-0 right-0 h-full w-[57%] object-cover object-[42%_top]"
+          />
+        </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#023526]/55 to-transparent pointer-events-none" />
+        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#023526]/65 via-[#023526]/20 to-transparent pointer-events-none" />
 
-          {/* Left Column: Headline, Subtitle, Action Buttons & Feature Badges */}
-          <div className="lg:col-span-6 space-y-6 text-left">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#023526]/10 via-[#c5a880]/15 to-[#023526]/10 border border-[#c5a880]/40 text-[#023526] text-xs font-bold tracking-wide shadow-2xs">
-              <Crown className="w-4 h-4 text-[#c5a880] fill-[#c5a880]" />
-              <span>Bangalore's Premier Acting Driver & Valet Network</span>
-            </div>
+        {/* Champagne Diagonal */}
+        <svg
+          className="absolute inset-0 size-full pointer-events-none"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden
+        >
+          <line
+            x1="57"
+            y1="0"
+            x2="43"
+            y2="100"
+            stroke="#e3cca8"
+            strokeOpacity="0.35"
+            strokeWidth="9"
+            vectorEffect="non-scaling-stroke"
+            className="anim-line-draw"
+          />
+          <line
+            x1="57"
+            y1="0"
+            x2="43"
+            y2="100"
+            stroke="#c5a880"
+            strokeWidth="2.5"
+            vectorEffect="non-scaling-stroke"
+            className="anim-line-draw"
+          />
+        </svg>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-slate-900 leading-[1.12]">
-              Rent Professional{' '}
-              <span className="bg-gradient-to-r from-[#023526] via-[#c5a880] to-[#023526] bg-clip-text text-transparent">
-                Acting Drivers
-              </span>{' '}
-              & Luxury Valets
-            </h1>
+        {/* Vertical Monogram Aligned Along the Diagonal Seam */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[3] pointer-events-none">
+          <div className="anim-monogram">
+            <span className="block rotate-[18deg] [writing-mode:vertical-rl] text-xl sm:text-2xl lg:text-3xl font-semibold tracking-[0.42em] text-[#e3cca8] [filter:drop-shadow(0_2px_6px_rgba(0,0,0,0.95))_drop-shadow(0_4px_14px_rgba(2,53,38,0.95))] select-none">
+              DRIVONIX
+            </span>
+          </div>
+        </div>
 
-            <p className="text-base sm:text-lg text-slate-600 font-normal leading-relaxed max-w-xl">
-              Relax in your own car while our police-verified, background-checked chauffeurs take the wheel. Available 24/7 for hourly city trips, highway outstation tours, and wedding valet parking.
-            </p>
-
-            {/* Action Buttons */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <button
-                onClick={() => onOpenBooking('local')}
-                className="px-6 py-3.5 bg-[#023526] hover:bg-[#034432] text-white font-extrabold text-xs rounded-xl shadow-lg transition-all flex items-center gap-2 cursor-pointer group"
-              >
-                <Car className="w-4 h-4 text-[#c5a880]" />
-                <span>Book Driver Now</span>
-                <ArrowRight className="w-4 h-4 text-[#c5a880] group-hover:translate-x-1 transition-transform" />
-              </button>
-
-              <button
-                onClick={() => onOpenBooking('valet')}
-                className="px-5 py-3.5 bg-emerald-50 hover:bg-emerald-100/80 text-[#023526] font-bold text-xs rounded-xl border border-emerald-200/80 transition-all flex items-center gap-2 cursor-pointer"
-              >
-                <Crown className="w-4 h-4 text-[#023526]" />
-                <span>Event Valet Quote</span>
-              </button>
-
-              <a
-                href="tel:+918025211234"
-                className="px-4 py-3.5 text-slate-700 hover:text-[#023526] font-bold text-xs flex items-center gap-1.5 transition-colors"
-              >
-                <PhoneCall className="w-4 h-4 text-[#023526]" />
-                <span>+91 80 2521 1234</span>
-              </a>
-            </div>
-
-            {/* Feature Badges */}
-            <div className="grid grid-cols-3 gap-3 pt-4 border-t border-stone-200/80">
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-800 bg-stone-50 p-3 rounded-2xl border border-stone-200/80 shadow-2xs">
-                <Zap className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>15-25 Min Dispatch</span>
-              </div>
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-800 bg-stone-50 p-3 rounded-2xl border border-stone-200/80 shadow-2xs">
-                <ShieldCheck className="w-4 h-4 text-[#023526] shrink-0" />
-                <span>Police Verified DL</span>
-              </div>
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-800 bg-stone-50 p-3 rounded-2xl border border-stone-200/80 shadow-2xs">
-                <Star className="w-4 h-4 text-amber-500 fill-amber-500 shrink-0" />
-                <span>4.9★ Driver Rating</span>
-              </div>
+        {/* Event Valet Pill */}
+        {/* <div className="anim-valet-pill absolute right-4 bottom-5 flex items-center gap-2 rounded-full border border-[#c5a880]/50 bg-[#023526]/80 px-3.5 py-2 text-xs font-semibold tracking-wide text-[#f7f4ee] backdrop-blur-md sm:right-8 lg:top-[44%] lg:bottom-auto">
+          <KeyRound className="size-3.5 text-[#c5a880]" aria-hidden /> Event Valet
+        </div> */}
+        {/* Copy Inside Image Bottom */}
+        <div className="relative z-10 flex h-full flex-col justify-end px-5 pt-24 pb-6 sm:px-8 lg:pb-8">
+          <div className="mx-auto w-full max-w-7xl">
+            <div className="lg:grid lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:items-end lg:gap-10">
+              <div />
+              <p className="anim-fade-up-sub mt-5 max-w-md text-base leading-relaxed text-[#f7f4ee]/85 sm:text-lg lg:mt-0 lg:ml-auto lg:max-w-xs lg:pb-1 lg:text-right lg:text-base lg:[text-shadow:0_1px_14px_#023526]">
+                Premier on-demand acting drivers for your own car, and white-glove valet teams for
+                every occasion.
+              </p>
             </div>
           </div>
-
-          {/* Right Column: Hero Image */}
-          <div className="lg:col-span-6 flex justify-center lg:justify-end">
-            <div className="relative rounded-3xl overflow-hidden  bg-white">
-              <img
-                src="/bookable_driver_valet_services_white_background_wider.png"
-                alt="DrivePulse & Valet Premier Services"
-                className="w-full h-auto max-h-[520px] object-cover rounded-3xl"
-              />
-            </div>
-          </div>
-
         </div>
       </div>
     </section>

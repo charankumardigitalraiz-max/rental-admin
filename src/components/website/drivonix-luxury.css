@@ -1,0 +1,187 @@
+.drivonix-luxury {
+  --brand: #023526;
+  --brand-deep: #023526;
+  --gold: #c5a880;
+  --gold-soft: #e3cca8;
+  --gold-deep: #9c7f56;
+  --ivory: #f7f4ee;
+  --bg-alabaster: #faf8f5;
+  background-color: var(--bg-alabaster);
+  color: #0f172a;
+}
+
+.drivonix-luxury ::selection {
+  background-color: #e3cca8;
+  color: #023526;
+}
+
+.drivonix-luxury .eyebrow-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.drivonix-luxury .gold-rule {
+  height: 1px;
+  background-image: linear-gradient(90deg, transparent, #c5a880, transparent);
+}
+
+.drivonix-luxury .text-gold-sheen {
+  background-image: linear-gradient(100deg, #c5a880 0%, #e3cca8 45%, #c5a880 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.drivonix-luxury .shadow-elegant {
+  box-shadow: 0 24px 60px -28px rgba(1, 31, 22, 0.45);
+}
+
+@keyframes drivonix-live-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.drivonix-luxury .live-dot-pulse {
+  position: relative;
+}
+
+.drivonix-luxury .live-dot-pulse::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background-color: currentColor;
+  animation: drivonix-live-pulse 1.8s ease-out infinite;
+}
+
+/* Hero Entrance Animations */
+@keyframes drivonix-hero-zoom {
+  0% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1.02);
+  }
+}
+
+@keyframes drivonix-line-draw {
+  0% {
+    stroke-dashoffset: 160;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes drivonix-fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes drivonix-slide-mask {
+  0% {
+    transform: translateY(110%);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes drivonix-monogram-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes drivonix-slide-left {
+  0% {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes drivonix-bar-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.drivonix-luxury .anim-hero-zoom-left {
+  animation: drivonix-hero-zoom 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.drivonix-luxury .anim-hero-zoom-right {
+  animation: drivonix-hero-zoom 2.4s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+
+.drivonix-luxury .anim-line-draw {
+  stroke-dasharray: 160;
+  stroke-dashoffset: 160;
+  animation: drivonix-line-draw 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
+}
+
+.drivonix-luxury .anim-fade-up-badges {
+  animation: drivonix-fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+}
+
+.drivonix-luxury .anim-headline-1 {
+  animation: drivonix-slide-mask 1s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
+}
+
+.drivonix-luxury .anim-headline-2 {
+  animation: drivonix-slide-mask 1s cubic-bezier(0.22, 1, 0.36, 1) 0.7s both;
+}
+
+.drivonix-luxury .anim-fade-up-sub {
+  animation: drivonix-fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.05s both;
+}
+
+.drivonix-luxury .anim-monogram {
+  animation: drivonix-monogram-pop 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.15s both;
+}
+
+.drivonix-luxury .anim-valet-pill {
+  animation: drivonix-slide-left 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.3s both;
+}
+
+.drivonix-luxury .anim-bar-rise {
+  animation: drivonix-bar-rise 1s cubic-bezier(0.22, 1, 0.36, 1) 1.2s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drivonix-luxury .live-dot-pulse::after,
+  .drivonix-luxury [class*='anim-'] {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}

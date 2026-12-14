@@ -1,166 +1,190 @@
 'use client';
 
-import React from 'react';
-import { Crown, Building2, ShieldCheck, Users, CalendarCheck, Award, ArrowRight } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowRight, ClipboardCheck, ShieldCheck, Shirt, Tags } from 'lucide-react';
 
 interface ValetEventShowcaseProps {
   onOpenBooking: (serviceType: string, initialData?: any) => void;
 }
 
-export default function ValetEventShowcase({ onOpenBooking }: ValetEventShowcaseProps) {
-  const venues = [
-    { name: 'The Leela Palace', event: 'Grand Wedding Receptions', location: 'Kodihalli, Bangalore' },
-    { name: 'Taj West End', event: 'Corporate Leadership Summits', location: 'Race Course Road' },
-    { name: 'Embassy GolfLinks', event: 'Tech Hub Product Launches', location: 'Domlur, Bangalore' },
-    { name: 'UB City Amphitheatre', event: 'Luxury VIP Fashion Galas', location: 'Vittal Mallya Road' },
-  ];
+const VALET_EVENTS = ['Weddings', 'Corporate Leadership Summits', 'Product Launches', 'VIP Galas'];
+
+const VALET_PILLARS = [
+  {
+    icon: Shirt,
+    title: 'Uniformed Valets',
+    text: 'Groomed, trained attendants in bandhgala uniform and gloves.',
+  },
+  {
+    icon: ClipboardCheck,
+    title: 'On-Site Supervisor',
+    text: 'One accountable lead running arrivals, parking and departures.',
+  },
+  {
+    icon: Tags,
+    title: 'Key Tag Management',
+    text: 'Numbered tags and a sealed key desk — every key traceable.',
+  },
+  {
+    icon: ShieldCheck,
+    title: '₹10 Lakh Liability Coverage',
+    text: 'Every guest vehicle is covered while in our care.',
+  },
+];
+
+const PARTNER_VENUES = ['The Leela Palace', 'Taj West End', 'Embassy GolfLinks', 'UB City'];
+
+function AnimatedCounter({
+  value,
+  suffix = '',
+  decimals = 0,
+}: {
+  value: number;
+  suffix?: string;
+  decimals?: number;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [display, setDisplay] = useState(0);
+  const started = useRef(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !started.current) {
+          started.current = true;
+          const duration = 1200;
+          const start = performance.now();
+          const tick = (now: number) => {
+            const progress = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            setDisplay(value * eased);
+            if (progress < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }
+      },
+      { threshold: 0.3 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [value]);
 
   return (
-    <section id="valet-events" className="py-12 md:py-16 bg-white text-slate-900 relative overflow-hidden ">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
+    <span ref={ref} className="tabular-nums">
+      {display.toFixed(decimals)}
+      {suffix}
+    </span>
+  );
+}
 
-          {/* Left Text & Value Props */}
-          <div className="lg:col-span-6 space-y-6 text-left flex flex-col justify-between">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#023526]/10 via-[#c5a880]/15 to-[#023526]/10 border border-[#c5a880]/40 text-[#023526] text-xs font-bold tracking-wide mb-3 shadow-2xs">
-                <Crown className="w-4 h-4 text-[#c5a880] fill-[#c5a880]" />
-                <span>Luxury Venue & Event Valet Division</span>
-              </div>
+export default function ValetEventShowcase({ onOpenBooking }: ValetEventShowcaseProps) {
+  return (
+    <section id="valet-events" className="relative overflow-hidden bg-[#023526] py-12 text-[#f7f4ee] sm:py-12">
+      <div className="absolute -top-40 left-1/2 size-[36rem] -translate-x-1/2 rounded-full bg-[#c5a880]/10 blur-3xl pointer-events-none" />
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+          <div className="relative">
+            <div className="absolute -top-4 -left-4 h-full w-full rounded-3xl border border-[#c5a880]/50 pointer-events-none" />
+            <div className="relative aspect-[4/3] overflow-hidden rounded-3xl">
+              <img
+                src="/valet-event-showcase.jpg"
+                alt="DRIVONIX valet team welcoming guests at a luxury venue"
+                className="size-full object-cover object-[center_20%]"
+              />
+            </div>
+            <div className="absolute -right-2 -bottom-6 rounded-2xl bg-white p-5 text-slate-900 shadow-elegant sm:right-6">
+              <p className="eyebrow-label text-[#9c7f56]">Turnkey operations</p>
+              <p className="mt-1 text-xl font-semibold text-[#023526]">First car to last key</p>
+            </div>
+          </div>
 
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-slate-900 tracking-tight leading-tight">
-                Flawless Valet Parking for{' '}
-                <span className="bg-gradient-to-r from-[#023526] via-[#c5a880] to-[#023526] bg-clip-text text-transparent">
-                  High-Profile Events
+          <div>
+            <p className="eyebrow-label text-[#c5a880]">Luxury Event Valet</p>
+            <h2 className="mt-2.5 text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-[-0.025em] leading-[1.12]">
+              The first impression your guests{' '}
+              <span className="text-gold-sheen">remember.</span>
+            </h2>
+            <p className="mt-4 text-sm sm:text-base text-[#f7f4ee]/75 leading-relaxed">
+              We plan, staff and run the entire arrival experience — so your hosts greet guests, not parking queues.
+            </p>
+
+            <div className="mt-6 flex flex-wrap gap-2">
+              {VALET_EVENTS.map((evt) => (
+                <span
+                  key={evt}
+                  className="rounded-full border border-[#c5a880]/40 px-4 py-2 text-xs font-semibold tracking-wide text-[#e3cca8]"
+                >
+                  {evt}
                 </span>
-              </h2>
-
-              <p className="mt-3 text-slate-600 text-sm sm:text-base leading-relaxed font-normal">
-                Elevate your event experience from the moment your guests arrive. Our turnkey valet operations combine well-groomed, uniformed valet staff with digital key-tag tracking and dedicated on-site event supervisors.
-              </p>
+              ))}
             </div>
 
-            {/* Grid Features */}
-            <div className="grid grid-cols-2 gap-3.5 my-4">
-              <div className="p-4 rounded-2xl bg-stone-50/80 border border-stone-200/80 shadow-2xs">
-                <div className="w-8 h-8 rounded-lg bg-[#023526] text-white flex items-center justify-center mb-2">
-                  <Users className="w-4 h-4 text-[#c5a880]" />
-                </div>
-                <div className="font-bold text-xs text-slate-900">Uniformed Valets</div>
-                <div className="text-[11px] text-slate-500 mt-0.5">Custom branded vests & driver etiquette.</div>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-stone-50/80 border border-stone-200/80 shadow-2xs">
-                <div className="w-8 h-8 rounded-lg bg-[#023526] text-white flex items-center justify-center mb-2">
-                  <Award className="w-4 h-4 text-[#c5a880]" />
-                </div>
-                <div className="font-bold text-xs text-slate-900">On-Site Supervisor</div>
-                <div className="text-[11px] text-slate-500 mt-0.5">Dedicated manager overseeing traffic.</div>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-stone-50/80 border border-stone-200/80 shadow-2xs">
-                <div className="w-8 h-8 rounded-lg bg-[#023526] text-white flex items-center justify-center mb-2">
-                  <CalendarCheck className="w-4 h-4 text-[#c5a880]" />
-                </div>
-                <div className="font-bold text-xs text-slate-900">Key Tag Management</div>
-                <div className="text-[11px] text-slate-500 mt-0.5">Serialized key tags & safe podiums.</div>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-stone-50/80 border border-stone-200/80 shadow-2xs">
-                <div className="w-8 h-8 rounded-lg bg-[#023526] text-white flex items-center justify-center mb-2">
-                  <ShieldCheck className="w-4 h-4 text-[#c5a880]" />
-                </div>
-                <div className="font-bold text-xs text-slate-900">Fully Insured</div>
-                <div className="text-[11px] text-slate-500 mt-0.5">₹10 Lakh event liability coverage.</div>
-              </div>
-            </div>
-
-            <div className="pt-1">
+            <div className="mt-8">
               <button
+                type="button"
                 onClick={() => onOpenBooking('valet')}
-                className="bg-[#023526] hover:bg-[#034432] text-white font-extrabold text-xs px-6 py-3.5 rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer group"
+                className="group inline-flex items-center gap-2 rounded-full bg-[#e3cca8] hover:bg-[#c5a880] text-[#023526] font-semibold text-sm px-7 py-4 transition-all cursor-pointer shadow-lg"
               >
-                <span>Request Custom Event Quote</span>
-                <ArrowRight className="w-4 h-4 text-[#c5a880] group-hover:translate-x-1 transition-transform" />
+                <span>Plan valet for my event</span>
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
               </button>
             </div>
           </div>
+        </div>
 
-          {/* Right Partner Venues & Stats Showcase (Unified Single Card) */}
-          <div className="lg:col-span-6 flex flex-col justify-between">
-            <div className="bg-white rounded-3xl p-6 sm:p-7 shadow-lg border border-stone-200/90 text-left space-y-4 flex flex-col justify-between h-full">
-
-              {/* Top Stats Metric Header */}
-              <div className="bg-gradient-to-b from-[#023526] via-[#02281d] to-[#011c14] rounded-2xl p-5 text-white border border-[#c5a880]/35 shadow-xs relative overflow-hidden">
-                {/* Top Shimmer Line */}
-                <div className="absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#c5a880]/60 to-transparent pointer-events-none" />
-                <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full border border-[#c5a880]/15 pointer-events-none" />
-                <div className="absolute top-0 right-0 w-36 h-36 bg-[#035940]/30 rounded-full blur-2xl pointer-events-none" />
-
-                <div className="flex items-center justify-between pb-3 border-b border-white/15 relative z-10">
-                  <div>
-                    <span className="text-[10px] font-extrabold text-[#c5a880] uppercase tracking-widest block">
-                      Turnkey Valet Excellence
-                    </span>
-                    <h4 className="text-sm font-bold text-white mt-0.5">500+ High-Profile Events Served</h4>
-                  </div>
-                  <span className="text-[10px] font-bold text-emerald-300 bg-emerald-950/80 px-2.5 py-1 rounded-full border border-emerald-700">
-                    Proven Track Record
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2 mt-3 pt-1 text-center">
-                  <div>
-                    <div className="text-lg font-black text-white">500+</div>
-                    <div className="text-[10px] text-[#c5a880] font-medium">Events Served</div>
-                  </div>
-                  <div>
-                    <div className="text-lg font-black text-white">50k+</div>
-                    <div className="text-[10px] text-[#c5a880] font-medium">Cars Parked</div>
-                  </div>
-                  <div>
-                    <div className="text-lg font-black text-white">99.8%</div>
-                    <div className="text-[10px] text-[#c5a880] font-medium">Satisfaction</div>
-                  </div>
-                </div>
+        <div className="mt-20 grid gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+          {VALET_PILLARS.map((pillar) => {
+            const Icon = pillar.icon;
+            return (
+              <div
+                key={pillar.title}
+                className="group bg-[#023526] p-7 transition-colors duration-300 hover:bg-[#034432]"
+              >
+                <Icon className="size-7 text-[#c5a880] transition-transform duration-300 group-hover:-translate-y-1" />
+                <h3 className="mt-5 text-lg font-semibold text-white">{pillar.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#f7f4ee]/65">{pillar.text}</p>
               </div>
+            );
+          })}
+        </div>
 
-              {/* Venues Showcase Header */}
-              <div>
-                <div className="flex items-center gap-3 pb-3 border-b border-slate-100 mb-3">
-                  <div className="w-8 h-8 rounded-lg bg-[#023526]/10 flex items-center justify-center text-[#023526]">
-                    <Building2 className="w-4 h-4 text-[#023526]" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-slate-900">Partner Venues & Summits</h3>
-                    <p className="text-[11px] text-slate-500">Trusted by Bangalore's top luxury hospitality venues</p>
-                  </div>
-                </div>
+        <div className="mt-16 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center">
+          <dl className="grid grid-cols-3 gap-4">
+            <div>
+              <dd className="text-3xl sm:text-5xl font-semibold text-[#e3cca8]">
+                <AnimatedCounter value={500} suffix="+" />
+              </dd>
+              <dt className="eyebrow-label mt-2 text-[10px] text-[#f7f4ee]/60">Events Served</dt>
+            </div>
+            <div>
+              <dd className="text-3xl sm:text-5xl font-semibold text-[#e3cca8]">
+                <AnimatedCounter value={50} suffix="k+" />
+              </dd>
+              <dt className="eyebrow-label mt-2 text-[10px] text-[#f7f4ee]/60">Cars Parked</dt>
+            </div>
+            <div>
+              <dd className="text-3xl sm:text-5xl font-semibold text-[#e3cca8]">
+                <AnimatedCounter value={99.8} suffix="%" decimals={1} />
+              </dd>
+              <dt className="eyebrow-label mt-2 text-[10px] text-[#f7f4ee]/60">Satisfaction</dt>
+            </div>
+          </dl>
 
-                {/* Venues List */}
-                <div className="space-y-2.5">
-                  {venues.map((v, i) => (
-                    <div key={i} className="p-3 rounded-xl bg-stone-50/80 border border-stone-200/80 flex justify-between items-center">
-                      <div>
-                        <div className="font-bold text-xs text-[#023526]">{v.name}</div>
-                        <div className="text-[11px] font-medium text-slate-600 mt-0.5">{v.event}</div>
-                      </div>
-                      <span className="text-[10px] font-semibold text-slate-500 bg-white px-2.5 py-1 rounded-md border border-slate-200">
-                        {v.location}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Rate Pill */}
-              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200/80 flex items-center justify-between text-xs mt-2">
-                <span className="text-[#023526] font-bold">Standard Valet Rate</span>
-                <span className="font-black text-[#023526] text-xs sm:text-sm">₹150 / Staff / Hour</span>
-              </div>
+          <div>
+            <p className="eyebrow-label text-[#c5a880]">Premier partner venues</p>
+            <div className="mt-4 flex flex-wrap gap-2.5">
+              {PARTNER_VENUES.map((v) => (
+                <span
+                  key={v}
+                  className="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-[#f7f4ee]"
+                >
+                  {v}
+                </span>
+              ))}
             </div>
           </div>
-
         </div>
       </div>
     </section>

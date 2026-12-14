@@ -1,8 +1,10 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
-import { MonitorSmartphone, RefreshCw, Search, LogOut, Shield } from 'lucide-react';
+import { MonitorSmartphone, RefreshCw, LogOut, Shield, Filter, Mail } from 'lucide-react';
 import { useToast } from '@/context/ToastContext';
+import DataTable, { Column } from '@/components/ui/DataTable';
+import MetricCard, { MetricCardProps } from '@/components/ui/MetricCard';
 
 interface GlobalDeviceItem {
   adminId: string;
@@ -88,67 +90,171 @@ export default function LoginDevicesView() {
   });
 
   const activeCount = devices.filter((d) => d.isActive).length;
+  const loggedOutCount = devices.length - activeCount;
+
+  const statCards: MetricCardProps[] = [
+    {
+      label: 'Total Recorded Devices',
+      value: devices.length,
+      icon: MonitorSmartphone,
+      accentColor: 'slate',
+      valueColor: 'text-slate-900',
+      active: statusFilter === 'all',
+      onClick: () => setStatusFilter('all'),
+    },
+    {
+      label: 'Active Sessions',
+      value: activeCount,
+      icon: Shield,
+      accentColor: 'emerald',
+      valueColor: 'text-emerald-700',
+      active: statusFilter === 'active',
+      onClick: () => setStatusFilter(statusFilter === 'active' ? 'all' : 'active'),
+    },
+    {
+      label: 'Logged Out Sessions',
+      value: loggedOutCount,
+      icon: LogOut,
+      accentColor: 'rose',
+      valueColor: 'text-slate-700',
+      active: statusFilter === 'logged_out',
+      onClick: () => setStatusFilter(statusFilter === 'logged_out' ? 'all' : 'logged_out'),
+    },
+  ];
+
+  const columns: Column<GlobalDeviceItem>[] = [
+    {
+      key: 'adminName',
+      header: 'Admin User',
+      className: 'whitespace-nowrap',
+      render: (item) => (
+        <div>
+          <div className="font-bold text-slate-900 text-[13px]">{item.adminName}</div>
+          {item.adminEmail ? (
+            <a
+              href={`mailto:${item.adminEmail}`}
+              className="text-xs text-slate-700 hover:text-emerald-700 hover:underline font-medium inline-flex items-center gap-1 mt-0.5 transition-colors"
+            >
+              <Mail className="w-3 h-3 text-slate-500 shrink-0" />
+              <span>{item.adminEmail}</span>
+            </a>
+          ) : (
+            <span className="text-xs text-slate-500">No email</span>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'deviceName',
+      header: 'Device',
+      className: 'whitespace-nowrap',
+      render: (item) => (
+        <div className="flex items-center gap-2 font-bold text-slate-900 text-xs">
+          <MonitorSmartphone className="w-4 h-4 text-slate-600 shrink-0" />
+          <span>{item.deviceName || 'Unknown Device'}</span>
+        </div>
+      ),
+    },
+    {
+      key: 'ipAddress',
+      header: 'IP Address',
+      className: 'w-px whitespace-nowrap',
+      render: (item) => (
+        <span className="text-slate-800 font-mono font-semibold text-xs whitespace-nowrap">
+          {item.ipAddress || 'Unknown'}
+        </span>
+      ),
+    },
+    {
+      key: 'lastActiveAt',
+      header: 'Last Active',
+      className: 'w-px whitespace-nowrap',
+      render: (item) => (
+        <span className="text-slate-700 font-semibold text-xs whitespace-nowrap">
+          {item.lastActiveAt ? new Date(item.lastActiveAt).toLocaleString() : 'N/A'}
+        </span>
+      ),
+    },
+    {
+      key: 'policy',
+      header: 'Policy',
+      className: 'w-px whitespace-nowrap',
+      render: (item) => (
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800 border border-slate-200 text-[11px] font-bold whitespace-nowrap">
+          {item.deviceLimitMode === 'block_new' ? 'Strict Block' : 'Kick Oldest'} ({item.loginDeviceLimit})
+        </span>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      align: 'center',
+      className: 'w-px whitespace-nowrap',
+      render: (item) => (
+        <span
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${
+            item.isActive
+              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+              : 'bg-slate-100 text-slate-700 border-slate-300'
+          }`}
+        >
+          {item.isActive ? 'Active' : 'Logged Out'}
+        </span>
+      ),
+    },
+    {
+      key: 'actions',
+      header: 'Action',
+      align: 'right',
+      className: 'w-px whitespace-nowrap',
+      render: (item) => {
+        const key = `${item.adminId}-${item.deviceId}`;
+        return item.isActive ? (
+          <button
+            type="button"
+            disabled={revokingKey === key}
+            onClick={() => handleRevoke(item.adminId, item.deviceId)}
+            className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-md text-xs font-bold transition-all cursor-pointer disabled:opacity-50 shadow-2xs active:scale-95 whitespace-nowrap"
+          >
+            {revokingKey === key ? 'Removing...' : 'Log Out'}
+          </button>
+        ) : (
+          <span className="text-xs text-slate-500 font-medium">—</span>
+        );
+      },
+    },
+  ];
 
   return (
     <div className="space-y-6 pb-10">
-      {/* Top Summary Cards */}
+      {/* Global MetricCards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="card-white p-4 flex items-center justify-between">
-          <div>
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 block">
-              Total Recorded Devices
-            </span>
-            <p className="text-2xl font-bold text-slate-900 mt-1">{devices.length}</p>
-          </div>
-          <div className="p-2.5 rounded-xl bg-slate-100 text-slate-600">
-            <MonitorSmartphone className="w-5 h-5" />
-          </div>
-        </div>
-
-        <div className="card-white p-4 flex items-center justify-between">
-          <div>
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 block">
-              Active Sessions
-            </span>
-            <p className="text-2xl font-bold text-emerald-600 mt-1">{activeCount}</p>
-          </div>
-          <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-600">
-            <Shield className="w-5 h-5" />
-          </div>
-        </div>
-
-        <div className="card-white p-4 flex items-center justify-between">
-          <div>
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 block">
-              Logged Out Sessions
-            </span>
-            <p className="text-2xl font-bold text-slate-500 mt-1">{devices.length - activeCount}</p>
-          </div>
-          <div className="p-2.5 rounded-xl bg-slate-100 text-slate-500">
-            <LogOut className="w-5 h-5" />
-          </div>
-        </div>
+        {statCards.map((card) => (
+          <MetricCard key={card.label} {...card} />
+        ))}
       </div>
 
-      {/* Filters & Table */}
-      <div className="card-white p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by admin name, email, device, or IP..."
-              className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-primary"
-            />
-          </div>
-
-          <div className="flex items-center gap-2">
+      {/* Global DataTable */}
+      <DataTable<GlobalDeviceItem>
+        columns={columns}
+        data={filtered}
+        keyExtractor={(item) => `${item.adminId}-${item.deviceId}-${item.loggedInAt || ''}`}
+        pageSize={8}
+        pageSizeOptions={[8, 15, 30]}
+        isLoading={isLoading}
+        searchValue={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchPlaceholder="Search by admin name, email, device, or IP..."
+        emptyMessage="No login devices found matching your filters."
+        headerActions={
+          <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+              <Filter className="w-3.5 h-3.5" /> Status:
+            </div>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as any)}
-              className="px-3 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-primary cursor-pointer"
+              className="px-3 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:border-slate-300 shadow-2xs cursor-pointer"
             >
               <option value="all">All Sessions</option>
               <option value="active">Active Only</option>
@@ -158,95 +264,15 @@ export default function LoginDevicesView() {
             <button
               type="button"
               onClick={fetchDevices}
-              className="p-2 bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200 rounded-lg transition-colors cursor-pointer"
+              disabled={isLoading}
+              className="p-2 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 rounded-lg transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
               title="Refresh"
             >
-              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-primary' : ''}`} />
             </button>
           </div>
-        </div>
-
-        {isLoading ? (
-          <div className="py-12 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
-            <RefreshCw className="w-4 h-4 animate-spin" /> Loading global login devices...
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="py-12 text-center text-xs text-slate-400 bg-slate-50/50 rounded-xl border border-dashed border-slate-200">
-            No login devices found matching your filters.
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  <th className="py-3 px-3">Admin User</th>
-                  <th className="py-3 px-3">Device</th>
-                  <th className="py-3 px-3">IP Address</th>
-                  <th className="py-3 px-3">Last Active</th>
-                  <th className="py-3 px-3">Policy</th>
-                  <th className="py-3 px-3">Status</th>
-                  <th className="py-3 px-3 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-xs">
-                {filtered.map((item, idx) => {
-                  const key = `${item.adminId}-${item.deviceId}`;
-                  return (
-                    <tr key={`${key}-${idx}`} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="py-3 px-3">
-                        <div className="font-bold text-slate-800">{item.adminName}</div>
-                        <div className="text-[11px] text-slate-400">{item.adminEmail}</div>
-                      </td>
-                      <td className="py-3 px-3">
-                        <div className="flex items-center gap-2 font-semibold text-slate-700">
-                          <MonitorSmartphone className="w-4 h-4 text-slate-400 shrink-0" />
-                          <span>{item.deviceName}</span>
-                        </div>
-                      </td>
-                      <td className="py-3 px-3 text-slate-600 font-mono text-[11px]">
-                        {item.ipAddress}
-                      </td>
-                      <td className="py-3 px-3 text-slate-500 text-[11px]">
-                        {item.lastActiveAt
-                          ? new Date(item.lastActiveAt).toLocaleString()
-                          : 'N/A'}
-                      </td>
-                      <td className="py-3 px-3">
-                        <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">
-                          {item.deviceLimitMode === 'block_new' ? 'Strict Block' : 'Kick Oldest'} ({item.loginDeviceLimit})
-                        </span>
-                      </td>
-                      <td className="py-3 px-3">
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                            item.isActive
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                              : 'bg-slate-100 text-slate-500 border border-slate-200'
-                          }`}
-                        >
-                          {item.isActive ? 'Active' : 'Logged Out'}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 text-right">
-                        {item.isActive && (
-                          <button
-                            type="button"
-                            disabled={revokingKey === key}
-                            onClick={() => handleRevoke(item.adminId, item.deviceId)}
-                            className="px-2.5 py-1 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 rounded-md text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
-                          >
-                            {revokingKey === key ? 'Removing...' : 'Log Out'}
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+        }
+      />
     </div>
   );
 }

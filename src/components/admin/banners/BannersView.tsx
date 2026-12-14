@@ -330,32 +330,32 @@ export default function BannersView() {
   }[activeSection];
 
   return (
-    <div className="space-y-4 max-w-7xl mx-auto font-sans">
+    <div className="space-y-4 pb-10">
       {/* SINGLE UNIFIED CARD FOR ENTIRE SCREEN */}
-      <div className="card-white overflow-hidden shadow-2xs">
+      <div className="card-white overflow-hidden">
         {/* 1. CARD HEADER: SEGMENTED TABS */}
-        <div className="p-4 sm:p-5 border-b border-stone-200/80 flex flex-col md:flex-row md:items-center justify-between gap-3.5 bg-white">
+        <div className="p-4 sm:p-5 border-b border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-3.5 bg-white">
           <div className="flex items-center gap-3 flex-wrap">
             {/* Section Segmented Tabs */}
-            <div className="inline-flex items-center bg-stone-100/90 p-1.5 rounded-2xl border border-stone-200/80 shadow-inner gap-1">
+            <div className="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 gap-1">
               {/* Tab 1: Intro Screen Banners */}
               <button
                 type="button"
                 onClick={() => setActiveMainTab('intro')}
-                className={`group flex items-center gap-2.5 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer ${activeMainTab === 'intro'
-                  ? 'bg-white text-slate-900 shadow-sm ring-1 ring-black/[0.06]'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-stone-200/50'
+                className={`group flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all duration-200 cursor-pointer ${activeMainTab === 'intro'
+                  ? 'bg-white text-slate-900 shadow-xs ring-1 ring-black/[0.05]'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
                   }`}
               >
                 <Smartphone
-                  className={`w-4 h-4 transition-colors ${activeMainTab === 'intro' ? 'text-emerald-700' : 'text-slate-400 group-hover:text-slate-600'
+                  className={`w-4 h-4 transition-colors ${activeMainTab === 'intro' ? 'text-primary' : 'text-slate-500 group-hover:text-slate-700'
                     }`}
                 />
-                <span>Intro banner</span>
+                <span>Intro Banner</span>
                 <span
-                  className={`px-2 py-0.5 text-[11px] font-bold rounded-full font-mono transition-colors ${activeMainTab === 'intro'
-                    ? 'bg-slate-900 text-white shadow-2xs'
-                    : 'bg-stone-200/80 text-slate-600'
+                  className={`px-2 py-0.5 text-[10.5px] font-bold rounded-full font-mono transition-colors ${activeMainTab === 'intro'
+                    ? 'bg-primary text-white'
+                    : 'bg-slate-200 text-slate-700'
                     }`}
                 >
                   {introBanners.length < 10 ? `0${introBanners.length}` : introBanners.length}
@@ -366,20 +366,20 @@ export default function BannersView() {
               <button
                 type="button"
                 onClick={() => setActiveMainTab('home')}
-                className={`group flex items-center gap-2.5 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer ${activeMainTab === 'home'
-                  ? 'bg-white text-slate-900 shadow-sm ring-1 ring-black/[0.06]'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-stone-200/50'
+                className={`group flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all duration-200 cursor-pointer ${activeMainTab === 'home'
+                  ? 'bg-white text-slate-900 shadow-xs ring-1 ring-black/[0.05]'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
                   }`}
               >
                 <LayoutGrid
-                  className={`w-4 h-4 transition-colors ${activeMainTab === 'home' ? 'text-emerald-700' : 'text-slate-400 group-hover:text-slate-600'
+                  className={`w-4 h-4 transition-colors ${activeMainTab === 'home' ? 'text-primary' : 'text-slate-500 group-hover:text-slate-700'
                     }`}
                 />
-                <span>Home banners</span>
+                <span>Home Banners</span>
                 <span
-                  className={`px-2 py-0.5 text-[11px] font-bold rounded-full font-mono transition-colors ${activeMainTab === 'home'
-                    ? 'bg-slate-900 text-white shadow-2xs'
-                    : 'bg-stone-200/80 text-slate-600'
+                  className={`px-2 py-0.5 text-[10.5px] font-bold rounded-full font-mono transition-colors ${activeMainTab === 'home'
+                    ? 'bg-primary text-white'
+                    : 'bg-slate-200 text-slate-700'
                     }`}
                 >
                   {heroBanners.length + middleBanners.length < 10
@@ -394,19 +394,19 @@ export default function BannersView() {
           <div className="flex items-center gap-2.5 flex-wrap">
             {/* Sub-position selector when Home Screen tab is active */}
             {activeMainTab === 'home' && (
-              <div className="inline-flex items-center bg-stone-100/90 p-1 rounded-xl border border-stone-200/80 shadow-2xs text-xs font-medium gap-1 animate-in fade-in duration-200">
+              <div className="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-semibold gap-1 animate-in fade-in duration-200">
                 <button
                   type="button"
                   onClick={() => setHomeSubTab('home_hero')}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all duration-150 cursor-pointer ${homeSubTab === 'home_hero'
-                    ? 'bg-[#0b2920] text-white font-semibold shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-stone-200/50'
+                    ? 'bg-primary text-white font-bold shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
                     }`}
                 >
                   <Layers className="w-3.5 h-3.5 opacity-80" />
                   <span>Top Hero</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono font-semibold ${homeSubTab === 'home_hero' ? 'bg-white/20 text-white' : 'bg-stone-200 text-slate-600'
+                    className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono font-bold ${homeSubTab === 'home_hero' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
                       }`}
                   >
                     {heroBanners.length}
@@ -416,14 +416,14 @@ export default function BannersView() {
                   type="button"
                   onClick={() => setHomeSubTab('home_middle')}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all duration-150 cursor-pointer ${homeSubTab === 'home_middle'
-                    ? 'bg-[#0b2920] text-white font-semibold shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-stone-200/50'
+                    ? 'bg-primary text-white font-bold shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
                     }`}
                 >
                   <Sparkles className="w-3.5 h-3.5 opacity-80" />
                   <span>Middle Feed</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono font-semibold ${homeSubTab === 'home_middle' ? 'bg-white/20 text-white' : 'bg-stone-200 text-slate-600'
+                    className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono font-bold ${homeSubTab === 'home_middle' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
                       }`}
                   >
                     {middleBanners.length}
@@ -436,7 +436,7 @@ export default function BannersView() {
             <button
               type="button"
               onClick={() => openCreateModal()}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#0b2920] hover:bg-[#064233] text-white text-xs font-semibold rounded-lg shadow-2xs transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-[#023526] hover:bg-[#034834] text-white text-xs font-bold rounded-lg shadow-2xs transition-all cursor-pointer active:scale-95"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Banner</span>
@@ -446,71 +446,13 @@ export default function BannersView() {
             <button
               type="button"
               onClick={() => fetchBanners('user')}
-              className="p-1.5 text-slate-500 hover:text-slate-900 bg-stone-50 hover:bg-stone-100 border border-stone-200/90 rounded-lg transition-colors cursor-pointer"
+              className="p-2 text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg transition-colors cursor-pointer shadow-2xs"
               title="Refresh / Sync"
             >
               <RotateCcw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-primary' : ''}`} />
             </button>
           </div>
         </div>
-
-        {/* Dimensions Quick Reference Guide Bar */}
-        {/* <div className="bg-stone-50/80 border-b border-stone-200/80 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
-          <div className="flex items-center gap-1.5 font-bold text-slate-700">
-            <Ruler className="w-3.5 h-3.5 text-emerald-700" />
-            <span>Placement Dimensions:</span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            
-            <button
-              type="button"
-              onClick={() => setActiveMainTab('intro')}
-              className={`px-3 py-1 rounded-lg border text-xs transition-all flex items-center gap-1.5 cursor-pointer ${
-                activeSection === 'intro_screen'
-                  ? 'bg-emerald-50 border-emerald-300 text-emerald-900 font-bold shadow-2xs ring-1 ring-emerald-200'
-                  : 'bg-white border-stone-200 text-slate-600 hover:bg-stone-100 hover:text-slate-900'
-              }`}
-            >
-              <span className="font-semibold text-slate-800">Intro Page:</span>
-              <span className="font-mono font-bold text-emerald-700">Width: 1000 px · Height: 667 px</span>
-            </button>
-
-           
-            <button
-              type="button"
-              onClick={() => {
-                setActiveMainTab('home');
-                setHomeSubTab('home_hero');
-              }}
-              className={`px-3 py-1 rounded-lg border text-xs transition-all flex items-center gap-1.5 cursor-pointer ${
-                activeSection === 'home_hero'
-                  ? 'bg-emerald-50 border-emerald-300 text-emerald-900 font-bold shadow-2xs ring-1 ring-emerald-200'
-                  : 'bg-white border-stone-200 text-slate-600 hover:bg-stone-100 hover:text-slate-900'
-              }`}
-            >
-              <span className="font-semibold text-slate-800">Home Hero:</span>
-              <span className="font-mono font-bold text-emerald-700">Width: 717 px · Height: 297 px</span>
-            </button>
-
-       
-            <button
-              type="button"
-              onClick={() => {
-                setActiveMainTab('home');
-                setHomeSubTab('home_middle');
-              }}
-              className={`px-3 py-1 rounded-lg border text-xs transition-all flex items-center gap-1.5 cursor-pointer ${
-                activeSection === 'home_middle'
-                  ? 'bg-emerald-50 border-emerald-300 text-emerald-900 font-bold shadow-2xs ring-1 ring-emerald-200'
-                  : 'bg-white border-stone-200 text-slate-600 hover:bg-stone-100 hover:text-slate-900'
-              }`}
-            >
-              <span className="font-semibold text-slate-800">Home Middle:</span>
-              <span className="font-mono font-bold text-emerald-700">300 × 300 px (up to 360 × 360 px)</span>
-            </button>
-          </div>
-        </div> */}
 
         {/* 2. CARD BODY: TWO-COLUMN MAIN CONTENT: LEFT (UPLOAD DROPZONE) & RIGHT (QUEUE) */}
         <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -527,7 +469,7 @@ export default function BannersView() {
                 className="hidden"
               />
 
-              {/* LARGE DASHED DROP AREA EXACTLY MATCHING DESIGN */}
+              {/* LARGE DASHED DROP AREA */}
               <div
                 onDragOver={(e) => {
                   e.preventDefault();
@@ -536,13 +478,13 @@ export default function BannersView() {
                 onDragLeave={() => setIsDragOver(false)}
                 onDrop={handleDrop}
                 onClick={() => openCreateModal()}
-                className={`border-2 border-dashed rounded-2xl p-8 sm:p-12 text-center cursor-pointer transition-all my-3 flex flex-col items-center justify-center ${isDragOver
+                className={`border-2 border-dashed rounded-2xl p-8 sm:p-12 text-center cursor-pointer transition-all my-2 flex flex-col items-center justify-center ${isDragOver
                   ? 'border-emerald-600 bg-emerald-50/50 scale-[1.01]'
-                  : 'border-stone-200 bg-stone-50/30 hover:bg-emerald-50/20 hover:border-emerald-700/60'
+                  : 'border-slate-300 bg-slate-50/50 hover:bg-emerald-50/20 hover:border-emerald-700/60'
                   }`}
               >
                 {/* Cloud Upload Icon Circle */}
-                <div className="w-14 h-14 rounded-full bg-white border border-stone-200 flex items-center justify-center text-slate-800 shadow-2xs mb-3">
+                <div className="w-14 h-14 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-800 shadow-2xs mb-3">
                   <UploadCloud className="w-6 h-6 text-slate-700 stroke-[1.5]" />
                 </div>
 
@@ -555,8 +497,8 @@ export default function BannersView() {
                 <h3 className="text-base font-bold text-slate-900">
                   Drop banner image here
                 </h3>
-                <p className="text-xs text-slate-400 mt-1 mb-4">
-                  or click to configure name, position, screen & upload
+                <p className="text-xs text-slate-600 font-medium mt-1 mb-4">
+                  or click to configure name, position, screen &amp; upload
                 </p>
 
                 {/* Solid Dark Green Button */}
@@ -567,17 +509,17 @@ export default function BannersView() {
                     openCreateModal();
                   }}
                   disabled={isUploading}
-                  className="bg-[#0b2920] hover:bg-[#064233] text-white text-xs md:text-sm font-semibold px-6 py-2.5 rounded-lg shadow-sm transition-all cursor-pointer flex items-center gap-2 disabled:opacity-60"
+                  className="bg-[#023526] hover:bg-[#034834] text-white text-xs font-bold px-6 py-2.5 rounded-lg shadow-xs transition-all cursor-pointer flex items-center gap-2 disabled:opacity-60 active:scale-95"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Add Banner</span>
                 </button>
 
-                <div className="mt-4 flex flex-col items-center gap-0.5">
-                  <span className="text-xs font-bold text-slate-700 font-mono">
-                    📐 {sectionMeta.sizeSpec}
+                <div className="mt-4 flex flex-col items-center gap-1">
+                  <span className="text-xs font-bold text-slate-800 font-mono">
+                    {sectionMeta.sizeSpec}
                   </span>
-                  <span className="text-[11px] text-slate-400 font-mono tracking-wide">
+                  <span className="text-[11px] text-slate-600 font-mono font-medium">
                     JPG · PNG · WEBP · GIF · Max 10 MB
                   </span>
                 </div>
@@ -586,42 +528,42 @@ export default function BannersView() {
           </div>
 
           {/* RIGHT COLUMN: QUEUE LIST (5 Cols) */}
-          <div className="lg:col-span-5 flex flex-col border-t lg:border-t-0 lg:border-l border-stone-100 pt-5 lg:pt-0 lg:pl-6">
-            <div className="flex items-center justify-between pb-3 border-b border-stone-100 mb-4">
-              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+          <div className="lg:col-span-5 flex flex-col border-t lg:border-t-0 lg:border-l border-slate-100 pt-5 lg:pt-0 lg:pl-6">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
                 <span>Queue</span>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-slate-600 font-mono">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 font-mono">
                   {currentSectionBanners.length}
                 </span>
               </h3>
-              <span className="text-xs text-slate-400">Ready for dispatch</span>
+              <span className="text-xs font-medium text-slate-600">Ready for dispatch</span>
             </div>
 
             {/* Queue Items List (Max 3 visible at once, rest scrollable) */}
             <div className="space-y-3 overflow-y-auto max-h-[348px] pr-1.5 flex-1 [scrollbar-width:thin]">
               {currentSectionBanners.length === 0 ? (
-                <div className="py-12 text-center text-xs text-slate-400 flex flex-col items-center justify-center">
-                  <div className="w-10 h-10 rounded-full bg-stone-100 flex items-center justify-center text-slate-400 mb-2">
+                <div className="py-12 text-center text-xs text-slate-500 flex flex-col items-center justify-center">
+                  <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 mb-2">
                     <UploadCloud className="w-5 h-5" />
                   </div>
-                  <span>No images in queue for this section.</span>
-                  <span className="text-[11px] text-slate-400 mt-0.5">Use the upload box on the left to add slides.</span>
+                  <span className="font-semibold text-slate-700">No images in queue for this section.</span>
+                  <span className="text-[11px] text-slate-500 mt-0.5">Use the upload box on the left to add slides.</span>
                 </div>
               ) : (
-                currentSectionBanners.map((banner, index) => {
+                currentSectionBanners.map((banner) => {
                   const filename =
                     banner.imageUrl.split('/').pop() || banner.title || `image-${banner.order}.jpg`;
 
                   return (
                     <div
                       key={banner.id || banner._id}
-                      className="bg-white rounded-xl p-3 border border-stone-200/80 hover:border-stone-300 transition-all flex items-center gap-3.5 relative shadow-2xs group"
+                      className="bg-white rounded-xl p-3 border border-slate-200 hover:border-slate-300 transition-all flex items-center gap-3.5 relative shadow-2xs group"
                     >
                       {/* Thumbnail Matching Exact Proportions */}
                       <img
                         src={banner.imageUrl}
                         alt={banner.title || filename}
-                        className="w-32 sm:w-36 h-20 rounded-xl object-cover border border-stone-200/80 shrink-0 bg-slate-900"
+                        className="w-28 sm:w-32 h-18 rounded-lg object-cover border border-slate-200 shrink-0 bg-slate-900"
                         onError={(e) => {
                           (e.target as HTMLImageElement).src =
                             'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=400&q=80';
@@ -631,45 +573,55 @@ export default function BannersView() {
                       {/* Metadata */}
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 bg-stone-100 text-slate-700 rounded font-mono border border-stone-200">
+                          <span className="text-[10.5px] font-bold px-1.5 py-0.5 bg-slate-100 text-slate-800 rounded font-mono border border-slate-200">
                             #{banner.order}
                           </span>
-                          <h4 className="text-sm font-bold text-slate-900 truncate">
+                          <h4 className="text-[13px] font-bold text-slate-900 truncate">
                             {banner.title || `Slide #${banner.order}`}
                           </h4>
                         </div>
-                        <p className="text-[11px] text-slate-400 mt-0.5 truncate font-mono">
+                        <p className="text-[11px] text-slate-600 font-medium mt-0.5 truncate font-mono">
                           {banner.actionUrl ? `Action: ${banner.actionUrl}` : filename}
                         </p>
 
                         {/* Ready / Live Badge */}
                         <div className="mt-1.5 flex items-center gap-1.5">
                           {banner.isActive ? (
-                            <span className="bg-[#e6f4ea] text-[#137333] text-[10.5px] font-semibold px-2 py-0.5 rounded-md flex items-center gap-1 w-fit">
-                              <CheckCircle2 className="w-3 h-3 text-[#137333]" />
+                            <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10.5px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 w-fit">
+                              <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                               <span>Ready</span>
                             </span>
                           ) : (
-                            <span className="bg-stone-100 text-slate-500 text-[10.5px] font-semibold px-2 py-0.5 rounded-md flex items-center gap-1 w-fit">
-                              <XCircle className="w-3 h-3 text-slate-400" />
+                            <span className="bg-slate-100 text-slate-600 border border-slate-200 text-[10.5px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 w-fit">
+                              <XCircle className="w-3 h-3 text-slate-500" />
                               <span>Hidden</span>
                             </span>
                           )}
                         </div>
                       </div>
 
-                      {/* Direct Delete Button */}
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setBannerToDelete(banner);
-                        }}
-                        className="p-2 text-rose-500 hover:text-rose-700 bg-rose-50 rounded-lg transition-colors cursor-pointer shrink-0 border border-transparent hover:border-rose-100"
-                        title="Delete image"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      {/* Edit & Delete Buttons */}
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(banner)}
+                          className="p-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white border border-indigo-200 hover:border-indigo-600 rounded-lg transition-all cursor-pointer shadow-2xs active:scale-95"
+                          title="Edit banner"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setBannerToDelete(banner);
+                          }}
+                          className="p-1.5 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 rounded-lg transition-all cursor-pointer shadow-2xs active:scale-95"
+                          title="Delete image"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
                   );
                 })

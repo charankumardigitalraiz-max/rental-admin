@@ -1,33 +1,51 @@
 'use client';
 
 import React from 'react';
-import { Loader2, Car } from 'lucide-react';
 
 interface PageLoaderProps {
   message?: string;
 }
 
-export default function PageLoader({ message = 'Loading page data...' }: PageLoaderProps) {
+export default function PageLoader({ message = 'Preparing your experience...' }: PageLoaderProps) {
   return (
-    <div className="flex flex-col items-center justify-center min-h-[420px] w-full p-6 select-none animate-in fade-in duration-200">
-      {/* Centered Clean Card */}
-      <div className="card-white p-7 max-w-xs w-full flex flex-col items-center text-center space-y-4 shadow-sm border border-slate-200 bg-white rounded-xl">
-        {/* Icon & Smooth Spinner Container */}
-        <div className="w-12 h-12 rounded-xl bg-primary-light text-primary flex items-center justify-center relative border border-primary-light">
-          <Car className="w-5 h-5 text-primary" />
-          <Loader2 className="w-12 h-12 text-primary animate-spin absolute -inset-0 m-auto" />
+    <div className="flex min-h-[75vh] w-full flex-col items-center justify-center bg-[#faf8f5] p-6 select-none">
+      <style>{`
+        @keyframes drivonix-glide {
+          0% { transform: translateX(-100%); }
+          50% { transform: translateX(60%); }
+          100% { transform: translateX(220%); }
+        }
+      `}</style>
+
+      <div className="flex flex-col items-center text-center">
+        {/* Clean Logo with Thin Single-Arc Emerald Spinner */}
+        <div className="relative grid size-[76px] place-items-center">
+          <span
+            className="absolute inset-0 rounded-full border-[1.5px] border-stone-200 border-t-[#023526] animate-spin"
+            style={{ animationDuration: '1s' }}
+            aria-hidden
+          />
+          <img
+            src="/logo.png"
+            alt="DRIVONIX"
+            className="size-12 rounded-full object-contain shadow-xs ring-1 ring-[#c5a880]/40 bg-white"
+          />
         </div>
 
-        {/* Text */}
-        <div className="space-y-1">
-          <h4 className="font-bold text-slate-900 text-xs">Royal Wheels Admin</h4>
-          <p className="text-[11px] text-slate-500 font-medium">{message}</p>
+        {/* Minimal Wordmark */}
+        <span className="mt-5 block text-sm font-semibold tracking-[0.3em] text-[#023526] uppercase">
+          DRIVONIX
+        </span>
+
+        {/* Smooth Gliding Hairline Bar */}
+        <div className="mt-3.5 h-[2px] w-36 overflow-hidden rounded-full bg-stone-200/80">
+          <div
+            className="h-full w-1/2 rounded-full bg-gradient-to-r from-transparent via-[#c5a880] to-[#023526]"
+            style={{ animation: 'drivonix-glide 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite' }}
+          />
         </div>
 
-        {/* Smooth Progress Bar */}
-        <div className="w-full bg-slate-100 h-1 rounded-full overflow-hidden">
-          <div className="bg-primary h-full rounded-full animate-pulse w-3/4"></div>
-        </div>
+        <p className="mt-3 text-xs font-medium text-slate-500">{message}</p>
       </div>
     </div>
   );

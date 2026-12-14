@@ -135,7 +135,7 @@ export default function CancellationPolicyView() {
   return (
     <div className="space-y-5">
       {/* Top Action Bar */}
-      <div className="flex items-center justify-between gap-3 bg-white p-3 sm:p-4 rounded-xl border border-slate-200/80 shadow-2xs">
+      <div className="card-white flex items-center justify-between gap-3 p-3.5 sm:p-4">
         <div>
           <h2 className="text-xs font-semibold text-slate-800 uppercase tracking-wider">
             Cancellation & Waiting Policy Configuration
@@ -163,9 +163,9 @@ export default function CancellationPolicyView() {
       </div>
 
       {/* Row 1: Customer Cancellation & Driver Cancellation (2-Column Grid) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Card 1: Customer Cancellation Policy */}
-        <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-2xs space-y-4">
+        <div className="card-white p-5 space-y-4">
           <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
             <div className="w-8 h-8 rounded-lg bg-rose-50 text-rose-700 flex items-center justify-center shrink-0 border border-rose-100">
               <Ban className="w-4 h-4" />
@@ -299,7 +299,7 @@ export default function CancellationPolicyView() {
         </div>
 
         {/* Card 2: Driver Cancellation Penalties */}
-        <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-2xs space-y-4">
+        <div className="card-white p-5 space-y-4">
           <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
             <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0 border border-amber-100">
               <AlertTriangle className="w-4 h-4" />
@@ -410,8 +410,8 @@ export default function CancellationPolicyView() {
         </div>
       </div>
 
-      {/* Row 2: Pickup Waiting Time Charges (Compact Normal Card) */}
-      <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-2xs space-y-4 max-w-xl">
+      {/* Row 2: Pickup Waiting Time Charges */}
+      <div className="card-white p-5 space-y-4">
         <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
           <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center shrink-0 border border-blue-100">
             <Clock className="w-4 h-4" />

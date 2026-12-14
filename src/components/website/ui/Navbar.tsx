@@ -1,360 +1,147 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Phone, Menu, X, Car, ChevronRight } from 'lucide-react';
+import { Menu, Phone, X } from 'lucide-react';
 
 interface NavbarProps {
   onOpenBooking: (serviceType?: string) => void;
 }
 
+const NAV_LINKS = [
+  { href: '#services', label: 'Services' },
+  { href: '#fare-estimator', label: 'Fare Estimator' },
+  { href: '#valet-events', label: 'Valet Events' },
+  { href: '#driver-pass', label: 'Driver Pass' },
+  { href: '#safety', label: 'Safety' },
+  { href: '#faqs', label: 'FAQs' },
+];
+
 export default function Navbar({ onOpenBooking }: NavbarProps) {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [scrollDirection, setScrollDirection] = useState<'up' | 'down'>('up');
+  const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [scrolledMenuOpen, setScrolledMenuOpen] = useState(false);
 
   useEffect(() => {
-    let lastScrollY = window.scrollY;
-
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-
-      if (currentScrollY > 40) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-        setScrolledMenuOpen(false);
-        setMobileMenuOpen(false);
-      }
-
-      if (currentScrollY > lastScrollY && currentScrollY > 60) {
-        setScrollDirection('down');
-      } else if (currentScrollY < lastScrollY) {
-        setScrollDirection('up');
-      }
-
-      lastScrollY = currentScrollY;
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 48);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const isExpanded = !isScrolled || scrollDirection === 'up' || scrolledMenuOpen;
-
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 px-0 sm:px-6 pt-0 sm:pt-4 pointer-events-none transition-all duration-500">
-      <div className="max-w-7xl mx-auto flex items-center justify-start relative pointer-events-auto">
+    <header
+      className={`fixed inset-x-0 top-0 z-40 border-b transition-all duration-300 ${
+        scrolled
+          ? 'border-[#c5a880]/20 bg-[#023526]/95 py-2.5 shadow-elegant backdrop-blur-md'
+          : 'border-transparent bg-transparent py-4'
+      }`}
+    >
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
+        <a href="#top" className="flex min-w-0 items-center gap-3">
+          <img
+            src="/logo.png"
+            alt="DRIVONIX"
+            width={44}
+            height={44}
+            className="size-10 sm:size-11 shrink-0 rounded-full ring-1 ring-[#c5a880]/60 object-contain bg-white/10"
+          />
+          <span className="min-w-0 leading-none">
+            <span className="block text-[15px] font-semibold tracking-[0.22em] text-[#f7f4ee]">
+              DRIVONIX
+            </span>
+            <span className="mt-1.5 block text-[10px] font-semibold tracking-[0.2em] text-[#c5a880] uppercase">
+              Driver &amp; Valet
+            </span>
+          </span>
+        </a>
 
-        {/* Main Morphing Navbar Bar */}
-        <div
-          className={`transition-all duration-500 ease-in-out flex items-center justify-between gap-2 sm:gap-4 overflow-hidden w-full ${isExpanded
-            ? 'py-2.5 sm:py-3 px-4 sm:px-6 rounded-none sm:rounded-2xl backdrop-blur-md shadow-xl ' +
-            (isScrolled
-              ? 'bg-[#02281d]/95 text-white border-b sm:border border-[#c5a880]/40 ring-1 ring-white/10'
-              : 'bg-white/95 text-slate-900 border-b sm:border border-stone-200/90')
-            : 'rounded-none sm:rounded-full bg-[#02281d]/95 text-white border-b sm:border border-[#c5a880]/40 py-2.5 px-4 sm:px-3 backdrop-blur-xl shadow-xl sm:mr-auto sm:w-auto'
-            }`}
-        >
-          {/* LEFT GROUP: Brand Logo & Desktop Left Scrolled Toggle */}
-          <div className="flex items-center gap-2 shrink-0">
-
-            {/* Desktop Scrolled Left Menu Toggle Button (hidden on mobile) */}
-            {isScrolled && (
-              <button
-                onClick={() => setScrolledMenuOpen(!scrolledMenuOpen)}
-                className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition-all duration-300 cursor-pointer group"
-                aria-label="Toggle navigation menu"
-              >
-                {scrolledMenuOpen ? (
-                  <X className="w-4 h-4 text-[#c5a880]" />
-                ) : (
-                  <Menu className="w-4 h-4 text-[#c5a880] group-hover:scale-110 transition-transform" />
-                )}
-                <span className="text-slate-100 text-[11px] font-bold">
-                  {scrolledMenuOpen ? 'Close' : 'Menu'}
-                </span>
-              </button>
-            )}
-
-            {isScrolled && <div className="hidden sm:block h-4 w-px bg-white/20 my-auto" />}
-
-            {/* Logo */}
-            <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group shrink-0">
-              <div className="relative shrink-0">
-                <div
-                  className={`rounded-full overflow-hidden flex items-center justify-center transition-all duration-500 shadow-md ${isScrolled
-                    ? 'w-8 h-8 sm:w-8 sm:h-8 ring-2 ring-[#c5a880]/60 shadow-[0_0_12px_rgba(197,168,128,0.35)]'
-                    : 'w-9 h-9 sm:w-10 sm:h-10 ring-2 ring-[#023526]/30 shadow-lg group-hover:scale-105'
-                    }`}
-                >
-                  <img
-                    src="/logo.png"
-                    alt="DRIVONIX Driver & Valet Services"
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-                {!isScrolled && (
-                  <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 sm:w-3.5 sm:h-3.5 bg-emerald-500 ring-2 ring-white rounded-full flex items-center justify-center">
-                    <span className="w-1.5 h-1.5 bg-white rounded-full animate-ping"></span>
-                  </span>
-                )}
-              </div>
-
-              <div>
-                <div
-                  className={`font-black tracking-tight flex items-center gap-1.5 transition-all duration-500 ${isScrolled ? 'text-sm sm:text-xs text-white' : 'text-base sm:text-lg text-slate-900'
-                    }`}
-                >
-                  DRIVONIX{' '}
-                  {/* <span className={isScrolled ? 'text-[#c5a880] font-bold' : 'text-[#023526] font-bold'}>
-                    & Valet
-                  </span> */}
-                </div>
-                {!isScrolled && (
-                  <p className="hidden sm:flex text-[9.5px] font-semibold tracking-widest uppercase items-center gap-1 text-[#9c7f56] transition-opacity duration-300">
-                    <span>Driver & Valet Services</span>
-                  </p>
-                )}
-              </div>
-            </Link>
-          </div>
-
-          {/* CENTER GROUP: Desktop Navigation Links (Only on lg screens when expanded) */}
-          {isExpanded && (
-            <nav
-              className={`hidden lg:flex items-center gap-1 text-xs font-semibold p-1 rounded-full border transition-all duration-500 animate-in fade-in duration-300 ${isScrolled
-                ? 'bg-white/10 text-slate-100 border-white/15'
-                : 'bg-primary text-white border-slate-200/70'
-                }`}
+        <nav aria-label="Primary" className="hidden items-center gap-7 xl:flex">
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="group relative py-2 text-[13px] font-semibold tracking-wide text-[#f7f4ee]/85 transition-colors hover:text-[#e3cca8]"
             >
-              <a
-                href="#services"
-                onClick={() => setScrolledMenuOpen(false)}
-                className={`px-3.5 py-1.5 rounded-full transition-all duration-200 ${isScrolled
-                  ? 'hover:text-white hover:bg-white/10'
-                  : 'hover:text-[#023526] hover:bg-white hover:shadow-2xs'
-                  }`}
-              >
-                Services
-              </a>
-              <a
-                href="#calculator"
-                onClick={() => setScrolledMenuOpen(false)}
-                className={`px-3.5 py-1.5 rounded-full transition-all duration-200 flex items-center gap-1.5 ${isScrolled
-                  ? 'hover:text-white hover:bg-white/10'
-                  : 'hover:text-[#023526] hover:bg-white hover:shadow-2xs'
-                  }`}
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                Fare Estimator
-              </a>
-              <a
-                href="#valet-events"
-                onClick={() => setScrolledMenuOpen(false)}
-                className={`px-3.5 py-1.5 rounded-full transition-all duration-200 ${isScrolled
-                  ? 'hover:text-white hover:bg-white/10'
-                  : 'hover:text-[#023526] hover:bg-white hover:shadow-2xs'
-                  }`}
-              >
-                Valet Events
-              </a>
-              <a
-                href="#driver-partner"
-                onClick={() => setScrolledMenuOpen(false)}
-                className={`px-3.5 py-1.5 rounded-full transition-all duration-200 ${isScrolled
-                  ? 'hover:text-white hover:bg-white/10'
-                  : 'hover:text-[#023526] hover:bg-white hover:shadow-2xs'
-                  }`}
-              >
-                Driver Pass
-              </a>
-              <a
-                href="#safety"
-                onClick={() => setScrolledMenuOpen(false)}
-                className={`px-3.5 py-1.5 rounded-full transition-all duration-200 ${isScrolled
-                  ? 'hover:text-white hover:bg-white/10'
-                  : 'hover:text-[#023526] hover:bg-white hover:shadow-2xs'
-                  }`}
-              >
-                Safety
-              </a>
-              <a
-                href="#faqs"
-                onClick={() => setScrolledMenuOpen(false)}
-                className={`px-3.5 py-1.5 rounded-full transition-all duration-200 ${isScrolled
-                  ? 'hover:text-white hover:bg-white/10'
-                  : 'hover:text-[#023526] hover:bg-white hover:shadow-2xs'
-                  }`}
-              >
-                FAQs
-              </a>
-              {/* <Link
-                href="/contact-us"
-                onClick={() => setScrolledMenuOpen(false)}
-                className={`px-3.5 py-1.5 rounded-full transition-all duration-200 ${isScrolled
-                  ? 'hover:text-white hover:bg-white/10'
-                  : 'hover:text-[#023526] hover:bg-white hover:shadow-2xs font-bold text-[#023526]'
-                  }`}
-              >
-                Support
-              </Link> */}
-            </nav>
-          )}
+              {link.label}
+              <span className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-[#c5a880] transition-transform duration-300 group-hover:scale-x-100" />
+            </a>
+          ))}
+        </nav>
 
-          {/* RIGHT GROUP: Action Buttons */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
-            {/* Phone button (Desktop only) */}
-            {isExpanded && (
-              <a
-                href="tel:+918025211234"
-                className={`hidden lg:flex items-center gap-1.5 text-[11px] font-bold px-3 py-2 rounded-xl border transition-all ${isScrolled
-                  ? 'text-[#023526] bg-[#c5a880] hover:bg-[#b8996f] border-[#c5a880]'
-                  : 'text-slate-700 bg-brand-gold hover:bg-slate-200/70 border-slate-200'
-                  }`}
-              >
-                <Phone className={`w-3.5 h-3.5 ${isScrolled ? 'text-[#023526]' : 'text-black'}`} />
-                <span>+91 80 2521 1234</span>
-              </a>
-            )}
+        <div className="flex shrink-0 items-center gap-3 sm:gap-5">
+          <a
+            href="tel:+918025211234"
+            className="hidden items-center gap-2.5 text-[#f7f4ee] transition-colors hover:text-[#e3cca8] md:flex"
+          >
+            <span className="grid size-9 place-items-center rounded-full border border-[#c5a880]/50 text-[#c5a880]">
+              <Phone className="size-4" aria-hidden />
+            </span>
+            <span className="leading-none">
+              <span className="block text-[10px] font-semibold tracking-[0.2em] text-[#c5a880] uppercase">
+                24/7 Helpline
+              </span>
+              <span className="mt-1 block text-sm font-semibold tabular-nums">+91 80 2521 1234</span>
+            </span>
+          </a>
 
-            {/* Desktop Book Now Button (Hidden on mobile header bar) */}
+          <button
+            type="button"
+            onClick={() => onOpenBooking('local')}
+            className="hidden sm:inline-flex items-center justify-center rounded-full bg-[#e3cca8] hover:bg-[#c5a880] text-[#023526] font-semibold text-xs px-5 py-2.5 transition-all cursor-pointer shadow-sm active:scale-95"
+          >
+            Book Driver Now
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            className="grid size-10 cursor-pointer place-items-center rounded-full border border-[#c5a880]/50 text-[#f7f4ee] xl:hidden"
+          >
+            {mobileMenuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
+        </div>
+      </div>
+
+      {mobileMenuOpen && (
+        <div className="xl:hidden bg-[#023526]/98 border-t border-[#c5a880]/20 px-5 py-5 space-y-2 backdrop-blur-xl">
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              onClick={() => setMobileMenuOpen(false)}
+              className="block border-b border-white/10 py-3 text-base font-semibold text-[#f7f4ee] hover:text-[#e3cca8]"
+            >
+              {link.label}
+            </a>
+          ))}
+          <Link
+            href="/contact-us"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block border-b border-white/10 py-3 text-base font-semibold text-[#e3cca8]"
+          >
+            Contact &amp; Support
+          </Link>
+          <div className="pt-3 flex flex-col gap-2.5">
             <button
+              type="button"
               onClick={() => {
-                setScrolledMenuOpen(false);
+                setMobileMenuOpen(false);
                 onOpenBooking('local');
               }}
-              className={`hidden sm:relative sm:group overflow-hidden rounded-xl p-px font-bold text-xs cursor-pointer transition-all duration-500 active:scale-95 ${!isExpanded
-                ? 'rounded-full shadow-md'
-                : 'shadow-[0_4px_20px_rgba(2,53,38,0.25)] hover:shadow-[0_6px_25px_rgba(2,53,38,0.4)]'
-                }`}
+              className="w-full py-3 rounded-full bg-[#e3cca8] text-[#023526] font-semibold text-xs"
             >
-              <span
-                className={`absolute inset-0 transition-opacity duration-500 group-hover:opacity-90 ${isScrolled
-                  ? 'bg-gradient-to-r from-[#d4af37] via-[#f7e4af] to-[#9c7f56]'
-                  : 'bg-gradient-to-r from-[#023526] via-[#c5a880] to-[#023526]'
-                  }`}
-              ></span>
-              <span
-                className={`relative flex items-center gap-1.5 transition-all duration-500 ${!isExpanded
-                  ? 'px-3 py-1.5 rounded-full bg-gradient-to-r from-[#d4af37] via-[#f5e6b3] to-[#b4966c] text-[#011d15] text-[11px] font-extrabold'
-                  : isScrolled
-                    ? 'px-4 py-2 rounded-[11px] bg-gradient-to-r from-[#d4af37] via-[#f5e6b3] to-[#b4966c] text-[#011d15] font-extrabold'
-                    : 'px-4 py-2 rounded-[11px] bg-gradient-to-r from-[#023526] to-[#02281d] text-white font-extrabold'
-                  }`}
-              >
-                <Car className={`w-3.5 h-3.5 ${isScrolled ? 'text-[#011d15]' : 'text-[#c5a880]'}`} />
-                <span>{!isExpanded ? 'Book Now' : 'Book Driver Now'}</span>
-                {isExpanded && (
-                  <ChevronRight className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 ${isScrolled ? 'text-[#011d15]' : 'text-[#c5a880]'}`} />
-                )}
-              </span>
+              Book Driver Now
             </button>
-
-            {/* Mobile Menu Icon Button (Visible on mobile header bar) */}
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className={`sm:hidden p-2 rounded-xl border transition-colors focus:outline-none flex items-center justify-center ${isScrolled
-                ? 'text-white hover:text-[#c5a880] bg-white/10 hover:bg-white/20 border-white/20'
-                : 'text-slate-800 hover:text-[#023526] bg-slate-100 hover:bg-slate-200/80 border-slate-200'
-                }`}
-              aria-label="Toggle mobile menu"
+            <a
+              href="tel:+918025211234"
+              className="flex items-center justify-center gap-2 py-2 text-xs font-semibold text-[#f7f4ee]"
             >
-              {mobileMenuOpen ? (
-                <X className="w-5 h-5 text-[#c5a880]" />
-              ) : (
-                <Menu className={`w-5 h-5 ${isScrolled ? 'text-[#c5a880]' : 'text-[#023526]'}`} />
-              )}
-            </button>
+              <Phone className="size-4 text-[#c5a880]" /> +91 80 2521 1234
+            </a>
           </div>
         </div>
-
-        {/* Mobile Dropdown Menu (Opens when Mobile Menu Icon is clicked) */}
-        {mobileMenuOpen && (
-          <div
-            className={`w-full backdrop-blur-xl border-x border-b sm:border rounded-b-2xl sm:rounded-2xl p-4 mt-0 sm:mt-2 shadow-2xl space-y-2.5 animate-in fade-in zoom-in-95 duration-200 pointer-events-auto ${isScrolled
-              ? 'bg-[#02281d]/98 border-[#c5a880]/30 text-slate-100'
-              : 'bg-white/98 border-slate-200 text-slate-700'
-              }`}
-          >
-            <a
-              href="#services"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block px-3.5 py-2.5 rounded-xl text-xs font-semibold hover:bg-emerald-500/10"
-            >
-              Services & Fleet
-            </a>
-            <a
-              href="#calculator"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between hover:bg-emerald-500/10"
-            >
-              <span>Fare Estimator</span>
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            </a>
-            <a
-              href="#valet-events"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block px-3.5 py-2.5 rounded-xl text-xs font-semibold hover:bg-emerald-500/10"
-            >
-              Valet Event Parking
-            </a>
-            <a
-              href="#driver-partner"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block px-3.5 py-2.5 rounded-xl text-xs font-semibold hover:bg-emerald-500/10"
-            >
-              Driver Monthly Pass (₹999)
-            </a>
-            <a
-              href="#safety"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block px-3.5 py-2.5 rounded-xl text-xs font-semibold hover:bg-emerald-500/10"
-            >
-              Safety Standards
-            </a>
-            <a
-              href="#faqs"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block px-3.5 py-2.5 rounded-xl text-xs font-semibold hover:bg-emerald-500/10"
-            >
-              Frequently Asked Questions
-            </a>
-            <Link
-              href="/contact-us"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block px-3.5 py-2.5 rounded-xl text-xs font-bold text-[#023526] bg-emerald-50/70 border border-emerald-200/60 hover:bg-emerald-100"
-            >
-              Contact Us & 24/7 Support Hub
-            </Link>
-
-            {/* Mobile Booking CTA Button */}
-            <div className="pt-3 border-t border-slate-200/40 flex flex-col gap-2">
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenBooking('local');
-                }}
-                className="w-full py-3 rounded-xl bg-gradient-to-r from-[#023526] to-[#02281d] text-white font-extrabold text-xs shadow-md flex items-center justify-center gap-2"
-              >
-                <Car className="w-4 h-4 text-[#c5a880]" />
-                <span>Book Driver Now</span>
-                <ChevronRight className="w-3.5 h-3.5 text-[#c5a880]" />
-              </button>
-
-              <a
-                href="tel:+918025211234"
-                className="flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-100 text-[#023526] font-semibold text-xs border border-slate-200"
-              >
-                <Phone className="w-4 h-4 text-[#c5a880]" />
-                <span>24/7 Helpline: +91 80 2521 1234</span>
-              </a>
-            </div>
-          </div>
-        )}
-
-      </div>
+      )}
     </header>
   );
 }

@@ -6,6 +6,7 @@ import { useToast } from '@/context/ToastContext';
 import { AdminUser } from '@/types';
 import Modal from '@/components/ui/Modal';
 import DataTable, { Column } from '@/components/ui/DataTable';
+import MetricCard, { MetricCardProps } from '@/components/ui/MetricCard';
 import {
   ShieldCheck,
   Plus,
@@ -247,7 +248,7 @@ export default function AdminUsersView() {
       });
       const json = await res.json();
       if (json.success) {
-        toast.success('Updated', `Mode set to ${mode === 'kick_oldest' ? 'Kick Oldest Device' : 'Block New Login'}`);
+        toast.success('Updated', `Mode set to ${mode === 'kick_oldest' ? 'Replace Oldest Session' : 'Reject New Sign-In'}`);
       } else {
         toast.error('Error', json.message || 'Failed to update mode');
       }
@@ -259,18 +260,28 @@ export default function AdminUsersView() {
   const columns: Column<AdminUser>[] = [
     {
       key: 'name',
-      header: 'Staff Member Profile',
-      className: 'min-w-[200px]',
+      header: 'Staff Member',
+      className: 'whitespace-nowrap',
       render: (a) => (
         <div className="flex items-center gap-3">
           <img
             src={a.avatar}
             alt={a.name}
-            className="w-9 h-9 rounded-full object-cover ring-2 ring-emerald-100 shrink-0"
+            className="w-9 h-9 rounded-full object-cover ring-2 ring-slate-200 shrink-0"
           />
           <div>
-            <div className="font-bold text-slate-900">{a.name}</div>
-            <div className="text-[10px] text-slate-400 font-medium">{a.email}</div>
+            <div className="font-bold text-slate-900 text-[13px]">{a.name}</div>
+            {a.email ? (
+              <a
+                href={`mailto:${a.email}`}
+                className="text-xs text-slate-700 hover:text-emerald-700 hover:underline font-medium inline-flex items-center gap-1 mt-0.5 transition-colors"
+              >
+                <Mail className="w-3 h-3 text-slate-500 shrink-0" />
+                <span>{a.email}</span>
+              </a>
+            ) : (
+              <span className="text-xs text-slate-500">No email</span>
+            )}
           </div>
         </div>
       ),
@@ -278,11 +289,12 @@ export default function AdminUsersView() {
     {
       key: 'role',
       header: 'Assigned Role',
+      className: 'w-px whitespace-nowrap',
       render: (a) => {
         const style = getRoleBadgeStyle(a.role);
         return (
           <span
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] border shadow-2xs ${style.badge}`}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] border whitespace-nowrap shadow-2xs ${style.badge}`}
           >
             <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${style.dot}`} />
             {a.role}
@@ -293,17 +305,30 @@ export default function AdminUsersView() {
     {
       key: 'phone',
       header: 'Phone Contact',
-      render: (a) => <span className="font-medium text-slate-700">{a.phone}</span>,
+      className: 'w-px whitespace-nowrap',
+      render: (a) =>
+        a.phone ? (
+          <a
+            href={`tel:${a.phone}`}
+            className="font-semibold text-slate-900 hover:text-emerald-700 hover:underline text-xs inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+          >
+            <Phone className="w-3 h-3 text-slate-500 shrink-0" />
+            <span>{a.phone}</span>
+          </a>
+        ) : (
+          <span className="text-xs text-slate-500">—</span>
+        ),
     },
     {
       key: 'loginDeviceLimit',
       header: 'Device Limit',
       align: 'center',
+      className: 'w-px whitespace-nowrap',
       render: (a) => {
         const limit = a.loginDeviceLimit ?? 1;
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 text-[10.5px] font-semibold">
-            <MonitorSmartphone className="w-3 h-3 text-slate-500" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800 border border-slate-200 text-[11px] font-bold whitespace-nowrap">
+            <MonitorSmartphone className="w-3 h-3 text-slate-600" />
             {limit} {limit === 1 ? 'Device' : 'Devices'}
           </span>
         );
@@ -311,17 +336,20 @@ export default function AdminUsersView() {
     },
     {
       key: 'lastLogin',
-      header: 'Last Dashboard Login',
-      render: (a) => <span className="text-slate-500 font-medium">{a.lastLogin}</span>,
+      header: 'Last Login',
+      className: 'w-px whitespace-nowrap',
+      render: (a) => <span className="text-slate-700 font-semibold text-xs whitespace-nowrap">{a.lastLogin}</span>,
     },
     {
       key: 'status',
       header: 'Status',
+      align: 'center',
+      className: 'w-px whitespace-nowrap',
       render: (a) => (
         <span
-          className={`px-2 py-0.5 rounded text-[10px] font-bold ${a.status === 'Active'
-              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-              : 'bg-rose-50 text-rose-700 border border-rose-200'
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${a.status === 'Active'
+              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+              : 'bg-rose-50 text-rose-800 border-rose-200'
             }`}
         >
           {a.status}
@@ -332,8 +360,9 @@ export default function AdminUsersView() {
       key: 'actions',
       header: 'Actions',
       align: 'center',
+      className: 'w-px whitespace-nowrap',
       render: (a) => (
-        <div className="flex items-center justify-center gap-1.5">
+        <div className="flex items-center justify-center gap-1.5 whitespace-nowrap">
           <button
             onClick={() => openDevicesModal(a)}
             className="p-1.5 bg-sky-50 hover:bg-sky-600 text-sky-600 hover:text-white rounded-md border border-sky-200 hover:border-sky-600 transition-all shadow-2xs active:scale-95 cursor-pointer"
@@ -343,21 +372,11 @@ export default function AdminUsersView() {
           </button>
           <button
             onClick={() => setEditingStaff(a)}
-            className="p-1.5 bg-primary-light hover:bg-primary text-primary hover:text-white rounded-md border border-primary/20 hover:border-primary transition-all shadow-2xs active:scale-95 cursor-pointer"
+            className="p-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white rounded-md border border-indigo-200 hover:border-indigo-600 transition-all shadow-2xs active:scale-95 cursor-pointer"
             title="Edit Staff Member Details"
           >
             <Edit3 className="w-3.5 h-3.5" />
           </button>
-          {/* <button
-            onClick={() => handleToggleStatus(a)}
-            className={`px-2 py-1 text-[10px] font-bold rounded border transition-colors cursor-pointer ${
-              a.status === 'Active'
-                ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
-                : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-            }`}
-          >
-            {a.status === 'Active' ? 'Deactivate' : 'Activate'}
-          </button> */}
           <button
             onClick={() => handleDeleteStaff(a)}
             className="p-1.5 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white rounded-md border border-rose-200 hover:border-rose-600 transition-all shadow-2xs active:scale-95 cursor-pointer"
@@ -370,70 +389,48 @@ export default function AdminUsersView() {
     },
   ];
 
+  const statCards: MetricCardProps[] = [
+    {
+      label: 'Total Staff Roster',
+      value: totalStaff,
+      icon: Users,
+      accentColor: 'slate',
+      valueColor: 'text-slate-900',
+      active: roleFilter === 'All',
+      onClick: () => setRoleFilter('All'),
+    },
+    {
+      label: 'Super Administrators',
+      value: superAdminCount,
+      icon: ShieldCheck,
+      accentColor: 'emerald',
+      valueColor: 'text-emerald-700',
+      active: roleFilter === 'Super Admin',
+      onClick: () => setRoleFilter(roleFilter === 'Super Admin' ? 'All' : 'Super Admin'),
+    },
+    {
+      label: 'Operations & Fleet Managers',
+      value: managersCount,
+      icon: Award,
+      accentColor: 'sky',
+      valueColor: 'text-sky-700',
+    },
+    {
+      label: 'Active Accounts',
+      value: activeStaffCount,
+      icon: CheckCircle2,
+      accentColor: 'emerald',
+      valueColor: 'text-emerald-700',
+    },
+  ];
+
   return (
     <div className="space-y-6 pb-10">
-      {/* Staff Statistics Cards */}
+      {/* Staff Statistics Cards - Global MetricCards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Total Staff Roster */}
-        <div className="card-white p-4 space-y-1">
-          <div className="flex items-center justify-between">
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 block">
-              Total Staff Roster
-            </span>
-            <div className="p-1.5 rounded-lg bg-slate-100 text-slate-600">
-              <Users className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-xl font-bold text-slate-900 mt-1">{totalStaff} Members</div>
-          <span className="text-[10px] text-emerald-600 font-semibold block">
-            {activeStaffCount} Active Accounts
-          </span>
-        </div>
-
-        {/* Super Administrators */}
-        <div className="card-white p-4 space-y-1">
-          <div className="flex items-center justify-between">
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 block">
-              Super Administrators
-            </span>
-            <div className="p-1.5 rounded-lg bg-emerald-50 text-emerald-700">
-              <ShieldCheck className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-xl font-bold text-emerald-700 mt-1">{superAdminCount} Super Admins</div>
-          <span className="text-[10px] text-slate-500 font-medium block">Full system access control</span>
-        </div>
-
-        {/* Operations & Fleet Managers */}
-        <div className="card-white p-4 space-y-1">
-          <div className="flex items-center justify-between">
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 block">
-              Operations & Fleet Managers
-            </span>
-            <div className="p-1.5 rounded-lg bg-sky-50 text-sky-700">
-              <Award className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-xl font-bold text-sky-700 mt-1">{managersCount} Managers</div>
-          <span className="text-[10px] text-slate-500 font-medium block">Driver & Valet operational Leads</span>
-        </div>
-
-        {/* Security Status */}
-        <div className="card-white p-4 space-y-1">
-          <div className="flex items-center justify-between">
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 block">
-              Security Status
-            </span>
-            <div className="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
-              <Lock className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-xl font-bold text-emerald-600 flex items-center gap-1.5 mt-1">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>100% Verified</span>
-          </div>
-          <span className="text-[10px] text-slate-500 font-medium block">2FA & Role-Based Access Enabled</span>
-        </div>
+        {statCards.map((card) => (
+          <MetricCard key={card.label} {...card} />
+        ))}
       </div>
 
       {/* DataTable Roster */}
@@ -464,7 +461,7 @@ export default function AdminUsersView() {
                 <select
                   value={roleFilter}
                   onChange={(e) => setRoleFilter(e.target.value)}
-                  className="text-xs bg-white border border-slate-200 rounded-lg px-3 py-1.5 font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary shadow-2xs"
+                  className="text-xs bg-white border border-slate-200 rounded-lg px-3 py-1.5 font-medium text-slate-800 focus:outline-none focus:border-slate-300 shadow-2xs cursor-pointer"
                 >
                   <option value="All">All Roles</option>
                   {rolesList.map((r) => (
@@ -736,30 +733,32 @@ export default function AdminUsersView() {
           isOpen={!!devicesModalStaff}
           onClose={() => setDevicesModalStaff(null)}
           title={`Login Devices — ${devicesModalStaff.name}`}
+          subtitle="Manage active login sessions and device limit policy"
+          icon={MonitorSmartphone}
           maxWidth="2xl"
         >
-          <div className="p-5 space-y-5">
+          <div className="space-y-5">
             {/* Top Policy & Summary Bar */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                  <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-600 block">
                     Active Sessions
                   </span>
-                  <div className="text-base font-bold text-slate-800 mt-0.5">
+                  <div className="text-lg font-bold text-slate-900 mt-0.5">
                     {devicesList.filter((d) => d.isActive).length}{' '}
-                    <span className="text-xs font-medium text-slate-500">
+                    <span className="text-xs font-semibold text-slate-600">
                       / {devicesLimit} allowed
                     </span>
                   </div>
                 </div>
-                <div className="p-2 rounded-lg bg-sky-100/80 text-sky-600">
+                <div className="p-2.5 rounded-lg bg-sky-100 text-sky-700 border border-sky-200">
                   <MonitorSmartphone className="w-4 h-4" />
                 </div>
               </div>
 
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-col justify-center">
-                <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                <label className="text-[10.5px] font-bold uppercase tracking-wider text-slate-600 block mb-1.5">
                   When Device Limit Reached
                 </label>
                 <select
@@ -770,17 +769,17 @@ export default function AdminUsersView() {
                       e.target.value as 'kick_oldest' | 'block_new'
                     )
                   }
-                  className="w-full px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg text-slate-700 focus:outline-none focus:border-primary cursor-pointer"
+                  className="w-full px-2.5 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-400 cursor-pointer"
                 >
-                  <option value="kick_oldest">Kick Oldest Device (Hotstar Style)</option>
-                  <option value="block_new">Block New Login (Strict)</option>
+                  <option value="kick_oldest">Replace Oldest Session</option>
+                  <option value="block_new">Reject New Sign-In</option>
                 </select>
               </div>
             </div>
 
             {/* Devices List Header */}
             <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
                 Registered Devices ({devicesList.length})
               </h4>
               {devicesList.some((d) => d.isActive) && (
@@ -788,7 +787,7 @@ export default function AdminUsersView() {
                   type="button"
                   disabled={revokingDeviceId === 'ALL'}
                   onClick={() => handleRevokeDevice(devicesModalStaff.id, undefined, true)}
-                  className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold rounded-lg transition-colors cursor-pointer disabled:opacity-50 shadow-2xs"
+                  className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg transition-all cursor-pointer disabled:opacity-50 shadow-2xs active:scale-95"
                 >
                   {revokingDeviceId === 'ALL' ? 'Logging out...' : 'Log Out All Devices'}
                 </button>
@@ -796,11 +795,11 @@ export default function AdminUsersView() {
             </div>
 
             {devicesLoading ? (
-              <div className="py-10 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
-                <RefreshCw className="w-4 h-4 animate-spin" /> Loading devices...
+              <div className="py-10 text-center text-xs font-semibold text-slate-600 flex items-center justify-center gap-2">
+                <RefreshCw className="w-4 h-4 animate-spin text-primary" /> Loading devices...
               </div>
             ) : devicesList.length === 0 ? (
-              <div className="py-10 text-center text-xs text-slate-400 bg-slate-50/60 rounded-xl border border-dashed border-slate-200">
+              <div className="py-10 text-center text-xs font-medium text-slate-600 bg-slate-50 rounded-xl border border-dashed border-slate-300">
                 No login devices recorded yet for this admin user.
               </div>
             ) : (
@@ -811,42 +810,44 @@ export default function AdminUsersView() {
                     className={`flex items-center justify-between gap-3 p-3.5 rounded-xl border transition-all ${
                       device.isActive
                         ? 'bg-white border-slate-200 shadow-2xs'
-                        : 'bg-slate-50/70 border-slate-100 opacity-75'
+                        : 'bg-slate-50 border-slate-200'
                     }`}
                   >
                     <div className="flex items-start gap-3 min-w-0">
                       <div
                         className={`p-2 rounded-lg shrink-0 mt-0.5 ${
                           device.isActive
-                            ? 'bg-emerald-50 text-emerald-600 border border-emerald-200/70'
-                            : 'bg-slate-100 text-slate-400 border border-slate-200'
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : 'bg-slate-100 text-slate-600 border border-slate-200'
                         }`}
                       >
                         <MonitorSmartphone className="w-4 h-4" />
                       </div>
                       <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-xs font-bold text-slate-800 truncate">
+                          <span className="text-[13px] font-bold text-slate-900 truncate">
                             {device.deviceName || 'Unknown Device'}
                           </span>
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            className={`px-2 py-0.5 rounded-full text-[10.5px] font-bold border ${
                               device.isActive
-                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                : 'bg-slate-100 text-slate-500 border border-slate-200'
+                                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                : 'bg-slate-100 text-slate-700 border-slate-300'
                             }`}
                           >
                             {device.isActive ? 'Active' : 'Logged Out'}
                           </span>
                         </div>
-                        <div className="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                          <span>IP: {device.ipAddress || 'Unknown'}</span>
-                          <span>•</span>
+                        <div className="text-xs font-medium text-slate-700 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                          <span>IP: <span className="font-mono font-semibold text-slate-900">{device.ipAddress || 'Unknown'}</span></span>
+                          <span className="text-slate-400">•</span>
                           <span>
                             Last active:{' '}
-                            {device.lastActiveAt
-                              ? new Date(device.lastActiveAt).toLocaleString()
-                              : 'N/A'}
+                            <span className="font-semibold text-slate-800">
+                              {device.lastActiveAt
+                                ? new Date(device.lastActiveAt).toLocaleString()
+                                : 'N/A'}
+                            </span>
                           </span>
                         </div>
                       </div>
@@ -857,7 +858,7 @@ export default function AdminUsersView() {
                         type="button"
                         disabled={revokingDeviceId === device.deviceId}
                         onClick={() => handleRevokeDevice(devicesModalStaff.id, device.deviceId)}
-                        className="px-3 py-1.5 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 rounded-lg text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                        className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-50 shrink-0 shadow-2xs active:scale-95"
                       >
                         {revokingDeviceId === device.deviceId ? 'Removing...' : 'Log Out'}
                       </button>

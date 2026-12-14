@@ -137,6 +137,22 @@ export async function POST(request: Request) {
       baseAmount = (outstationPricing.customerPrice || 0) * daysRatio;
       driverFee = (outstationPricing.driverPrice || 0) * daysRatio;
 
+      // Apply percentage discount when user selects above 1 day
+      const discountPercent = Number(
+        body.discountPercent ?? (outstationPricing as any).multiDayDiscountPercent ?? 0
+      );
+      if (daysCount > 1 && (discountPercent > 0 || Number(body.discountAmount) > 0)) {
+        const discountAmt =
+          discountPercent > 0
+            ? Math.round((baseAmount * discountPercent) / 100)
+            : Math.round(Number(body.discountAmount) || 0);
+        body.discountAmount = discountAmt;
+        body.isdiscount = discountAmt > 0;
+        baseAmount = Math.max(0, baseAmount - discountAmt);
+      } else {
+        body.isdiscount = false;
+      }
+
       if ((outstationPricing as any).note) {
         body.packageNote = (outstationPricing as any).note;
       }

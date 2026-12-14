@@ -40,13 +40,21 @@ export async function GET(
       );
     }
 
-    const devices = Array.isArray(adminUser.loginDevices)
+    const { searchParams } = new URL(request.url);
+    const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
+    const limit = Math.max(1, parseInt(searchParams.get("limit") || "10", 10));
+    const skip = (page - 1) * limit;
+
+    const allDevices = Array.isArray(adminUser.loginDevices)
       ? [...adminUser.loginDevices].sort(
           (a: any, b: any) =>
             new Date(b.lastActiveAt || b.loggedInAt).getTime() -
             new Date(a.lastActiveAt || a.loggedInAt).getTime()
         )
       : [];
+
+    const total = allDevices.length;
+    const devices = allDevices.slice(skip, skip + limit);
 
     return NextResponse.json(
       {
@@ -55,6 +63,12 @@ export async function GET(
           loginDeviceLimit: adminUser.loginDeviceLimit || 1,
           deviceLimitMode: adminUser.deviceLimitMode || "kick_oldest",
           devices,
+          pagination: {
+            total,
+            page,
+            limit,
+            totalPages: Math.ceil(total / limit) || 1,
+          },
         },
       },
       { status: 200 }

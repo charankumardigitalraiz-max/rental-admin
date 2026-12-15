@@ -21,6 +21,7 @@ export default function PaymentConfigView() {
   const [isSaving, setIsSaving] = useState(false);
   const [showSecret, setShowSecret] = useState(false);
   const [showWebhookSecret, setShowWebhookSecret] = useState(false);
+  const [showCashfreeSecret, setShowCashfreeSecret] = useState(false);
 
   const [form, setForm] = useState({
     provider: 'razorpay',
@@ -30,6 +31,10 @@ export default function PaymentConfigView() {
     webhookSecret: '',
     currency: 'INR',
     isEnabled: true,
+    cashfreeEnabled: false,
+    cashfreeMode: 'test' as 'test' | 'live',
+    cashfreeAppId: '',
+    cashfreeSecretKey: '',
   });
 
   useEffect(() => {
@@ -47,6 +52,10 @@ export default function PaymentConfigView() {
             webhookSecret: json.data.webhookSecret || '',
             currency: json.data.currency || 'INR',
             isEnabled: json.data.isEnabled !== false,
+            cashfreeEnabled: Boolean(json.data.cashfreeEnabled),
+            cashfreeMode: json.data.cashfreeMode === 'live' ? 'live' : 'test',
+            cashfreeAppId: json.data.cashfreeAppId || '',
+            cashfreeSecretKey: json.data.cashfreeSecretKey || '',
           });
         }
       } catch (err: any) {
@@ -222,8 +231,21 @@ export default function PaymentConfigView() {
 
           {/* API Credentials */}
           <div className="pt-4 border-t border-slate-100 space-y-4">
-            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-700">
-              <KeyRound className="w-3.5 h-3.5 text-slate-600" /> API Keys &amp; Secrets
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                <KeyRound className="w-3.5 h-3.5 text-slate-600" /> Razorpay API Keys &amp; Secrets
+              </div>
+              <button
+                type="button"
+                onClick={() => setForm((p) => ({ ...p, isEnabled: !p.isEnabled }))}
+                className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
+                  form.isEnabled
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : 'bg-slate-100 text-slate-500 border-slate-200'
+                }`}
+              >
+                {form.isEnabled ? 'Razorpay Enabled' : 'Razorpay Disabled'}
+              </button>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -280,6 +302,79 @@ export default function PaymentConfigView() {
                     className="absolute right-2.5 top-2 text-slate-500 hover:text-slate-800 cursor-pointer"
                   >
                     {showWebhookSecret ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Cashfree Gateway Credentials */}
+          <div className="pt-4 border-t border-slate-100 space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                <CreditCard className="w-3.5 h-3.5" /> Cashfree Gateway Credentials
+              </div>
+              <button
+                type="button"
+                onClick={() => setForm((p) => ({ ...p, cashfreeEnabled: !p.cashfreeEnabled }))}
+                className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
+                  form.cashfreeEnabled
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : 'bg-slate-100 text-slate-500 border-slate-200'
+                }`}
+              >
+                {form.cashfreeEnabled ? 'Cashfree Enabled' : 'Cashfree Disabled'}
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  Cashfree Mode
+                </label>
+                <select
+                  value={form.cashfreeMode}
+                  onChange={(e) =>
+                    setForm({ ...form, cashfreeMode: e.target.value as 'test' | 'live' })
+                  }
+                  className="w-full px-3 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-400 cursor-pointer"
+                >
+                  <option value="test">Test / Sandbox Mode</option>
+                  <option value="live">Live / Production Mode</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  Cashfree App ID
+                </label>
+                <input
+                  type="text"
+                  value={form.cashfreeAppId}
+                  onChange={(e) => setForm({ ...form, cashfreeAppId: e.target.value })}
+                  placeholder="TEST1234567890"
+                  className="w-full px-3 py-2 text-xs font-mono font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-400"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  Cashfree Secret Key
+                </label>
+                <div className="relative">
+                  <input
+                    type={showCashfreeSecret ? 'text' : 'password'}
+                    value={form.cashfreeSecretKey}
+                    onChange={(e) => setForm({ ...form, cashfreeSecretKey: e.target.value })}
+                    placeholder="••••••••••••••••••••"
+                    className="w-full pl-3 pr-9 py-2 text-xs font-mono font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-400"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCashfreeSecret(!showCashfreeSecret)}
+                    className="absolute right-2.5 top-2 text-slate-500 hover:text-slate-800 cursor-pointer"
+                  >
+                    {showCashfreeSecret ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
               </div>

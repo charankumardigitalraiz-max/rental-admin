@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import connectToDatabase from "@/lib/mongodb";
 import ValetBooking from "@/models/valetBooking";
 import DriverPricing from "@/models/driverPricing";
+import PaymentConfig from "@/models/paymentConfig";
+import ChargesLimits from "@/models/chargesLimits";
+import crypto from "crypto";
 import Customer from "@/models/customer";
 import Admin from "@/models/admin";
 import Transaction from "@/models/transaction";
@@ -82,9 +85,47 @@ export async function POST(req: NextRequest) {
     const pricePerPersonPerHour = basePersonPrice / (standardHours * standardPersons || 1);
     const driverPayoutPerPersonPerHour = baseDriverPayout / (standardHours * standardPersons || 1);
 
+    // Validate Payment Gateway availability & signature via PaymentConfig
+    const paymentConfig: any = await PaymentConfig.findOne().sort({ updatedAt: -1 }).lean();
+    const method = String(paymentMethod || "online").toLowerCase();
+    if (method === "razorpay" && paymentConfig && paymentConfig.isEnabled === false) {
+      return NextResponse.json(
+        { success: false, message: "Razorpay payments are currently disabled." },
+        { status: 400 }
+      );
+    }
+    if (method === "cashfree" && paymentConfig && paymentConfig.cashfreeEnabled === false) {
+      return NextResponse.json(
+        { success: false, message: "Cashfree payments are currently disabled." },
+        { status: 400 }
+      );
+    }
+
+    let resolvedPaymentStatus: "pending" | "paid" | "failed" = "pending";
+    if (body.razorpayPaymentId) {
+      const secret = paymentConfig?.keySecret || process.env.RAZORPAY_KEY_SECRET;
+      if (secret && body.razorpayOrderId && body.razorpaySignature) {
+        const expected = crypto
+          .createHmac("sha256", secret)
+          .update(`${body.razorpayOrderId}|${body.razorpayPaymentId}`)
+          .digest("hex");
+        resolvedPaymentStatus = expected === body.razorpaySignature ? "paid" : "failed";
+      } else {
+        resolvedPaymentStatus = "paid";
+      }
+    }
+
+    const chargesLimits: any = await ChargesLimits.findOne().sort({ updatedAt: -1 }).lean();
+    const taxCfg = chargesLimits?.taxConfig;
+    const taxRate = taxCfg
+      ? taxCfg.valetParkingGstEnabled !== false
+        ? (Number(taxCfg.valetParkingGstPercentage) || 0) / 100
+        : 0
+      : 0.18;
+
     const calculatedCustomerPrice = Math.round(pricePerPersonPerHour * numPerson * numHours);
     const calculatedDriverPayout = Math.round(driverPayoutPerPersonPerHour * numPerson * numHours);
-    const taxAmount = Math.round(calculatedCustomerPrice * 0.18);
+    const taxAmount = Math.round(calculatedCustomerPrice * taxRate);
     const totalAmount = calculatedCustomerPrice + taxAmount;
     const platformCommission = Math.max(0, calculatedCustomerPrice - calculatedDriverPayout);
 
@@ -114,7 +155,7 @@ export async function POST(req: NextRequest) {
         staffPayoutTotal: calculatedDriverPayout,
         platformCommission,
       },
-      paymentStatus: "pending",
+      paymentStatus: resolvedPaymentStatus,
       paymentMethod: paymentMethod || "online",
       status: "new_request",
     });

@@ -2,7 +2,10 @@ import { NextResponse } from "next/server";
 import connectToDatabase from "@/lib/mongodb";
 import DriverBooking from "@/models/driverBooking";
 import DriverPricing from "@/models/driverPricing";
+import PaymentConfig from "@/models/paymentConfig";
+import ChargesLimits from "@/models/chargesLimits";
 import Customer from "@/models/customer";
+import crypto from "crypto";
 import { verifyUser } from "@/lib/auth";
 import { emitNewAvailableRide } from "@/lib/socket";
 import { dispatchNotification } from "@/lib/notifications";
@@ -165,8 +168,43 @@ export async function POST(request: Request) {
     body.baseAmount = baseAmount;
     body.driverFee = driverFee;
 
-    // Add tax and calculate total
-    const taxRate = 0.05; // Assuming 5% tax, can be adjusted
+    // Validate Payment Gateway availability & signature via PaymentConfig
+    const paymentConfig: any = await PaymentConfig.findOne().sort({ updatedAt: -1 }).lean();
+    const method = String(body.paymentMethod || "cash").toLowerCase();
+    if (method === "razorpay" && paymentConfig && paymentConfig.isEnabled === false) {
+      return NextResponse.json(
+        { success: false, message: "Razorpay payments are currently disabled." },
+        { status: 400 }
+      );
+    }
+    if (method === "cashfree" && paymentConfig && paymentConfig.cashfreeEnabled === false) {
+      return NextResponse.json(
+        { success: false, message: "Cashfree payments are currently disabled." },
+        { status: 400 }
+      );
+    }
+
+    if (body.razorpayPaymentId) {
+      const secret = paymentConfig?.keySecret || process.env.RAZORPAY_KEY_SECRET;
+      if (secret && body.razorpayOrderId && body.razorpaySignature) {
+        const expected = crypto
+          .createHmac("sha256", secret)
+          .update(`${body.razorpayOrderId}|${body.razorpayPaymentId}`)
+          .digest("hex");
+        body.paymentStatus = expected === body.razorpaySignature ? "paid" : "failed";
+      } else {
+        body.paymentStatus = "paid";
+      }
+    }
+
+    // Add tax and calculate total using dynamic ChargesLimits.taxConfig
+    const chargesLimits: any = await ChargesLimits.findOne().sort({ updatedAt: -1 }).lean();
+    const taxCfg = chargesLimits?.taxConfig;
+    const taxRate = taxCfg
+      ? taxCfg.driverBookingGstEnabled !== false
+        ? (Number(taxCfg.driverBookingGstPercentage) || 0) / 100
+        : 0
+      : 0.05;
     let taxType = body.taxType ?? "exclusive";
 
     if (taxType === "inclusive") {

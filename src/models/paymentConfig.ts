@@ -8,6 +8,10 @@ export interface PaymentConfigInterface extends Document {
   webhookSecret?: string;
   currency: string;
   isEnabled: boolean;
+  cashfreeEnabled?: boolean;
+  cashfreeMode?: "test" | "live";
+  cashfreeAppId?: string;
+  cashfreeSecretKey?: string;
   updatedBy?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -22,6 +26,10 @@ const paymentConfigSchema: Schema = new Schema(
     webhookSecret: { type: String, default: "", trim: true },
     currency: { type: String, default: "INR", trim: true },
     isEnabled: { type: Boolean, default: true },
+    cashfreeEnabled: { type: Boolean, default: false },
+    cashfreeMode: { type: String, enum: ["test", "live"], default: "test" },
+    cashfreeAppId: { type: String, default: "", trim: true },
+    cashfreeSecretKey: { type: String, default: "", trim: true },
     updatedBy: { type: String, default: "" },
   },
   { timestamps: true }

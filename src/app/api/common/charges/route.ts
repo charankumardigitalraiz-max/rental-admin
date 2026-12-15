@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import connectToDatabase from "@/lib/mongodb";
 import DriverPricing from "@/models/driverPricing";
+import ChargesLimits from "@/models/chargesLimits";
+import CancellationPolicy from "@/models/cancellationPolicy";
+import PaymentConfig from "@/models/paymentConfig";
+import EmailSetting from "@/models/emailSetting";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -50,8 +54,26 @@ export async function GET() {
             driverPricing = [(defaultDoc as any).toObject ? (defaultDoc as any).toObject() : defaultDoc];
         }
 
+        const chargesLimits = await ChargesLimits.findOne().sort({ updatedAt: -1 }).lean();
+        const cancellationPolicy = await CancellationPolicy.findOne().sort({ updatedAt: -1 }).lean();
+        const paymentConfig = await PaymentConfig.findOne()
+            .sort({ updatedAt: -1 })
+            .select("provider mode keyId currency isEnabled cashfreeEnabled cashfreeMode cashfreeAppId")
+            .lean();
+        const emailSetting: any = await EmailSetting.findOne()
+            .sort({ updatedAt: -1 })
+            .select("googleMapKey")
+            .lean();
+
         return NextResponse.json(
-            { success: true, data: driverPricing },
+            {
+                success: true,
+                data: driverPricing,
+                chargesLimits: chargesLimits || null,
+                cancellationPolicy: cancellationPolicy || null,
+                paymentConfig: paymentConfig || null,
+                googleMapKey: emailSetting?.googleMapKey || "",
+            },
             { 
                 status: 200,
                 headers: {

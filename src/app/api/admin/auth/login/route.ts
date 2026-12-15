@@ -125,9 +125,17 @@ export async function POST(req: NextRequest) {
             isActive: true,
         });
 
-        admin.loginDevices = devices;
-        admin.lastLogin = new Date();
-        await admin.save();
+        await Admin.findByIdAndUpdate(
+            admin._id,
+            {
+                $set: {
+                    ...(fcmToken ? { fcmToken } : {}),
+                    loginDevices: devices,
+                    lastLogin: new Date(),
+                },
+            },
+            { new: true }
+        );
 
         const token = jwt.sign(
             { id: admin._id, role: admin.role, deviceId },

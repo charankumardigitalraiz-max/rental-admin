@@ -72,10 +72,10 @@ export default function SafetyVerification() {
                   One call reaches a live response desk, any hour.
                 </p>
                 <a
-                  href="tel:+918025211234"
+                  href="tel:+917799667934"
                   className="mt-3 inline-block text-sm font-semibold text-[#023526] underline underline-offset-4"
                 >
-                  +91 80 2521 1234
+                  +91 77996 67934
                 </a>
               </div>
             </div>

@@ -145,7 +145,7 @@ export default function PrivacyPolicyPage() {
                   <p className="font-bold text-[#011811] mb-1">Need Clarification?</p>
                   <p className="text-[11px] text-slate-600 mb-3 leading-normal">Our legal response team typically replies within 24 hours.</p>
                   <a
-                    href="mailto:privacy@drivepulse.in"
+                    href="mailto:drivonix2@gmail.com"
                     className="inline-flex items-center gap-1.5 text-xs font-bold text-[#023526] hover:underline"
                   >
                     <span>Email Privacy Desk</span>
@@ -404,17 +404,17 @@ export default function PrivacyPolicyPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-300 pt-1">
                     <div className="flex items-start gap-2.5">
                       <MapPin className="w-4 h-4 text-[#c5a880] shrink-0 mt-0.5" />
-                      <span>DrivePulse Towers, 100ft Road, Indiranagar, Bengaluru, KA 560038</span>
+                      <span>11-3-357/16/4/A, Parsigutta, Secunderabad, Hyderabad, Telangana, India</span>
                     </div>
 
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-2">
                         <Mail className="w-4 h-4 text-[#c5a880]" />
-                        <a href="mailto:privacy@drivepulse.in" className="hover:text-white underline">privacy@drivepulse.in</a>
+                        <a href="mailto:drivonix2@gmail.com" className="hover:text-white underline">drivonix2@gmail.com</a>
                       </div>
                       <div className="flex items-center gap-2">
                         <Phone className="w-4 h-4 text-[#c5a880]" />
-                        <span>+91 80 2521 1234</span>
+                        <span>+91 77996 67934</span>
                       </div>
                     </div>
                   </div>

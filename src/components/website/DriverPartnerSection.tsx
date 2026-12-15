@@ -1,14 +1,14 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, BadgePercent, Check, Loader2, Wallet, Zap } from 'lucide-react';
-import { driverSubscriptionPlans, SubscriptionPlan } from '@/data/websiteData';
+import { createPortal } from 'react-dom';
+import { ArrowRight, BadgePercent, Check, Loader2, ShieldCheck, Wallet, X, Zap } from 'lucide-react';
 
 const DRIVER_BENEFITS = [
   {
     icon: BadgePercent,
-    title: '0% commission, flat pass',
-    text: 'Pay one simple subscription. Every rupee of every fare stays with you.',
+    title: '0% commission, keep 100% fares',
+    text: 'No per-trip cuts or hidden deductions. Every rupee of every fare stays with you.',
   },
   {
     icon: Zap,
@@ -23,9 +23,7 @@ const DRIVER_BENEFITS = [
 ];
 
 export default function DriverPartnerSection() {
-  const [plans, setPlans] = useState<SubscriptionPlan[]>(driverSubscriptionPlans);
-  const [selectedPlanIndex, setSelectedPlanIndex] = useState(0);
-  const [monthlyFares, setMonthlyFares] = useState(40000);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [driverName, setDriverName] = useState('');
   const [driverPhone, setDriverPhone] = useState('');
   const [driverLicense, setDriverLicense] = useState('');
@@ -35,35 +33,22 @@ export default function DriverPartnerSection() {
   const [driverRegistered, setDriverRegistered] = useState(false);
 
   useEffect(() => {
-    let mounted = true;
-    async function loadDynamicPlans() {
-      try {
-        const res = await fetch('/api/common/subscriptions', {
-          cache: 'no-store',
-          headers: { 'Cache-Control': 'no-cache' },
-        });
-        if (res.ok) {
-          const json = await res.json();
-          if (json.success && Array.isArray(json.data) && json.data.length > 0 && mounted) {
-            setPlans(json.data);
-          }
-        }
-      } catch (err) {
-        console.error('Failed to load dynamic subscription plans:', err);
-      }
-    }
-    loadDynamicPlans();
-    return () => {
-      mounted = false;
+    if (!isModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsModalOpen(false);
     };
-  }, []);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isModalOpen]);
 
-  const activePlan = plans[selectedPlanIndex] || plans[0] || driverSubscriptionPlans[0];
-  const passDays = (activePlan as any).durationDays || (activePlan.period?.includes('week') ? 7 : 30);
-  const monthlyPassCost = passDays <= 7 ? activePlan.price * 4 : activePlan.price;
-  const withPassTakeHome = Math.max(0, monthlyFares - monthlyPassCost);
-  const withCommissionTakeHome = Math.round(monthlyFares * 0.75);
-  const extraMonthlySavings = Math.max(0, withPassTakeHome - withCommissionTakeHome);
+  const handleOpenModal = () => {
+    setDriverError('');
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+  };
 
   const handleRegisterDriver = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,8 +76,6 @@ export default function DriverPartnerSection() {
           phone: driverPhone,
           licenseNumber: driverLicense,
           experienceYears: driverExperience,
-          planName: activePlan.name,
-          planPrice: activePlan.price,
         }),
       });
       const json = await res.json();
@@ -109,11 +92,11 @@ export default function DriverPartnerSection() {
   };
 
   return (
-    <section id="driver-pass" className="bg-[#f7f4ee] py-20 sm:py-28">
+    <section id="driver-pass" className="bg-[#f7f4ee] py-12 sm:py-12">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
           <div>
-            <p className="eyebrow-label text-[#9c7f56]">Driver Partner · Zero-Commission Pass</p>
+            <p className="eyebrow-label text-[#9c7f56]">Driver Partner Program</p>
             <h2 className="mt-2.5 text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-[-0.025em] text-[#023526] leading-[1.12]">
               Drive with Us &amp; Keep{' '}
               <span className="bg-gradient-to-r from-[#023526] via-[#8c6d43] to-[#c5a880] bg-clip-text text-transparent">
@@ -121,7 +104,7 @@ export default function DriverPartnerSection() {
               </span>
             </h2>
             <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
-              No per-trip cuts. Choose a flat pass, accept the rides you want, and get paid directly by the customer.
+              No per-trip cuts. Accept the rides you want, drive on your schedule, and get paid directly by the customer.
             </p>
 
             <ul className="mt-8 space-y-5">
@@ -144,6 +127,21 @@ export default function DriverPartnerSection() {
                 );
               })}
             </ul>
+
+            <div className="mt-9 flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={handleOpenModal}
+                className="py-3.5 px-7 rounded-full bg-[#023526] hover:bg-[#034432] text-white font-semibold text-sm inline-flex items-center justify-center gap-2.5 shadow-elegant transition-all cursor-pointer active:scale-95"
+              >
+                <span>Apply as Driver Partner</span>
+                <ArrowRight className="size-4 text-[#e3cca8]" />
+              </button>
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
+                <ShieldCheck className="size-4 text-[#9c7f56]" />
+                48-hour quick verification
+              </span>
+            </div>
           </div>
 
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">
@@ -159,138 +157,66 @@ export default function DriverPartnerSection() {
             </div>
           </div>
         </div>
+      </div>
 
-        <div className="mt-20 grid gap-6 lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-7 rounded-3xl border border-stone-200 bg-white p-6 shadow-elegant sm:p-9">
-            <h3 className="text-2xl sm:text-3xl font-semibold text-[#023526] tracking-tight">
-              Compare the passes
-            </h3>
-            <div className="mt-6 grid gap-3 sm:grid-cols-3">
-              {plans.slice(0, 3).map((item, idx) => {
-                const active = idx === selectedPlanIndex;
-                const days = (item as any).durationDays || (item.period?.includes('week') ? 7 : 30);
-                return (
-                  <button
-                    key={item.id || idx}
-                    type="button"
-                    onClick={() => setSelectedPlanIndex(idx)}
-                    className={`relative cursor-pointer rounded-2xl border p-5 text-left transition-all ${active
-                        ? 'border-[#c5a880] bg-[#023526] text-[#f7f4ee] shadow-elegant'
-                        : 'border-stone-200 bg-[#faf8f5] hover:border-[#c5a880]'
-                      }`}
-                  >
-                    {active && (
-                      <span className="absolute top-4 right-4 grid size-6 place-items-center rounded-full bg-[#c5a880] text-[#023526]">
-                        <Check className="size-3.5" strokeWidth={3} />
-                      </span>
-                    )}
-                    <span
-                      className={`eyebrow-label text-[10px] block ${active ? 'text-[#e3cca8]' : 'text-[#9c7f56]'
-                        }`}
-                    >
-                      {item.name}
-                    </span>
-                    <span className="mt-3 block text-3xl font-semibold tabular-nums">
-                      ₹{item.price.toLocaleString('en-IN')}
-                    </span>
-                    <span
-                      className={`mt-1 block text-xs ${active ? 'text-[#f7f4ee]/70' : 'text-slate-500'
-                        }`}
-                    >
-                      for {days} days · ₹{Math.round(item.price / days)}/day
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+      {/* Driver Application Modal */}
+      {isModalOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+            onClick={handleCloseModal}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="driver-onboarding-title"
+          >
+            <div
+              className="relative w-full max-w-lg rounded-3xl border border-[#c5a880]/35 bg-white p-6 sm:p-8 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={handleCloseModal}
+                aria-label="Close modal"
+                className="absolute top-5 right-5 grid size-9 place-items-center rounded-full border border-stone-200 text-slate-500 hover:bg-stone-100 hover:text-[#023526] transition-colors cursor-pointer"
+              >
+                <X className="size-4" />
+              </button>
 
-            <div className="mt-8 border-t border-stone-200 pt-7">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="text-sm font-semibold text-[#023526]">If your fares add up to</p>
-                <p className="text-2xl font-semibold text-[#023526] tabular-nums">
-                  ₹{monthlyFares.toLocaleString('en-IN')}
-                  <span className="ml-1 text-xs font-medium text-slate-500">/ month</span>
+              <div>
+                <p className="eyebrow-label text-[#9c7f56]">Join DRIVONIX</p>
+                <h3
+                  id="driver-onboarding-title"
+                  className="mt-1.5 text-2xl font-semibold text-[#023526] tracking-tight"
+                >
+                  Quick driver onboarding
+                </h3>
+                <p className="mt-1.5 text-sm text-slate-600">
+                  Share four quick details. Verification usually takes 48 hours.
                 </p>
               </div>
 
-              <input
-                type="range"
-                min={15000}
-                max={90000}
-                step={5000}
-                value={monthlyFares}
-                onChange={(e) => setMonthlyFares(parseInt(e.target.value))}
-                className="mt-4 w-full h-2 rounded-lg bg-stone-200 accent-[#023526] cursor-pointer"
-              />
-
-              <div className="mt-6 space-y-4">
-                {[
-                  {
-                    label: `With DRIVONIX ${activePlan.name}`,
-                    amount: withPassTakeHome,
-                    strong: true,
-                  },
-                  {
-                    label: 'On a typical 25% commission app',
-                    amount: withCommissionTakeHome,
-                    strong: false,
-                  },
-                ].map((row) => (
-                  <div key={row.label}>
-                    <div className="flex justify-between gap-4 text-sm">
-                      <span className={row.strong ? 'font-semibold text-[#023526]' : 'text-slate-600'}>
-                        {row.label}
-                      </span>
-                      <span className="font-semibold text-[#023526] tabular-nums">
-                        ₹{row.amount.toLocaleString('en-IN')}
-                      </span>
-                    </div>
-                    <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-[#f7f4ee]">
-                      <div
-                        className={`h-full rounded-full transition-all duration-500 ${row.strong ? 'bg-[#023526]' : 'bg-[#c5a880]'
-                          }`}
-                        style={{ width: `${Math.min(100, (row.amount / monthlyFares) * 100)}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <p className="mt-6 rounded-2xl bg-[#e3cca8]/35 px-5 py-4 text-sm text-[#023526]">
-                You keep{' '}
-                <strong className="font-semibold">
-                  ₹{extraMonthlySavings.toLocaleString('en-IN')} more
-                </strong>{' '}
-                every month after your pass cost.
-              </p>
-            </div>
-          </div>
-
-          <form
-            onSubmit={handleRegisterDriver}
-            className="lg:col-span-5 rounded-3xl border border-stone-200 bg-white p-6 shadow-elegant sm:p-9 flex flex-col justify-between"
-          >
-            <div>
-              <h3 className="text-2xl sm:text-3xl font-semibold text-[#023526] tracking-tight">
-                Quick driver onboarding
-              </h3>
-              <p className="mt-2 text-sm text-slate-600">
-                Four details to start. Verification usually takes 48 hours.
-              </p>
-
               {driverRegistered ? (
-                <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center space-y-2">
-                  <Check className="size-8 text-emerald-700 mx-auto" />
-                  <h4 className="font-semibold text-[#023526]">Application Submitted!</h4>
-                  <p className="text-xs text-slate-600">
-                    Our driver onboarding team will reach out shortly to activate your{' '}
-                    <strong>{activePlan.name}</strong>.
+                <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-7 text-center space-y-2.5">
+                  <Check className="size-9 text-emerald-700 mx-auto" />
+                  <h4 className="text-lg font-semibold text-[#023526]">Application Submitted!</h4>
+                  <p className="text-sm text-slate-600">
+                    Our driver onboarding team will reach out shortly to complete your verification.
                   </p>
+                  <button
+                    type="button"
+                    onClick={handleCloseModal}
+                    className="mt-3 inline-flex items-center justify-center rounded-full bg-[#023526] px-6 py-2.5 text-xs font-semibold text-white cursor-pointer"
+                  >
+                    Done
+                  </button>
                 </div>
               ) : (
-                <div className="mt-6 grid gap-4">
+                <form onSubmit={handleRegisterDriver} className="mt-6 space-y-4">
                   <div>
-                    <label className="text-xs font-semibold text-[#023526] block mb-1.5">Full name</label>
+                    <label className="text-xs font-semibold text-[#023526] block mb-1.5">
+                      Full name
+                    </label>
                     <input
                       required
                       value={driverName}
@@ -300,7 +226,9 @@ export default function DriverPartnerSection() {
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-semibold text-[#023526] block mb-1.5">Mobile number</label>
+                    <label className="text-xs font-semibold text-[#023526] block mb-1.5">
+                      Mobile number
+                    </label>
                     <input
                       required
                       type="tel"
@@ -310,57 +238,51 @@ export default function DriverPartnerSection() {
                       className="w-full h-11 rounded-xl border border-stone-200 px-3.5 text-sm focus:outline-none focus:border-[#023526]"
                     />
                   </div>
-                  <div>
-                    <label className="text-xs font-semibold text-[#023526] block mb-1.5">
-                      Driving licence number
-                    </label>
-                    <input
-                      required
-                      value={driverLicense}
-                      onChange={(e) => setDriverLicense(e.target.value)}
-                      placeholder="KA01 2020 1234567"
-                      className="w-full h-11 rounded-xl border border-stone-200 px-3.5 text-sm focus:outline-none focus:border-[#023526]"
-                    />
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="text-xs font-semibold text-[#023526] block mb-1.5">
+                        Driving licence number
+                      </label>
+                      <input
+                        required
+                        value={driverLicense}
+                        onChange={(e) => setDriverLicense(e.target.value)}
+                        placeholder="KA01 2020 1234567"
+                        className="w-full h-11 rounded-xl border border-stone-200 px-3.5 text-sm focus:outline-none focus:border-[#023526]"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold text-[#023526] block mb-1.5">
+                        Years of experience
+                      </label>
+                      <input
+                        value={driverExperience}
+                        onChange={(e) => setDriverExperience(e.target.value)}
+                        placeholder="e.g. 6"
+                        className="w-full h-11 rounded-xl border border-stone-200 px-3.5 text-sm focus:outline-none focus:border-[#023526]"
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <label className="text-xs font-semibold text-[#023526] block mb-1.5">
-                      Years of driving experience
-                    </label>
-                    <input
-                      value={driverExperience}
-                      onChange={(e) => setDriverExperience(e.target.value)}
-                      placeholder="e.g. 6"
-                      className="w-full h-11 rounded-xl border border-stone-200 px-3.5 text-sm focus:outline-none focus:border-[#023526]"
-                    />
-                  </div>
-                </div>
-              )}
 
-              {driverError && (
-                <p className="mt-3 text-xs font-semibold text-rose-600">{driverError}</p>
+                  {driverError && (
+                    <p className="text-xs font-semibold text-rose-600">{driverError}</p>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={isSubmittingDriver}
+                    className="mt-2 w-full py-3.5 px-6 rounded-full bg-[#023526] hover:bg-[#034432] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
+                  >
+                    {isSubmittingDriver && <Loader2 className="size-4 animate-spin" />}
+                    <span>Submit Application</span>
+                    <ArrowRight className="size-4 text-[#e3cca8]" />
+                  </button>
+                </form>
               )}
             </div>
-
-            {!driverRegistered && (
-              <div className="mt-6">
-                <p className="text-xs text-slate-500 mb-3">
-                  Selected: <strong className="text-[#023526]">{activePlan.name}</strong> · ₹
-                  {activePlan.price}
-                </p>
-                <button
-                  type="submit"
-                  disabled={isSubmittingDriver}
-                  className="w-full py-3.5 px-5 rounded-full bg-[#023526] hover:bg-[#023526] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
-                >
-                  {isSubmittingDriver && <Loader2 className="size-4 animate-spin" />}
-                  <span>Apply for Driver Pass</span>
-                  <ArrowRight className="size-4" />
-                </button>
-              </div>
-            )}
-          </form>
-        </div>
-      </div>
+          </div>,
+          document.body,
+        )}
     </section>
   );
 }

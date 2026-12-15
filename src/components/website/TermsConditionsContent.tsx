@@ -144,7 +144,7 @@ export default function TermsConditionsPage() {
                   <p className="font-bold text-[#011811] mb-1">Questions on Terms?</p>
                   <p className="text-[11px] text-slate-600 mb-3 leading-normal">Our legal desk is ready to clarify your service queries.</p>
                   <a
-                    href="mailto:legal@drivepulse.in"
+                    href="mailto:drivonix2@gmail.com"
                     className="inline-flex items-center gap-1.5 text-xs font-bold text-[#023526] hover:underline"
                   >
                     <span>Contact Legal Team</span>
@@ -354,13 +354,13 @@ export default function TermsConditionsPage() {
                   <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
                     6. Governing Law & Dispute Resolution
                   </h2>
-                  <p className="text-xs text-[#c5a880] font-semibold">Jurisdiction in Bengaluru, Karnataka</p>
+                  <p className="text-xs text-[#c5a880] font-semibold">Jurisdiction in Hyderabad, Telangana</p>
                 </div>
               </div>
 
               <div className="space-y-4 text-xs sm:text-sm text-slate-200">
                 <p>
-                  These Terms shall be interpreted in accordance with the laws of India. Any legal dispute or claim arising from DrivePulse operations shall be subject to the exclusive jurisdiction of the courts in Bengaluru, Karnataka.
+                  These Terms shall be interpreted in accordance with the laws of India. Any legal dispute or claim arising from DRIVONIX operations shall be subject to the exclusive jurisdiction of the courts in Hyderabad, Telangana.
                 </p>
 
                 <div className="mt-4 p-5 rounded-2xl bg-black/20 border border-[#c5a880]/30 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
@@ -370,11 +370,11 @@ export default function TermsConditionsPage() {
                   </div>
                   <div className="flex items-center gap-3">
                     <a
-                      href="mailto:legal@drivepulse.in"
+                      href="mailto:drivonix2@gmail.com"
                       className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#c5a880] to-[#b4966c] text-[#011811] font-bold text-xs shadow-md hover:brightness-110"
                     >
                       <Mail className="w-3.5 h-3.5" />
-                      <span>legal@drivepulse.in</span>
+                      <span>drivonix2@gmail.com</span>
                     </a>
                   </div>
                 </div>

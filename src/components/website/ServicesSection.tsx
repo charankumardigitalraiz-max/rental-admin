@@ -10,60 +10,60 @@ interface ServicesSectionProps {
 const SERVICES = [
   {
     id: 'local',
+    eyebrow: '01 · City & Daily Rides',
     icon: MapPinned,
-    name: 'Hourly Local Acting Driver',
-    price: '₹400',
-    unit: '/ 2 Hours',
+    name: 'Hourly City Chauffeur',
+    bestFor: 'Office Commutes · Dinners · Airport Runs',
     blurb:
-      'A verified chauffeur for your own car — dinners, airport runs, late nights and errands across the city.',
-    inclusions: [
-      'Uniformed, police-verified driver',
-      'Doorstep pickup in 15–25 minutes',
-      'Manual, automatic & luxury trained',
-      'Live GPS trip tracking',
+      'A verified personal driver for your own car — whether it is a busy weekday schedule, evening out, or multi-stop city errands.',
+    highlights: [
+      'Uniformed, police-verified chauffeurs',
+      'Trained on manual, automatic & luxury cars',
+      'Prompt doorstep arrival across the city',
+      'Live GPS tracking & OTP-verified start',
     ],
-    cta: 'Book a local driver',
+    cta: 'Request City Driver',
     featured: false,
   },
   {
     id: 'outstation',
+    eyebrow: '02 · Intercity & Getaways',
     icon: Route,
     name: 'Outstation Highway Driver',
-    price: '₹1,000',
-    unit: '/ 6 Hours',
+    bestFor: 'Weekend Escapes · Family Trips · Intercity',
     blurb:
-      'Seasoned highway drivers for Mysuru, Coorg, Chennai and beyond — arrive rested, in your own car.',
-    inclusions: [
-      '5+ years highway experience',
-      'One-way or round-trip plans',
-      'Night driving allowance included in quote',
-      'Driver stay & meals handled by us',
+      'Seasoned highway specialists for long-distance travel — sit back and arrive rested in the comfort of your own vehicle.',
+    highlights: [
+      'Experienced highway & ghat-route drivers',
+      'Flexible one-way & multi-day journeys',
+      'Live route-sharing link for family safety',
+      '24/7 concierge & trip coordination',
     ],
-    cta: 'Book an outstation driver',
+    cta: 'Schedule Highway Trip',
     featured: true,
   },
   {
     id: 'valet',
+    eyebrow: '03 · Weddings & Venues',
     icon: KeyRound,
-    name: 'Luxury Event Valet Parking',
-    price: '₹150',
-    unit: '/ Staff / Hr',
+    name: 'Luxury Event Valet',
+    bestFor: 'Weddings · Corporate Summits · VIP Galas',
     blurb:
-      'Turnkey valet teams for weddings, summits and galas, with a supervisor on site from first car to last.',
-    inclusions: [
-      'Uniformed valet attendants',
-      'On-site supervisor & podium',
-      'Numbered key tag management',
-      '₹10 Lakh liability coverage',
+      'Turnkey uniformed valet teams with an on-site supervisor, ensuring effortless guest arrivals from the first car to the last.',
+    highlights: [
+      'Trained valet attendants in signature attire',
+      'Dedicated on-site supervisor & podium',
+      'Serialized key-tag security & management',
+      'Smooth, fast guest vehicle retrieval',
     ],
-    cta: 'Book event valet',
+    cta: 'Arrange Event Valet',
     featured: false,
   },
 ];
 
 export default function ServicesSection({ onOpenBooking }: ServicesSectionProps) {
   return (
-    <section id="services" className="bg-[#faf8f5] py-12 sm:py-12">
+    <section id="services" className="bg-[#faf8f5] py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <p className="eyebrow-label text-[#9c7f56]">Signature Services</p>
@@ -74,75 +74,77 @@ export default function ServicesSection({ onOpenBooking }: ServicesSectionProps)
             </span>
           </h2>
           <p className="mt-3 text-sm sm:text-base text-slate-600">
-            Three services, one standard: punctual, immaculately presented and fully verified.
+            Three tailored mobility experiences built on punctuality, presentation, and verified safety.
           </p>
         </div>
 
-        <div className="mt-14 grid gap-6 lg:grid-cols-3">
+        <div className="mt-12 grid gap-6 lg:grid-cols-3">
           {SERVICES.map((service) => {
             const Icon = service.icon;
             return (
               <article
                 key={service.id}
-                className={`group relative flex flex-col overflow-hidden rounded-3xl border p-8 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-elegant ${service.featured
-                  ? 'border-[#c5a880]/40 bg-[#023526] text-[#f7f4ee]'
-                  : 'border-stone-200 bg-white text-slate-900'
-                  }`}
+                className={`group relative flex flex-col overflow-hidden rounded-3xl border p-8 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-elegant ${
+                  service.featured
+                    ? 'border-[#c5a880]/40 bg-[#023526] text-[#f7f4ee]'
+                    : 'border-stone-200 bg-white text-slate-900'
+                }`}
               >
-                {service.featured && (
-                  <span className="eyebrow-label absolute top-7 right-7 rounded-full bg-[#c5a880] px-3 py-1.5 text-[10px] text-[#023526]">
-                    Most booked
+                <div className="flex items-center justify-between gap-3">
+                  <span
+                    className={`grid size-14 place-items-center rounded-2xl transition-transform duration-300 group-hover:rotate-6 ${
+                      service.featured
+                        ? 'bg-[#c5a880] text-[#023526]'
+                        : 'bg-[#023526] text-[#e3cca8]'
+                    }`}
+                  >
+                    <Icon className="size-6" aria-hidden />
                   </span>
-                )}
-                <span
-                  className={`grid size-14 place-items-center rounded-2xl transition-transform duration-300 group-hover:rotate-6 ${service.featured ? 'bg-[#c5a880] text-[#023526]' : 'bg-[#023526] text-[#e3cca8]'
+                  <span
+                    className={`text-[10.5px] font-semibold uppercase tracking-[0.16em] ${
+                      service.featured ? 'text-[#e3cca8]' : 'text-[#9c7f56]'
                     }`}
-                >
-                  <Icon className="size-6" aria-hidden />
-                </span>
+                  >
+                    {service.eyebrow}
+                  </span>
+                </div>
+
                 <h3
-                  className={`mt-6 text-2xl font-semibold tracking-tight leading-snug ${service.featured ? 'text-white' : 'text-[#023526]'
-                    }`}
+                  className={`mt-6 text-2xl font-semibold tracking-tight leading-snug ${
+                    service.featured ? 'text-white' : 'text-[#023526]'
+                  }`}
                 >
                   {service.name}
                 </h3>
+
                 <p
-                  className={`mt-3 text-sm leading-relaxed ${service.featured ? 'text-[#f7f4ee]/75' : 'text-slate-600'
-                    }`}
+                  className={`mt-3 text-sm leading-relaxed ${
+                    service.featured ? 'text-[#f7f4ee]/75' : 'text-slate-600'
+                  }`}
                 >
                   {service.blurb}
                 </p>
 
-                <div className="mt-6 flex items-baseline gap-2">
-                  <span
-                    className={`text-xs font-semibold ${service.featured ? 'text-[#f7f4ee]/60' : 'text-slate-500'
-                      }`}
-                  >
-                    Starting
-                  </span>
-                  <span
-                    className={`text-4xl font-semibold tabular-nums ${service.featured ? 'text-[#e3cca8]' : 'text-[#023526]'
-                      }`}
-                  >
-                    {service.price}
-                  </span>
-                  <span
-                    className={`text-sm font-semibold ${service.featured ? 'text-[#f7f4ee]/70' : 'text-slate-500'
-                      }`}
-                  >
-                    {service.unit}
-                  </span>
+                <div
+                  className={`mt-6 rounded-2xl border px-4 py-3 text-xs font-medium ${
+                    service.featured
+                      ? 'border-white/15 bg-white/[0.05] text-[#e3cca8]'
+                      : 'border-stone-200/80 bg-[#faf8f5] text-[#023526]'
+                  }`}
+                >
+                  {service.bestFor}
                 </div>
 
                 <ul className="mt-6 flex-1 space-y-3 text-sm">
-                  {service.inclusions.map((inc) => (
-                    <li key={inc} className="flex items-start gap-2.5">
+                  {service.highlights.map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
                       <Check
-                        className={`mt-0.5 size-4 shrink-0 ${service.featured ? 'text-[#c5a880]' : 'text-[#023526]'
-                          }`}
+                        className={`mt-0.5 size-4 shrink-0 ${
+                          service.featured ? 'text-[#c5a880]' : 'text-[#023526]'
+                        }`}
                       />
                       <span className={service.featured ? 'text-[#f7f4ee]/85' : 'text-slate-700'}>
-                        {inc}
+                        {item}
                       </span>
                     </li>
                   ))}
@@ -151,10 +153,11 @@ export default function ServicesSection({ onOpenBooking }: ServicesSectionProps)
                 <button
                   type="button"
                   onClick={() => onOpenBooking(service.id)}
-                  className={`mt-8 w-full py-3.5 px-5 rounded-full font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ${service.featured
-                    ? 'bg-[#e3cca8] hover:bg-[#c5a880] text-[#023526]'
-                    : 'bg-[#023526] hover:bg-[#023526] text-white'
-                    }`}
+                  className={`mt-8 w-full py-3.5 px-5 rounded-full font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                    service.featured
+                      ? 'bg-[#e3cca8] hover:bg-[#c5a880] text-[#023526]'
+                      : 'bg-[#023526] hover:bg-[#034432] text-white'
+                  }`}
                 >
                   <span>{service.cta}</span>
                   <ArrowUpRight className="size-4" />

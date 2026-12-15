@@ -84,11 +84,11 @@ export default function FAQSection() {
 
             <div className="pt-2 flex flex-wrap items-center gap-3">
               <a
-                href="tel:+918025211234"
+                href="tel:+917799667934"
                 className="inline-flex items-center gap-2 rounded-full bg-[#e3cca8] hover:bg-[#c5a880] text-[#023526] font-semibold text-xs px-4 py-2.5 transition-all"
               >
                 <Phone className="size-3.5" />
-                <span className="tabular-nums">+91 80 2521 1234</span>
+                <span className="tabular-nums">+91 77996 67934</span>
               </a>
               <Link
                 href="/contact-us"

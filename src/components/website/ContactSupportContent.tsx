@@ -173,7 +173,7 @@ export default function ContactSupportContent() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-12">
           {/* Channel 1: 24/7 Helpline */}
           <a
-            href="tel:+918025211234"
+            href="tel:+917799667934"
             className="rounded-2xl p-5 bg-white border border-stone-200/90 hover:border-[#023526]/50 shadow-xs hover:shadow-md transition-all text-left flex flex-col justify-between group"
           >
             <div>
@@ -186,14 +186,14 @@ export default function ContactSupportContent() {
               </p>
             </div>
             <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs font-bold text-[#023526]">
-              <span>+91 80 2521 1234</span>
+              <span>+91 77996 67934</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
             </div>
           </a>
 
           {/* Channel 2: WhatsApp Chat */}
           <a
-            href="https://wa.me/918025211234"
+            href="https://wa.me/917799667934"
             target="_blank"
             rel="noopener noreferrer"
             className="rounded-2xl p-5 bg-white border border-stone-200/90 hover:border-emerald-500/50 shadow-xs hover:shadow-md transition-all text-left flex flex-col justify-between group"
@@ -215,7 +215,7 @@ export default function ContactSupportContent() {
 
           {/* Channel 3: Email Inquiries */}
           <a
-            href="mailto:support@drivepulse.in"
+            href="mailto:drivonix2@gmail.com"
             className="rounded-2xl p-5 bg-white border border-stone-200/90 hover:border-[#c5a880]/50 shadow-xs hover:shadow-md transition-all text-left flex flex-col justify-between group"
           >
             <div>
@@ -239,9 +239,9 @@ export default function ContactSupportContent() {
               <div className="w-10 h-10 rounded-xl bg-stone-100 text-slate-800 border border-stone-200 flex items-center justify-center mb-3">
                 <MapPin className="w-5 h-5 text-[#023526]" />
               </div>
-              <h3 className="font-bold text-slate-900 text-sm">Bangalore Operations</h3>
+              <h3 className="font-bold text-slate-900 text-sm">Hyderabad Operations</h3>
               <p className="text-slate-500 text-xs mt-1 leading-relaxed">
-                100 Feet Road, Indiranagar, Bangalore, Karnataka 560038
+                11-3-357/16/4/A, Parsigutta, Secunderabad, Hyderabad, Telangana, India
               </p>
             </div>
             <div className="mt-4 pt-3 border-t border-stone-100 flex items-center gap-1.5 text-xs text-emerald-800 font-semibold">
@@ -563,11 +563,11 @@ export default function ContactSupportContent() {
 
                 <div className="pt-2">
                   <a
-                    href="tel:+918025211234"
+                    href="tel:+917799667934"
                     className="w-full py-3 px-4 bg-white/10 hover:bg-white/20 border border-[#c5a880]/40 rounded-xl text-xs font-extrabold text-[#c5a880] flex items-center justify-center gap-2 transition-all cursor-pointer"
                   >
                     <Phone className="w-4 h-4 text-[#c5a880]" />
-                    <span>Call Live Dispatch (+91 80 2521 1234)</span>
+                    <span>Call Live Dispatch (+91 77996 67934)</span>
                   </a>
                 </div>
               </div>

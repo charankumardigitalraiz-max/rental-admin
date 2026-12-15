@@ -396,6 +396,18 @@ export default function DtoDBookingDetailsView({ bookingId }: DtoDBookingDetails
               <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 border border-stone-200">
                 {booking.serviceType}
               </span>
+              {booking.tripType && (
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200">
+                  {booking.tripType.replace('_', ' ')}
+                </span>
+              )}
+              {(booking.durationHours || booking.durationDays) && (
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 tabular-nums">
+                  {booking.durationHours
+                    ? `${booking.durationHours} Hours`
+                    : `${booking.durationDays} Day${(booking.durationDays || 1) > 1 ? 's' : ''}`}
+                </span>
+              )}
               <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                 0% Commission
               </span>
@@ -875,8 +887,28 @@ export default function DtoDBookingDetailsView({ bookingId }: DtoDBookingDetails
                 </div>
               </div>
 
-              {/* Vehicle Specs */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {/* Vehicle & Trip Specs */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-1.5">
+                  <span className="text-[10px] text-slate-700 uppercase font-bold tracking-wider block">
+                    Trip Type
+                  </span>
+                  <span className="text-[13px] font-bold text-slate-900 capitalize block">
+                    {booking.tripType ? booking.tripType.replace('_', ' ') : '—'}
+                  </span>
+                </div>
+                <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-1.5">
+                  <span className="text-[10px] text-slate-700 uppercase font-bold tracking-wider block">
+                    Duration
+                  </span>
+                  <span className="text-[13px] font-bold text-slate-900 tabular-nums block">
+                    {booking.durationHours
+                      ? `${booking.durationHours} Hours`
+                      : booking.durationDays
+                        ? `${booking.durationDays} Day${booking.durationDays > 1 ? 's' : ''}`
+                        : '—'}
+                  </span>
+                </div>
                 <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-1.5">
                   <span className="text-[10px] text-slate-700 uppercase font-bold tracking-wider block">
                     Vehicle Type

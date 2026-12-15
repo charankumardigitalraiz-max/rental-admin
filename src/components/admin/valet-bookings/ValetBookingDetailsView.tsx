@@ -197,17 +197,6 @@ export default function ValetBookingDetailsView({ bookingId }: ValetBookingDetai
     }
   };
 
-  // Close staff picker on outside click
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (staffPickerRef.current && !staffPickerRef.current.contains(event.target as Node)) {
-        setIsStaffPickerOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
   // Handle Multiple Staff Assignment
   const handleAssignStaff = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();

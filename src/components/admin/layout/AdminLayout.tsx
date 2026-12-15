@@ -7,10 +7,11 @@ import Sidebar from '@/components/admin/layout/Sidebar';
 import Header from '@/components/admin/layout/Header';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
+import { getOrGenerateFcmToken, syncFcmTokenToBackend } from '@/lib/fcm-client';
 import { Loader2 } from 'lucide-react';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, isLoading, logout } = useAuth();
+  const { user, isAuthenticated, isLoading, logout } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
   const pathname = usePathname();
@@ -49,7 +50,23 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     checkSession();
     const interval = setInterval(checkSession, 30000);
 
-    // Real-time Socket.IO listener for instant auto-logout without refresh
+    // Ensure active admin browser always keeps a fresh FCM token registered in DB
+    if (
+      typeof window !== 'undefined' &&
+      'Notification' in window &&
+      Notification.permission === 'granted' &&
+      user?.email
+    ) {
+      getOrGenerateFcmToken()
+        .then((token) => {
+          if (token && user?.email) {
+            syncFcmTokenToBackend(token, user.email).catch(() => {});
+          }
+        })
+        .catch(() => {});
+    }
+
+    // Real-time Socket.IO listener for instant auto-logout and live booking alerts
     const socket: Socket = io({ path: '/socket.io', transports: ['websocket', 'polling'] });
     socket.on('admin:device_revoked', async (payload: { adminId?: string; deviceIds?: string[]; reason?: string }) => {
       const myDeviceId = currentDeviceIdRef.current;
@@ -60,12 +77,52 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       }
     });
 
+    const showNativeBookingNotification = async (payload: {
+      bookingId?: string;
+      serviceType?: string;
+      tripType?: string;
+      pickupLocation?: { address?: string };
+    }) => {
+      if (typeof window === 'undefined' || !('Notification' in window) || Notification.permission !== 'granted') {
+        return;
+      }
+      const code = payload?.bookingId || 'New';
+      const svc = payload?.serviceType ? payload.serviceType.toUpperCase() : 'DRIVER';
+      const pickup = payload?.pickupLocation?.address ? ` · ${payload.pickupLocation.address}` : '';
+      const title = `New Booking #${code}`;
+      const options: NotificationOptions = {
+        body: `${svc} booking received${pickup}`,
+        icon: '/logo.png',
+        badge: '/logo.png',
+        tag: `booking-${code}`,
+        data: { url: '/admin/driver-bookings', bookingId: code },
+      };
+
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.ready;
+          await reg.showNotification(title, options);
+          return;
+        }
+      } catch {
+        // Fallback to window Notification API
+      }
+
+      try {
+        new Notification(title, options);
+      } catch {
+        // Ignore if browser blocks Notification constructor
+      }
+    };
+
+    socket.on('admin:new_booking', showNativeBookingNotification);
+
     return () => {
       cancelled = true;
       clearInterval(interval);
       socket.disconnect();
     };
-  }, [isAuthenticated, isLoginPage, pathname, logout, router, toast]);
+  }, [isAuthenticated, isLoginPage, pathname, logout, router, toast, user?.email]);
 
   // For login page, render full screen without sidebar/header wrapper
   if (isLoginPage) {

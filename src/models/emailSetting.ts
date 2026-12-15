@@ -22,7 +22,7 @@ const emailSettingSchema: Schema = new Schema(
     encryption: { type: String, enum: ["tls", "ssl", "none"], default: "tls" },
     smtpUser: { type: String, default: "", trim: true },
     smtpPassword: { type: String, default: "" },
-    fromName: { type: String, default: "DrivePulse", trim: true },
+    fromName: { type: String, default: "DRIVONIX", trim: true },
     fromEmail: { type: String, default: "", trim: true },
     googleMapKey: { type: String, default: "", trim: true },
     isEnabled: { type: Boolean, default: true },

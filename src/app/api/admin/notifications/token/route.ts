@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import mongoose from "mongoose";
 import connectToDatabase from "@/lib/mongodb";
 import Driver from "@/models/driver";
 import Customer from "@/models/customer";
@@ -16,10 +17,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: "FCM token is required" }, { status: 400 });
     }
 
+    const isValidObjectId = Boolean(identifier && mongoose.Types.ObjectId.isValid(identifier));
+
     // Role can be 'driver', 'customer', or 'admin'
     if (role === 'driver' && identifier) {
+      const driverOr: any[] = [{ driverId: identifier }, { email: identifier }];
+      if (isValidObjectId) driverOr.unshift({ _id: identifier });
       await Driver.findOneAndUpdate(
-        { $or: [{ _id: identifier }, { driverId: identifier }, { email: identifier }] },
+        { $or: driverOr },
         { $set: { fcmToken: token } }
       );
       try {
@@ -29,8 +34,10 @@ export async function POST(req: NextRequest) {
         console.warn('Could not subscribe driver to topic:', err.message);
       }
     } else if (role === 'customer' && identifier) {
+      const custOr: any[] = [{ custId: identifier }, { email: identifier }];
+      if (isValidObjectId) custOr.unshift({ _id: identifier });
       await Customer.findOneAndUpdate(
-        { $or: [{ _id: identifier }, { custId: identifier }, { email: identifier }] },
+        { $or: custOr },
         { $set: { fcmToken: token } }
       );
       try {
@@ -40,8 +47,10 @@ export async function POST(req: NextRequest) {
         console.warn('Could not subscribe customer to topic:', err.message);
       }
     } else if (role === 'admin' && identifier) {
+      const adminOr: any[] = [{ username: identifier }, { email: identifier }];
+      if (isValidObjectId) adminOr.unshift({ _id: identifier });
       await Admin.findOneAndUpdate(
-        { $or: [{ _id: identifier }, { username: identifier }, { email: identifier }] },
+        { $or: adminOr },
         { $set: { fcmToken: token } }
       );
       try {

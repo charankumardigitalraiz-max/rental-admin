@@ -5,11 +5,17 @@ import { verifyAdmin } from "@/lib/auth";
 export async function GET(req: NextRequest) {
   try {
     const admin = verifyAdmin(req);
-    if (!admin) {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
-    }
-
     const status = getFirebaseStatus();
+
+    if (!admin) {
+      return NextResponse.json({
+        success: true,
+        firebase: {
+          configured: status.configured,
+          error: status.configured ? undefined : status.error,
+        },
+      });
+    }
 
     return NextResponse.json({
       success: true,

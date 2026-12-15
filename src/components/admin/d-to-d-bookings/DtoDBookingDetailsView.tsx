@@ -539,7 +539,7 @@ export default function DtoDBookingDetailsView({ bookingId }: DtoDBookingDetails
                   </button>
                 )}
 
-                <button
+                {/* <button
                   onClick={() => {
                     setNewStatus(booking.status);
                     setIsStatusModalOpen(true);
@@ -548,7 +548,7 @@ export default function DtoDBookingDetailsView({ bookingId }: DtoDBookingDetails
                   title="Override Status"
                 >
                   <span>Override</span>
-                </button>
+                </button> */}
 
                 <button
                   onClick={() => setIsCancelModalOpen(true)}
@@ -773,72 +773,61 @@ export default function DtoDBookingDetailsView({ bookingId }: DtoDBookingDetails
               </div>
 
               {/* Fulfilling Driver */}
-              <div className="space-y-3 pt-4 md:pt-0 md:pl-6">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
-                    Fulfilling Driver (Executor)
+              <div className="space-y-2.5 pt-4 md:pt-0 md:pl-6">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
+                    Fulfilling Driver
                   </span>
-                  <span className="text-[11px] text-slate-400">Assigned Driver</span>
+                  <span className="text-[11px] font-medium text-slate-500">Assigned Driver</span>
                 </div>
 
                 {booking.driver ? (
-                  <>
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-full bg-indigo-100 text-indigo-800 border-2 border-indigo-200 flex items-center justify-center font-bold text-base shrink-0 overflow-hidden">
-                        {booking.driver?.avatar ? (
-                          <img src={booking.driver.avatar} alt="Assigned Driver" className="w-full h-full object-cover" />
-                        ) : (
-                          booking.driver?.name?.charAt(0).toUpperCase() || 'D'
-                        )}
-                      </div>
-                      <div className="min-w-0 space-y-0.5">
-                        <h5 className="text-xs font-bold text-slate-900 truncate">{booking.driver.name}</h5>
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200 flex items-center justify-center font-semibold text-xs shrink-0 overflow-hidden">
+                      {booking.driver?.avatar ? (
+                        <img src={booking.driver.avatar} alt="Assigned Driver" className="w-full h-full object-cover" />
+                      ) : (
+                        booking.driver?.name?.charAt(0).toUpperCase() || 'D'
+                      )}
+                    </div>
+                    <div className="min-w-0 space-y-0.5">
+                      <h5 className="text-xs font-semibold text-slate-900 truncate">{booking.driver.name}</h5>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
                         {booking.driver.phone ? (
                           <a
                             href={`tel:${booking.driver.phone}`}
-                            className="text-[11.5px] font-medium text-slate-600 hover:text-emerald-700 hover:underline flex items-center gap-1.5 transition-colors"
+                            className="text-xs font-medium text-slate-700 hover:text-emerald-700 hover:underline flex items-center gap-1 tabular-nums"
                           >
-                            <Phone className="w-3 h-3 text-slate-400 shrink-0" />
+                            <Phone className="w-3 h-3 text-slate-500 shrink-0" />
                             <span>{booking.driver.phone}</span>
                           </a>
                         ) : (
-                          <div className="text-[11.5px] text-slate-400 flex items-center gap-1.5">
-                            <Phone className="w-3 h-3 text-slate-300 shrink-0" />
-                            <span>N/A</span>
-                          </div>
+                          <span className="text-xs text-slate-400">N/A</span>
                         )}
                         {booking.driver.email && (
                           <a
                             href={`mailto:${booking.driver.email}`}
-                            className="text-[11px] font-medium text-slate-600 hover:text-emerald-700 hover:underline flex items-center gap-1.5 transition-colors truncate"
+                            className="text-xs font-medium text-slate-700 hover:text-emerald-700 hover:underline flex items-center gap-1 truncate"
                           >
-                            <Mail className="w-3 h-3 text-slate-400 shrink-0" />
+                            <Mail className="w-3 h-3 text-slate-500 shrink-0" />
                             <span className="truncate">{booking.driver.email}</span>
                           </a>
                         )}
                       </div>
                     </div>
-                    {/* 
-                    <div className="bg-stone-50 rounded-xl p-3 border border-stone-200/80 text-xs flex items-center justify-between">
-                      <span className="text-slate-500 font-medium">Driver Rating:</span>
-                      <span className="font-bold text-slate-800">★ {booking.driver.rating || '5.0'}</span>
-                    </div> */}
-                  </>
+                  </div>
                 ) : (
-                  <div className="bg-amber-50/60 border border-amber-200/80 rounded-xl p-4 text-center space-y-2">
-                    <p className="text-xs font-semibold text-amber-800">No Fulfilling Driver Assigned</p>
-                    <p className="text-[11px] text-amber-700/80">
-                      This peer booking is waiting for an approved driver dispatch.
-                    </p>
+                  <div className="flex items-center justify-between gap-3 bg-amber-50/70 border border-amber-200 rounded-lg px-3 py-2.5">
+                    <span className="text-xs font-semibold text-amber-900">Unassigned</span>
                     <button
                       onClick={() => {
                         setSelectedDriverId('');
                         setIsAssignModalOpen(true);
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-emerald-800 bg-white hover:bg-emerald-50 border border-emerald-300 rounded-lg shadow-2xs transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-emerald-800 bg-white hover:bg-emerald-50 border border-emerald-300 rounded-md shadow-2xs transition-colors cursor-pointer shrink-0"
                     >
                       <UserPlus className="w-3.5 h-3.5 text-emerald-600" />
-                      <span>Assign Driver Now</span>
+                      <span>Assign Driver</span>
                     </button>
                   </div>
                 )}
@@ -985,7 +974,7 @@ export default function DtoDBookingDetailsView({ bookingId }: DtoDBookingDetails
                 <div className="flex items-center justify-between py-1 border-b border-slate-100">
                   <span className="font-semibold text-slate-700">Base Amount</span>
                   <span className="font-bold text-slate-900 font-semibold tabular-nums">
-                    {formatCurrency(booking.pricing.baseAmount)}
+                    {formatCurrency(booking.pricing.totalAmount)}
                   </span>
                 </div>
 

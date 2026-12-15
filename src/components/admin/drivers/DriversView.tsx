@@ -167,6 +167,19 @@ export default function DriversView({ filter }: DriversViewProps = {}) {
 
   const columns: Column<Driver>[] = [
     {
+      key: 'driverId',
+      header: 'Driver ID',
+      className: 'w-px whitespace-nowrap',
+      render: (d) => (
+        <Link
+          href={`/admin/drivers/${d.id}`}
+          className="font-mono text-xs font-semibold text-slate-900 hover:text-emerald-700 hover:underline whitespace-nowrap"
+        >
+          {d.driverId || d.id}
+        </Link>
+      ),
+    },
+    {
       key: 'name',
       header: 'Driver Profile',
       className: 'min-w-[180px]',

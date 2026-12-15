@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRentalStore } from '@/store/useRentalStore';
 import DataTable, { Column } from '@/components/ui/DataTable';
+import MetricCard from '@/components/ui/MetricCard';
 import { DriverBooking, Driver } from '@/types';
 import {
   Car,
@@ -57,40 +58,52 @@ export default function LiveOperationsView() {
     {
       key: 'bookingNumber',
       header: 'Booking Ref',
-      render: (b) => <span className="font-mono font-bold text-slate-900">{b.bookingNumber}</span>,
+      className: 'whitespace-nowrap',
+      render: (b) => <span className="font-mono font-bold text-slate-900 whitespace-nowrap">{b.bookingNumber}</span>,
     },
     {
       key: 'customerName',
       header: 'Customer Info',
+      className: 'whitespace-nowrap',
       render: (b) => (
         <div>
-          <div className="font-bold text-slate-900">{b.customerName}</div>
-          <div className="text-[10px] text-slate-400">{b.customerPhone}</div>
+          <div className="font-bold text-slate-900 whitespace-nowrap">{b.customerName}</div>
+          <div className="text-[11px] font-medium text-slate-500 whitespace-nowrap">{b.customerPhone}</div>
         </div>
       ),
     },
     {
       key: 'bookingType',
-      header: 'Type & Vehicle',
+      header: 'Trip Type',
+      className: 'whitespace-nowrap',
       render: (b) => (
-        <div>
-          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-primary-light text-primary block w-fit mb-0.5">
-            {b.bookingType} ({b.durationHours}h)
-          </span>
-          <span className="text-[11px] text-slate-700 font-medium">{b.vehicleInfo.model}</span>
-        </div>
+        <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-primary-light text-primary inline-block whitespace-nowrap">
+          {b.bookingType} ({b.durationHours}h)
+        </span>
+      ),
+    },
+    {
+      key: 'vehicleInfo',
+      header: 'Vehicle',
+      className: 'whitespace-nowrap',
+      render: (b) => (
+        <span className="text-xs text-slate-800 font-semibold whitespace-nowrap">
+          {b.vehicleInfo.model}
+        </span>
       ),
     },
     {
       key: 'pickupLocation',
       header: 'Live Route (Pickup → Drop)',
       render: (b) => (
-        <div className="max-w-[220px]">
-          <div className="text-slate-800 font-medium truncate flex items-center gap-1">
-            <MapPin className="w-3 h-3 text-emerald-600 shrink-0" /> {b.pickupLocation}
+        <div className="max-w-[260px] space-y-1">
+          <div className="text-xs text-slate-800 font-medium flex items-center gap-1.5 min-w-0">
+            <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+            <span className="truncate">{b.pickupLocation}</span>
           </div>
-          <div className="text-slate-500 text-[10px] truncate flex items-center gap-1 mt-0.5">
-            <Navigation className="w-3.5 h-3.5 text-rose-500 shrink-0" /> {b.destinationLocation}
+          <div className="text-[11px] text-slate-600 font-medium flex items-center gap-1.5 min-w-0">
+            <Navigation className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+            <span className="truncate">{b.destinationLocation}</span>
           </div>
         </div>
       ),
@@ -152,10 +165,10 @@ export default function LiveOperationsView() {
         <div className="flex justify-center">
           <Link
             href={`/admin/driver-bookings/${b.id}`}
-            className="p-1.5 bg-primary text-white text-[11px] font-bold rounded-md shadow-2xs hover:bg-primary-hover transition-all flex items-center justify-center"
+            className="p-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white rounded-md border border-indigo-200 hover:border-indigo-600 transition-all inline-flex items-center justify-center shadow-2xs active:scale-95"
             title="View Booking Details"
           >
-            <Eye className="w-3.5 h-3.5" />
+            <Eye className="w-4 h-4" />
           </Link>
         </div>
       ),
@@ -167,12 +180,13 @@ export default function LiveOperationsView() {
     {
       key: 'name',
       header: 'Driver Profile',
+      className: 'whitespace-nowrap',
       render: (d) => (
         <div className="flex items-center gap-3">
           <img src={d.avatar} alt={d.name} className="w-8 h-8 rounded-full object-cover ring-2 ring-emerald-200 shrink-0" />
           <div>
-            <div className="font-bold text-slate-900 text-xs">{d.name}</div>
-            <div className="text-[10px] text-slate-400">{d.phone} • ⭐ {d.rating}</div>
+            <div className="font-bold text-slate-900 text-xs whitespace-nowrap">{d.name}</div>
+            <div className="text-[11px] font-medium text-slate-500 whitespace-nowrap">{d.phone} • ⭐ {d.rating}</div>
           </div>
         </div>
       ),
@@ -180,6 +194,7 @@ export default function LiveOperationsView() {
     {
       key: 'availability',
       header: 'Duty Availability',
+      className: 'whitespace-nowrap',
       render: (d) => (
         <span
           className={`px-2.5 py-1 rounded text-[10px] font-bold whitespace-nowrap inline-block ${d.availability === 'Available'
@@ -240,53 +255,36 @@ export default function LiveOperationsView() {
 
   return (
     <div className="space-y-6 pb-12">
-      {/* Single Unified Stats Card Band */}
-      <div className="card-white p-4">
-        <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 gap-4 sm:gap-0">
-          <div className="sm:px-4 flex items-center justify-between">
-            <div>
-              <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 block">Ongoing Driver Trips</span>
-              <span className="text-xl font-bold text-slate-900 mt-1 block">{activeDriverBookings.length}</span>
-              <span className="text-[10px] text-emerald-600 font-bold block">Trips in progress</span>
-            </div>
-            <div className="p-2 bg-emerald-100 rounded-lg text-emerald-700 shrink-0">
-              <Car className="w-4 h-4" />
-            </div>
-          </div>
-
-          <div className="sm:px-4 pt-3 sm:pt-0 flex items-center justify-between">
-            <div>
-              <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 block">Pending Dispatch</span>
-              <span className="text-xl font-bold text-slate-900 mt-1 block">{pendingRequests.length}</span>
-              <span className="text-[10px] text-amber-600 font-bold block">Searching driver</span>
-            </div>
-            <div className="p-2 bg-amber-100 rounded-lg text-amber-700 shrink-0">
-              <AlertTriangle className="w-4 h-4" />
-            </div>
-          </div>
-
-          <div className="sm:px-4 pt-3 sm:pt-0 flex items-center justify-between">
-            <div>
-              <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 block">Drivers Duty Online</span>
-              <span className="text-xl font-bold text-slate-900 mt-1 block">{onlineDrivers.length}</span>
-              <span className="text-[10px] font-medium  text-emerald-600">Active duty fleet</span>
-            </div>
-            <div className="p-2 bg-primary-light rounded-lg text-primary shrink-0">
-              <Activity className="w-4 h-4" />
-            </div>
-          </div>
-
-          <div className="sm:px-4 pt-3 sm:pt-0 flex items-center justify-between">
-            <div>
-              <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 block">Available Drivers</span>
-              <span className="text-xl font-bold text-slate-900 mt-1 block">{availableDrivers.length}</span>
-              <span className="text-[10px] text-sky-600 font-bold block">Ready for assignment</span>
-            </div>
-            <div className="p-2 bg-sky-100 rounded-lg text-sky-700 shrink-0">
-              <UserCheck className="w-4 h-4" />
-            </div>
-          </div>
-        </div>
+      {/* Global MetricCard Stats Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <MetricCard
+          label="Ongoing Driver Trips"
+          value={activeDriverBookings.length}
+          subtext="Trips in progress"
+          icon={Car}
+          accentColor="emerald"
+        />
+        <MetricCard
+          label="Pending Dispatch"
+          value={pendingRequests.length}
+          subtext="Searching driver"
+          icon={AlertTriangle}
+          accentColor="amber"
+        />
+        <MetricCard
+          label="Drivers Duty Online"
+          value={onlineDrivers.length}
+          subtext="Active duty fleet"
+          icon={Activity}
+          accentColor="teal"
+        />
+        <MetricCard
+          label="Available Drivers"
+          value={availableDrivers.length}
+          subtext="Ready for assignment"
+          icon={UserCheck}
+          accentColor="sky"
+        />
       </div>
 
       {/* Navigation Tab Bar - Segmented Control */}

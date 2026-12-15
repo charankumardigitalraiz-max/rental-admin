@@ -4,9 +4,13 @@ import connectToDatabase from "@/lib/mongodb";
 import UserJob from "@/models/userJob";
 import Transaction from "@/models/transaction";
 import Customer from "@/models/customer";
+import Admin from "@/models/admin";
+import EmailSetting from "@/models/emailSetting";
 import { verifyUser } from "@/lib/auth";
 import { emitNewAvailableJob } from "@/lib/socket";
 import { dispatchNotification } from "@/lib/notifications";
+import { sendEmail } from "@/lib/mailer";
+import { renderJobPostingEmailTemplate } from "@/lib/emailTemplate";
 import crypto from "crypto";
 
 /**
@@ -126,25 +130,30 @@ export async function POST(request: Request) {
       contactPhone: contactPhone || customer?.phone || "",
     });
 
-    // If payment was completed, log transaction in transactions collection
-    if (verifiedPaymentStatus === "paid" && Number(paymentAmount) > 0) {
-      try {
-        await Transaction.create({
-          customerId: userId,
-          serviceType: "job_posting",
-          customerOrDriverName: customer
-            ? `${customer.firstName || ""} ${customer.lastName || ""}`.trim() || customer.phone
-            : "User",
-          planName: `Job Posting: ${title.trim()}`,
-          amount: Number(paymentAmount),
-          method: "Razorpay",
-          payoutAmount: 0,
-          platformCommission: Number(paymentAmount),
-          status: "completed",
-        });
-      } catch (txnErr: any) {
-        console.warn("User job transaction log notice:", txnErr?.message);
-      }
+    // Log transaction in transactions collection (matching Transaction status enum: Success | Pending | Failed)
+    try {
+      const txnStatus =
+        verifiedPaymentStatus === "paid"
+          ? "Success"
+          : verifiedPaymentStatus === "failed"
+            ? "Failed"
+            : "Pending";
+      await Transaction.create({
+        bookingId: newJob._id,
+        customerId: userId,
+        serviceType: "Job Posting",
+        customerOrDriverName: customer
+          ? `${customer.firstName || ""} ${customer.lastName || ""}`.trim() || customer.phone
+          : "Customer",
+        planName: `${newJob.jobId}: ${title.trim()}`,
+        amount: Number(paymentAmount) || 0,
+        method: paymentMethod || "Razorpay",
+        payoutAmount: 0,
+        platformCommission: verifiedPaymentStatus === "paid" ? Number(paymentAmount) || 0 : 0,
+        status: txnStatus,
+      });
+    } catch (txnErr: any) {
+      console.warn("User job transaction log notice:", txnErr?.message);
     }
 
     // Broadcast new available job to all drivers via socket
@@ -170,7 +179,7 @@ export async function POST(request: Request) {
         : null,
     });
 
-    // Trigger Firebase push notification to all Drivers
+    // Trigger Firebase push notification to Drivers and Admin
     dispatchNotification({
       title: `New Driver Job Available: ${newJob.title}`,
       message: `Monthly Salary: ₹${newJob.monthlySalary}${newJob.hours ? ` (${newJob.hours} hrs/day)` : ""}. Tap to view job details.`,
@@ -185,7 +194,90 @@ export async function POST(request: Request) {
         location: String(newJob.location || ""),
       },
       sentBy: "User Job Portal",
-    }).catch((pushErr) => console.warn("[UserJob] Push notification warning:", pushErr?.message));
+    }).catch((pushErr) => console.warn("[UserJob] Push notification warning (Drivers):", pushErr?.message));
+
+    dispatchNotification({
+      title: `New Job Posting #${newJob.jobId}`,
+      message: `${newJob.title} (₹${newJob.monthlySalary}/mo) posted by ${customer?.firstName || "Customer"}.`,
+      targetAudience: "Admin",
+      type: "Booking",
+      data: {
+        jobId: String(newJob.jobId),
+        jobMongoId: String(newJob._id),
+      },
+      sentBy: "User Job Portal",
+    }).catch((pushErr) => console.warn("[UserJob] Push notification warning (Admin):", pushErr?.message));
+
+    // Send confirmation & alert emails to both Customer and Admin
+    const customerFullName = [customer?.firstName, customer?.lastName].filter(Boolean).join(" ") || "Customer";
+    const joiningFormatted = parsedJoiningDate.toLocaleDateString("en-IN", {
+      timeZone: "Asia/Kolkata",
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+    const validUntilFormatted = validUntil.toLocaleDateString("en-IN", {
+      timeZone: "Asia/Kolkata",
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+
+    const commonEmailPayload = {
+      customerName: customerFullName,
+      customerPhone: customer?.phone || newJob.contactPhone || undefined,
+      customerEmail: customer?.email || undefined,
+      jobId: String(newJob.jobId),
+      title: newJob.title,
+      monthlySalary: Number(newJob.monthlySalary || 0),
+      hours: Number(newJob.hours || 0),
+      joiningDate: joiningFormatted,
+      validUntil: validUntilFormatted,
+      location: newJob.location || undefined,
+      jobType: newJob.jobType || undefined,
+      paymentAmount: Number(newJob.paymentAmount || 0),
+      paymentStatus: newJob.paymentStatus,
+    };
+
+    const customerEmail = customer?.email || body.email;
+    if (customerEmail) {
+      const custHtml = renderJobPostingEmailTemplate({
+        ...commonEmailPayload,
+        recipientRole: "customer",
+      });
+      sendEmail({
+        to: String(customerEmail),
+        subject: `DRIVONIX Job Posting #${newJob.jobId} Is Live`,
+        html: custHtml,
+      }).catch((err) => console.warn("[UserJob] Customer email warning:", err?.message));
+    }
+
+    (async () => {
+      const [admins, emailSetting] = await Promise.all([
+        Admin.find({ status: { $ne: false }, email: { $exists: true, $ne: "" } }).select("email").lean(),
+        EmailSetting.findOne().sort({ updatedAt: -1 }).select("fromEmail smtpUser").lean(),
+      ]);
+      const adminEmails = new Set<string>();
+      for (const a of admins) {
+        if ((a as any).email) adminEmails.add(String((a as any).email).trim().toLowerCase());
+      }
+      if (emailSetting?.fromEmail) adminEmails.add(String(emailSetting.fromEmail).trim().toLowerCase());
+      adminEmails.add("drivonix2@gmail.com");
+
+      const adminHtml = renderJobPostingEmailTemplate({
+        ...commonEmailPayload,
+        recipientRole: "admin",
+      });
+      await Promise.all(
+        Array.from(adminEmails).map((to) =>
+          sendEmail({
+            to,
+            subject: `New Job Posting #${newJob.jobId} — ${newJob.title}`,
+            html: adminHtml,
+          }).catch((err) => console.warn("[UserJob] Admin email warning:", err?.message)),
+        ),
+      );
+    })().catch((err) => console.warn("[UserJob] Admin email lookup warning:", err?.message));
 
     return NextResponse.json(
       {

@@ -392,7 +392,7 @@ export default function DtoDBookingsView() {
     },
     {
       key: 'pricing',
-      header: 'Pricing & Charges',
+      header: 'Pricing',
       render: (row: DtoDBooking) => (
         <div className="space-y-1">
           <div className="text-sm font-bold text-slate-900">

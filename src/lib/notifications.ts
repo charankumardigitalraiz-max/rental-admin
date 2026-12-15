@@ -103,8 +103,6 @@ export async function dispatchNotification(options: DispatchNotificationOptions)
       }
 
       // Send to topic (Firebase FCM Topic Broadcast)
-      // Since devices are automatically subscribed to their audience topic on login/token registration,
-      // topic broadcast delivers to all devices in one shot without sending duplicates.
       fcmMessageId = await sendTopicNotification({
         topic,
         title,
@@ -117,7 +115,23 @@ export async function dispatchNotification(options: DispatchNotificationOptions)
         },
       });
 
-      successCount = dbTokens.length > 0 ? dbTokens.length : 1;
+      // Also deliver directly to stored device tokens for Admin/targeted reliability
+      if (dbTokens.length > 0 && audience === 'Admin') {
+        const multiRes = await sendMulticastNotification({
+          tokens: dbTokens,
+          title,
+          body: message,
+          imageUrl: options.imageUrl,
+          data: {
+            ...(options.data || {}),
+            audience,
+            type,
+          },
+        });
+        successCount = Math.max(multiRes.successCount, 1);
+      } else {
+        successCount = dbTokens.length > 0 ? dbTokens.length : 1;
+      }
     }
   } catch (err: any) {
     status = 'failed';

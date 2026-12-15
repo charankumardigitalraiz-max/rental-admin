@@ -4,8 +4,13 @@ import ValetBooking from "@/models/valetBooking";
 import DriverPricing from "@/models/driverPricing";
 import Customer from "@/models/customer";
 import Admin from "@/models/admin";
+import Transaction from "@/models/transaction";
+import EmailSetting from "@/models/emailSetting";
 import { verifyUser } from "@/lib/auth";
 import { dispatchNotification } from "@/lib/notifications";
+import { sendEmail } from "@/lib/mailer";
+import { renderValetBookingConfirmationEmailTemplate } from "@/lib/emailTemplate";
+import { generateBookingInvoicePdf } from "@/lib/invoicePdf";
 
 /**
  * POST /api/user/valet-booking
@@ -114,6 +119,31 @@ export async function POST(req: NextRequest) {
       status: "new_request",
     });
 
+    // Fetch customer details for transaction and email notifications
+    const customer: any = await Customer.findById(userPayload.id)
+      .select("firstName lastName phone email custId")
+      .lean();
+    const customerFullName =
+      [customer?.firstName, customer?.lastName].filter(Boolean).join(" ") || "Customer";
+
+    // Log transaction in transactions collection
+    try {
+      await Transaction.create({
+        bookingId: newBooking._id,
+        customerId: userPayload.id,
+        serviceType: "Valet Parking",
+        customerOrDriverName: customerFullName,
+        planName: `${newBooking.bookingId || "VALET"}: ${eventName.trim()}`,
+        amount: totalAmount,
+        method: paymentMethod || "online",
+        payoutAmount: calculatedDriverPayout,
+        platformCommission,
+        status: "Pending",
+      });
+    } catch (txnErr: any) {
+      console.warn("[ValetBooking] Transaction log notice:", txnErr?.message);
+    }
+
     // Send push notification to Admin
     dispatchNotification({
       title: `New Valet Booking Request #${newBooking.bookingId || "New"}`,
@@ -131,6 +161,89 @@ export async function POST(req: NextRequest) {
       },
       sentBy: "Customer Booking Engine",
     }).catch((err) => console.warn("[ValetBooking] Admin push notification warning:", err?.message));
+
+    // Send Valet confirmation + PDF invoice email to both Customer and Admin
+    const valetCode = String(newBooking.bookingId || newBooking._id);
+    const eventDateStr = new Date(eventDate).toLocaleDateString("en-IN", {
+      timeZone: "Asia/Kolkata",
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+    const eventDateTime = `${eventDateStr} (${startTime || "18:00"} - ${endTime || "22:00"})`;
+    const venueDisplay = venueName
+      ? `${venueName}, ${location.address.trim()}`
+      : location.address.trim();
+
+    const valetEmailHtml = renderValetBookingConfirmationEmailTemplate({
+      customerName: customerFullName,
+      bookingId: valetCode,
+      eventType: `${eventName.trim()} (${eventType || "Event"})`,
+      eventDateTime,
+      venueAddress: venueDisplay,
+      valetStaffCount: numPerson,
+      durationHours: numHours,
+      supervisorIncluded: true,
+      totalAmount,
+    });
+
+    (async () => {
+      const pdfBuffer = await generateBookingInvoicePdf({
+        bookingId: valetCode,
+        customerName: customerFullName,
+        customerPhone: customer?.phone || undefined,
+        customerEmail: customer?.email || body.email || undefined,
+        serviceType: "valet",
+        tripType: eventType || "Event Valet",
+        scheduledStartTime: eventDateTime,
+        durationLabel: `${numHours} Hours · ${numPerson} Valets`,
+        pickupAddress: venueDisplay,
+        baseAmount: calculatedCustomerPrice,
+        taxAmount,
+        totalAmount,
+        paymentMethod: paymentMethod || "online",
+      });
+
+      const attachments = [
+        {
+          filename: `DRIVONIX-Valet-Invoice-${valetCode}.pdf`,
+          content: pdfBuffer,
+          contentType: "application/pdf",
+        },
+      ];
+
+      const customerEmail = customer?.email || body.email;
+      if (customerEmail) {
+        sendEmail({
+          to: String(customerEmail),
+          subject: `DRIVONIX Event Valet #${valetCode} Confirmed`,
+          html: valetEmailHtml,
+          attachments,
+        }).catch((err) => console.warn("[ValetBooking] Customer email warning:", err?.message));
+      }
+
+      const [admins, emailSetting] = await Promise.all([
+        Admin.find({ status: { $ne: false }, email: { $exists: true, $ne: "" } }).select("email").lean(),
+        EmailSetting.findOne().sort({ updatedAt: -1 }).select("fromEmail").lean(),
+      ]);
+      const adminEmails = new Set<string>();
+      for (const a of admins) {
+        if ((a as any).email) adminEmails.add(String((a as any).email).trim().toLowerCase());
+      }
+      if (emailSetting?.fromEmail) adminEmails.add(String(emailSetting.fromEmail).trim().toLowerCase());
+      adminEmails.add("drivonix2@gmail.com");
+
+      await Promise.all(
+        Array.from(adminEmails).map((to) =>
+          sendEmail({
+            to,
+            subject: `New Event Valet #${valetCode} — ${eventName.trim()}`,
+            html: valetEmailHtml,
+            attachments,
+          }).catch((err) => console.warn("[ValetBooking] Admin email warning:", err?.message)),
+        ),
+      );
+    })().catch((err) => console.warn("[ValetBooking] Email dispatch warning:", err?.message));
 
     return NextResponse.json(
       {

@@ -6,6 +6,9 @@ import Customer from "@/models/customer";
 import { verifyUser } from "@/lib/auth";
 import { emitNewAvailableRide } from "@/lib/socket";
 import { dispatchNotification } from "@/lib/notifications";
+import { sendEmail } from "@/lib/mailer";
+import { renderDriverBookingConfirmationEmailTemplate } from "@/lib/emailTemplate";
+import { generateBookingInvoicePdf } from "@/lib/invoicePdf";
 
 export async function POST(request: Request) {
   try {
@@ -211,7 +214,7 @@ export async function POST(request: Request) {
       userDetails: customer || null,
       createdAt: newBooking.createdAt,
     });
-    // Trigger Firebase push notification to drivers and system
+    // Trigger Firebase push notification to drivers and admin
     dispatchNotification({
       title: `New Booking Request #${newBooking.bookingId || 'New'}`,
       message: `${serviceType.toUpperCase()} trip requested for ${new Date(scheduledStartTime).toLocaleString()}. Tap to view details.`,
@@ -224,7 +227,99 @@ export async function POST(request: Request) {
         packageNote: String(newBooking.packageNote || ""),
       },
       sentBy: 'System Booking Engine',
-    }).catch((err) => console.warn('[DriverBooking] Firebase push warning:', err?.message));
+    }).catch((err) => console.warn('[DriverBooking] Firebase push warning (Drivers):', err?.message));
+
+    dispatchNotification({
+      title: `New Booking Confirmed #${newBooking.bookingId || 'New'}`,
+      message: `${serviceType.toUpperCase()} (${tripType}) booked by ${
+        (customer as any)?.firstName || 'Customer'
+      } for ${new Date(scheduledStartTime).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}.`,
+      targetAudience: 'Admin',
+      type: 'Booking',
+      data: {
+        bookingId: String(newBooking._id),
+        bookingCode: String(newBooking.bookingId || newBooking._id),
+        serviceType: String(serviceType),
+        tripType: String(tripType),
+      },
+      sentBy: 'System Booking Engine',
+    }).catch((err) => console.warn('[DriverBooking] Firebase push warning (Admin):', err?.message));
+
+    // Send booking confirmation email using EmailSetting SMTP credentials
+    const recipientEmail = (customer as any)?.email || body.customerEmail;
+    if (recipientEmail) {
+      const customerName = [
+        (customer as any)?.firstName,
+        (customer as any)?.lastName,
+      ]
+        .filter(Boolean)
+        .join(" ");
+      const bookingCode = String(newBooking.bookingId || newBooking._id);
+      const formattedTime = new Date(newBooking.scheduledStartTime).toLocaleString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+      const durationLabel =
+        newBooking.serviceType === "outstation"
+          ? `${newBooking.durationDays || 1} Day(s)`
+          : `${newBooking.durationHours || 1} Hour(s)`;
+      const vehicleInfo = [
+        newBooking.vehicleType,
+        newBooking.transmission,
+        newBooking.vehicleNumber ? `(${newBooking.vehicleNumber})` : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+
+      const html = renderDriverBookingConfirmationEmailTemplate({
+        customerName: customerName || undefined,
+        bookingId: bookingCode,
+        serviceType: String(newBooking.serviceType),
+        tripType: String(newBooking.tripType),
+        scheduledStartTime: `${formattedTime} IST`,
+        durationLabel,
+        pickupAddress: newBooking.pickupLocation?.address || "Scheduled Pickup",
+        dropAddress: newBooking.dropLocation?.address || undefined,
+        vehicleInfo: vehicleInfo || undefined,
+        startOtp: newBooking.startOtp,
+        totalAmount: typeof newBooking.totalAmount === "number" ? newBooking.totalAmount : undefined,
+      });
+
+      generateBookingInvoicePdf({
+        bookingId: bookingCode,
+        customerName: customerName || "Valued Customer",
+        customerPhone: (customer as any)?.phone || undefined,
+        customerEmail: String(recipientEmail),
+        serviceType: String(newBooking.serviceType),
+        tripType: String(newBooking.tripType),
+        scheduledStartTime: `${formattedTime} IST`,
+        durationLabel,
+        pickupAddress: newBooking.pickupLocation?.address || "Scheduled Pickup",
+        dropAddress: newBooking.dropLocation?.address || undefined,
+        vehicleInfo: vehicleInfo || undefined,
+        baseAmount: Number(newBooking.baseAmount || 0),
+        taxAmount: Number(newBooking.taxAmount || 0),
+        discountAmount: Number(newBooking.discountAmount || 0),
+        totalAmount: Number(newBooking.totalAmount || 0),
+        paymentMethod: newBooking.paymentMethod || undefined,
+      })
+        .then((pdfBuffer) =>
+          sendEmail({
+            to: String(recipientEmail),
+            subject: `DRIVONIX Booking #${bookingCode} Confirmed`,
+            html,
+            attachments: [
+              {
+                filename: `DRIVONIX-Invoice-${bookingCode}.pdf`,
+                content: pdfBuffer,
+                contentType: "application/pdf",
+              },
+            ],
+          }),
+        )
+        .catch((err) => console.warn("[DriverBooking] Confirmation email warning:", err?.message));
+    }
 
     return NextResponse.json(
       {

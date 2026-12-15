@@ -384,6 +384,10 @@ export async function GET(req: NextRequest) {
         durationHours: b.durationHours || (b.durationDays ? b.durationDays * 24 : 4),
         driverName,
         driverId: driver._id?.toString() || (typeof b.driverId === "string" ? b.driverId : undefined),
+        driverCode: driver.driverId || undefined,
+        driverPhone: b.driverPhone || driver.phone || undefined,
+        driverRating: b.driverRating ?? driver.rating ?? undefined,
+        driverAvatar: driver.profilePicture || undefined,
         pricing: {
           baseAmount: b.baseAmount || Math.round(totalAmount * 0.8),
           totalCustomerAmount: totalAmount,

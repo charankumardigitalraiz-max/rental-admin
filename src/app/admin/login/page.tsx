@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToast } from '@/context/ToastContext';
 import { getOrGenerateFcmToken, syncFcmTokenToBackend } from '@/lib/fcm-client';
-import { Crown, Lock, Mail, Eye, EyeOff, KeyRound, ArrowRight, Loader2, ShieldCheck, BellOff, MonitorSmartphone, LogOut } from 'lucide-react';
+import { Crown, Lock, Mail, Eye, EyeOff, KeyRound, ArrowRight, Loader2, ShieldCheck, Bell, BellOff, MonitorSmartphone, LogOut } from 'lucide-react';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -17,6 +17,9 @@ export default function AdminLoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [localError, setLocalError] = useState('');
   const [notificationPermission, setNotificationPermission] = useState<string>('default');
+  const [isSecureOrigin, setIsSecureOrigin] = useState<boolean>(true);
+  const [firebaseConfigured, setFirebaseConfigured] = useState<boolean | null>(null);
+  const [checkingNotifications, setCheckingNotifications] = useState(false);
   const [deviceLimitModalOpen, setDeviceLimitModalOpen] = useState(false);
   const [activeDevicesList, setActiveDevicesList] = useState<any[]>([]);
   const [revokingDeviceId, setRevokingDeviceId] = useState<string | null>(null);
@@ -26,10 +29,47 @@ export default function AdminLoginPage() {
     if (!isLoading && isAuthenticated) {
       router.replace('/admin/dashboard');
     }
-    if (typeof window !== 'undefined' && 'Notification' in window) {
-      setNotificationPermission(Notification.permission);
+    if (typeof window !== 'undefined') {
+      setIsSecureOrigin(window.isSecureContext);
+      if ('Notification' in window) {
+        setNotificationPermission(Notification.permission);
+      } else {
+        setNotificationPermission('unsupported');
+      }
     }
+
+    fetch('/api/admin/notifications/status', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.success && data?.firebase) {
+          setFirebaseConfigured(Boolean(data.firebase.configured));
+        } else {
+          setFirebaseConfigured(false);
+        }
+      })
+      .catch(() => setFirebaseConfigured(false));
   }, [isAuthenticated, isLoading, router]);
+
+  const handleRequestNotifications = async () => {
+    if (typeof window === 'undefined' || !('Notification' in window)) return;
+    setCheckingNotifications(true);
+    try {
+      const token = await getOrGenerateFcmToken();
+      const updatedPerm = Notification.permission;
+      setNotificationPermission(updatedPerm);
+      if (token && updatedPerm === 'granted') {
+        setPendingFcmToken(token);
+        toast.success('Notifications Enabled', 'Real-time dispatch alerts are now active.');
+      } else if (updatedPerm === 'denied') {
+        toast.warning(
+          'Notifications Blocked',
+          'Please allow notifications from your browser site settings.'
+        );
+      }
+    } finally {
+      setCheckingNotifications(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -236,16 +276,78 @@ export default function AdminLoginPage() {
             </div>
           </div>
 
-          {/* Browser Notification Alert */}
-          {notificationPermission === 'denied' && (
-            <div className="p-3.5 rounded-xl bg-amber-50/90 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5 shadow-2xs">
-              <BellOff className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-              <div className="space-y-0.5">
-                <p className="font-medium text-[11px] text-amber-950 tracking-wide">Notifications Blocked</p>
-                <p className="text-[11px] text-amber-800 leading-snug">
-                  Click the lock icon <span className="font-mono bg-amber-100 px-1 py-0.2 rounded text-[10px]">🔒</span> in the address bar and switch Notifications to <span className="font-medium text-amber-950">Allow</span> for real-time dispatch alerts.
-                </p>
+          {/* Firebase & Browser Notification Status */}
+          {firebaseConfigured === false && (
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2.5">
+              <BellOff className="w-4 h-4 text-rose-600 shrink-0" />
+              <span>Firebase Push is not configured on the server.</span>
+            </div>
+          )}
+
+          {notificationPermission === 'granted' && (
+            <div className="px-3.5 py-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200/90 text-emerald-900 text-xs flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Bell className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                <span className="font-medium text-[11px]">
+                  {firebaseConfigured === true
+                    ? 'Firebase Push & Browser Alerts Active'
+                    : 'Browser Notifications Enabled'}
+                </span>
               </div>
+              <span className="size-2 rounded-full bg-emerald-500 shrink-0" />
+            </div>
+          )}
+
+          {notificationPermission === 'default' && (
+            <div className="p-3.5 rounded-xl bg-stone-50 border border-[#c5a880]/50 text-slate-800 text-xs flex items-center justify-between gap-3 shadow-2xs">
+              <div className="flex items-start gap-2.5">
+                <Bell className="w-4 h-4 text-[#9c7f56] shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-semibold text-[11px] text-slate-900">Enable Push Notifications</p>
+                  <p className="text-[11px] text-slate-600 leading-snug">
+                    Allow alerts for new bookings &amp; dispatch updates.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleRequestNotifications}
+                disabled={checkingNotifications}
+                className="shrink-0 px-3 py-1.5 rounded-lg bg-[#023526] hover:bg-[#034432] text-[#e3cca8] font-semibold text-[11px] transition-colors cursor-pointer disabled:opacity-60"
+              >
+                {checkingNotifications ? 'Checking...' : 'Allow'}
+              </button>
+            </div>
+          )}
+
+          {!isSecureOrigin && (
+            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1">
+              <p className="font-semibold text-[11px] text-amber-950">Insecure Origin (HTTP)</p>
+              <p className="text-[11px] text-amber-800 leading-snug">
+                Browser push notifications only work on <span className="font-mono font-semibold">localhost</span> or <span className="font-mono font-semibold">HTTPS</span>. Open this page on <span className="font-mono">http://localhost:3000/admin/login</span> to allow notifications.
+              </p>
+            </div>
+          )}
+
+          {isSecureOrigin && notificationPermission === 'denied' && (
+            <div className="p-3.5 rounded-xl bg-amber-50/90 border border-amber-200 text-amber-900 text-xs flex items-start justify-between gap-3 shadow-2xs">
+              <div className="flex items-start gap-2.5">
+                <BellOff className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
+                  <p className="font-medium text-[11px] text-amber-950 tracking-wide">Notifications Blocked by Browser</p>
+                  <p className="text-[11px] text-amber-800 leading-snug">
+                    Browsers hide the popup once blocked. Click the site icon left of the URL bar, set <span className="font-medium text-amber-950">Notifications → Allow</span>, then click Re-check.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleRequestNotifications}
+                disabled={checkingNotifications}
+                className="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-900 hover:bg-amber-950 text-white font-semibold text-[11px] transition-colors cursor-pointer disabled:opacity-60"
+              >
+                {checkingNotifications ? 'Checking...' : 'Re-check'}
+              </button>
             </div>
           )}
 

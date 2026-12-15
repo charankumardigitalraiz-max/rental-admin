@@ -220,6 +220,7 @@ export default function Sidebar() {
           icon: Building2,
           badge: pendingValetBookings > 0 ? pendingValetBookings : undefined,
         },
+        { href: '/admin/job-postings', label: 'Job Postings', icon: Briefcase },
 
       ],
     },

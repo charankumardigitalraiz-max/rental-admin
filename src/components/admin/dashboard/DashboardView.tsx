@@ -267,7 +267,7 @@ export default function DashboardView() {
       render: (b) => (
         <div>
           <div className="font-bold text-slate-900">{b.customerName}</div>
-          <div className="text-[10px] text-slate-400">{b.customerPhone}</div>
+          <div className="text-xs font-medium text-slate-600 tabular-nums mt-0.5">{b.customerPhone}</div>
         </div>
       ),
     },
@@ -283,16 +283,51 @@ export default function DashboardView() {
     {
       key: 'driverName',
       header: 'Assigned Driver',
-      render: (b) =>
-        b.driverName ? (
-          <span className="font-bold text-slate-800 flex items-center gap-1">
-            <Car className="w-3.5 h-3.5 text-primary shrink-0" /> {b.driverName}
-          </span>
+      render: (b) => {
+        const drv = b as any;
+        return b.driverName ? (
+          <div className="flex items-center gap-2.5">
+            {drv.driverAvatar ? (
+              <img
+                src={drv.driverAvatar}
+                alt={b.driverName}
+                className="w-8 h-8 rounded-full object-cover ring-1 ring-emerald-200 shrink-0"
+              />
+            ) : (
+              <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center justify-center shrink-0">
+                <Car className="w-4 h-4" />
+              </div>
+            )}
+            <div className="min-w-0">
+              <div className="font-semibold text-slate-900 text-xs flex items-center gap-1.5 whitespace-nowrap capitalize">
+                <span>{b.driverName}</span>
+                {drv.driverRating ? (
+                  <span className="text-[11px] font-semibold text-amber-600">
+                    ★ {Number(drv.driverRating).toFixed(1)}
+                  </span>
+                ) : null}
+              </div>
+              <div className="text-[11px] font-medium text-slate-600 flex items-center gap-1.5 whitespace-nowrap mt-0.5 tabular-nums">
+                {drv.driverPhone ? (
+                  <a href={`tel:${drv.driverPhone}`} className="hover:text-emerald-700 hover:underline">
+                    {drv.driverPhone}
+                  </a>
+                ) : null}
+                {/* {drv.driverCode ? (
+                  <span className="font-mono text-[10.5px] text-slate-500">
+                    {drv.driverPhone ? `· ${drv.driverCode}` : drv.driverCode}
+                  </span>
+                ) : null} */}
+              </div>
+            </div>
+          </div>
         ) : (
-          <span className="text-amber-600 font-bold bg-amber-50 px-2 py-0.5 rounded text-[10px] border border-amber-200">
-            Searching Driver
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold whitespace-nowrap">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse shrink-0" />
+            <span>Searching Driver</span>
           </span>
-        ),
+        );
+      },
     },
     {
       key: 'totalAmount',

@@ -219,6 +219,7 @@ export interface DriverBooking {
 
 export interface Driver {
   id: string;
+  driverId?: string;
   name: string;
   phone: string;
   email: string;

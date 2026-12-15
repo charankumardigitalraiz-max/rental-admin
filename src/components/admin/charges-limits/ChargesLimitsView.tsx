@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useToast } from '@/context/ToastContext';
 import {
   Save,
@@ -67,7 +67,29 @@ export default function ChargesLimitsView() {
   const [driverReferConfig, setDriverReferConfig] = useState<DriverReferConfig>(DEFAULT_DRIVER_REFER_CONFIG);
   const [rejectionConfig, setRejectionConfig] = useState<DriverRejectionConfig>(DEFAULT_REJECTION_CONFIG);
   const [taxConfig, setTaxConfig] = useState<TaxConfig>(DEFAULT_TAX_CONFIG);
+  const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    const fetchConfig = async () => {
+      setIsLoading(true);
+      try {
+        const res = await fetch('/api/admin/charges-limits');
+        const json = await res.json();
+        if (json.success && json.data) {
+          if (json.data.userReferConfig) setUserReferConfig(json.data.userReferConfig);
+          if (json.data.driverReferConfig) setDriverReferConfig(json.data.driverReferConfig);
+          if (json.data.rejectionConfig) setRejectionConfig(json.data.rejectionConfig);
+          if (json.data.taxConfig) setTaxConfig(json.data.taxConfig);
+        }
+      } catch (err: any) {
+        toast.error('Error', err?.message || 'Failed to load charges & tax settings');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchConfig();
+  }, [toast]);
 
   const handleReset = () => {
     setUserReferConfig(DEFAULT_USER_REFER_CONFIG);
@@ -77,22 +99,49 @@ export default function ChargesLimitsView() {
     toast.info('Settings Reset', 'All referral, rejection, and tax settings have been reset to defaults.');
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     setIsSaving(true);
-    setTimeout(() => {
+    try {
+      const res = await fetch('/api/admin/charges-limits', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userReferConfig,
+          driverReferConfig,
+          rejectionConfig,
+          taxConfig,
+        }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        const driverGstLabel = taxConfig.driverBookingGstEnabled
+          ? `${taxConfig.driverBookingGstPercentage}%`
+          : 'Disabled';
+        const valetGstLabel = taxConfig.valetParkingGstEnabled
+          ? `${taxConfig.valetParkingGstPercentage}%`
+          : 'Disabled';
+        toast.success(
+          'Settings Saved',
+          `Saved! Driver GST: ${driverGstLabel}, Valet GST: ${valetGstLabel}.`
+        );
+      } else {
+        toast.error('Error', json.message || 'Failed to save settings');
+      }
+    } catch (err: any) {
+      toast.error('Error', err?.message || 'Failed to save settings');
+    } finally {
       setIsSaving(false);
-      const driverGstLabel = taxConfig.driverBookingGstEnabled
-        ? `${taxConfig.driverBookingGstPercentage}%`
-        : 'Off';
-      const valetGstLabel = taxConfig.valetParkingGstEnabled
-        ? `${taxConfig.valetParkingGstPercentage}%`
-        : 'Off';
-      toast.success(
-        'Settings Saved',
-        `Referrals (₹${userReferConfig.referrerReward}/₹${driverReferConfig.referrerReward}), Rejections (${rejectionConfig.rejectionLimit}, ${rejectionConfig.deductionPercentage}%), Driver GST (${driverGstLabel}), Valet GST (${valetGstLabel}).`
-      );
-    }, 500);
+    }
   };
+
+  if (isLoading) {
+    return (
+      <div className="py-20 flex flex-col items-center justify-center text-xs text-slate-500 gap-2.5">
+        <RefreshCw className="w-5 h-5 animate-spin text-primary" />
+        <span>Loading charges, limits & Tax/GST settings...</span>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">

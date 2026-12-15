@@ -25,6 +25,10 @@ export async function GET(request: NextRequest) {
         webhookSecret: "",
         currency: "INR",
         isEnabled: true,
+        cashfreeEnabled: false,
+        cashfreeMode: "test",
+        cashfreeAppId: "",
+        cashfreeSecretKey: "",
       });
     }
 
@@ -58,6 +62,10 @@ export async function POST(request: NextRequest) {
       webhookSecret: String(body.webhookSecret ?? "").trim(),
       currency: String(body.currency || "INR").trim().toUpperCase(),
       isEnabled: body.isEnabled !== undefined ? Boolean(body.isEnabled) : true,
+      cashfreeEnabled: body.cashfreeEnabled !== undefined ? Boolean(body.cashfreeEnabled) : false,
+      cashfreeMode: body.cashfreeMode === "live" ? "live" : "test",
+      cashfreeAppId: String(body.cashfreeAppId ?? "").trim(),
+      cashfreeSecretKey: String(body.cashfreeSecretKey ?? "").trim(),
       updatedBy: admin.id ? String(admin.id) : "",
     };
 

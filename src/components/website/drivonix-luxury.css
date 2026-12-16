@@ -176,6 +176,107 @@
   animation: drivonix-bar-rise 1s cubic-bezier(0.22, 1, 0.36, 1) 1.2s both;
 }
 
+@keyframes drivonix-orbit-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes drivonix-float-subtle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes drivonix-route-dash {
+  0% {
+    stroke-dashoffset: 64;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes drivonix-radar-ring {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+@keyframes drivonix-signal-wave {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes drivonix-card-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.drivonix-luxury .anim-orbit-slow {
+  animation: drivonix-orbit-spin 22s linear infinite;
+}
+
+.drivonix-luxury .anim-orbit-reverse {
+  animation: drivonix-orbit-spin 16s linear infinite reverse;
+}
+
+.drivonix-luxury .anim-float-subtle {
+  animation: drivonix-float-subtle 4s ease-in-out infinite;
+}
+
+.drivonix-luxury .anim-route-dash {
+  stroke-dasharray: 8 8;
+  animation: drivonix-route-dash 2.2s linear infinite;
+}
+
+.drivonix-luxury .anim-radar-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: drivonix-radar-ring 2.6s ease-out infinite;
+}
+
+.drivonix-luxury .anim-radar-ring-delayed {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: drivonix-radar-ring 2.6s ease-out 1.3s infinite;
+}
+
+.drivonix-luxury .anim-signal-wave {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: drivonix-signal-wave 2.4s ease-in-out infinite;
+}
+
+.drivonix-luxury .anim-card-reveal {
+  animation: drivonix-card-reveal 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .drivonix-luxury .live-dot-pulse::after,
   .drivonix-luxury [class*='anim-'] {

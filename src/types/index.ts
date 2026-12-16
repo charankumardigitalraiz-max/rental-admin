@@ -143,7 +143,9 @@ export interface DriverBooking {
   serviceCategory?: 'driver' | 'valet';
   detailsUrl?: string;
   pickupLocation: string;
+  pickupCoordinates?: number[];
   destinationLocation: string;
+  destinationCoordinates?: number[];
   stopovers?: { address: string; coordinates?: number[] }[];
   bookingDate: string;
   bookingTime: string;

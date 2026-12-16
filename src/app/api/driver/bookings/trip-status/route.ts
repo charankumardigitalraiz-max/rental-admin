@@ -8,6 +8,45 @@ import { verifyDriver } from "@/lib/auth";
 import { dispatchNotification } from "@/lib/notifications";
 import mongoose from "mongoose";
 
+const MAX_GPS_ACCURACY_METERS = 150;
+const MAX_LOCATION_AGE_MS = 2 * 60 * 1000; // 2 minutes
+const MAX_FUTURE_SKEW_MS = 30 * 1000; // 30 seconds
+const MAX_PICKUP_ARRIVAL_RADIUS_METERS = 500; // 1 kilometer allowance
+
+function toRadians(deg: number): number {
+  return (deg * Math.PI) / 180;
+}
+
+/** Calculates great-circle distance in meters between two WGS84 coordinates. */
+function calculateDistanceMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const EARTH_RADIUS_M = 6371000;
+  const dLat = toRadians(lat2 - lat1);
+  const dLng = toRadians(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return Math.round(EARTH_RADIUS_M * c);
+}
+
+function parseLocationTimestampMs(raw: unknown): number | null {
+  if (raw === undefined || raw === null || raw === "") return null;
+  if (typeof raw === "number" && Number.isFinite(raw)) {
+    // Support both epoch seconds and epoch milliseconds
+    return raw < 1e12 ? raw * 1000 : raw;
+  }
+  if (typeof raw === "string") {
+    const trimmed = raw.trim();
+    if (/^\d+(\.\d+)?$/.test(trimmed)) {
+      const num = Number(trimmed);
+      return num < 1e12 ? num * 1000 : num;
+    }
+    const parsed = Date.parse(trimmed);
+    return Number.isNaN(parsed) ? null : parsed;
+  }
+  return null;
+}
+
 /**
  * POST or PATCH /api/driver/bookings/trip-status
  * 
@@ -15,12 +54,14 @@ import mongoose from "mongoose";
  * {
  *   "bookingId": "BKG-123456" or Mongo ObjectId (required),
  *   "action": "reached" | "start" | "end" (required),
+ *   "latitude": 17.4921, "longitude": 78.3936 (required when action is "reached"),
+ *   "accuracy": 18.5, "locationTimestamp": "2026-12-16T07:00:00.000Z" (required when action is "reached"),
  *   "otp": "1234" (required when action is "start"),
  *   "actualDistance": 25.5 (optional when action is "end")
  * }
  * 
  * Handles:
- * - action: "reached" -> Updates status to "driver_arrived"
+ * - action: "reached" -> Validates ownership, accepted status, GPS coords/accuracy/timestamp/mock & pickup radius, then updates status to "driver_arrived"
  * - action: "start"   -> Validates OTP, then updates status to "trip_started" & sets tripStartedAt
  * - action: "end"     -> Updates status to "trip_completed" & sets tripCompletedAt & actualDistance
  */
@@ -35,11 +76,13 @@ async function handleTripStatusUpdate(request: Request) {
       );
     }
 
+
+
     await connectToDatabase();
 
     const body = await request.json().catch(() => ({}));
     const { bookingId, id, action, otp, startOtp, actualDistance } = body;
-
+    console.log("payload", body)
     const targetBookingIdentifier = bookingId || id;
     if (!targetBookingIdentifier) {
       return NextResponse.json(
@@ -84,19 +127,113 @@ async function handleTripStatusUpdate(request: Request) {
     // ACTION 1: REACHED (Driver arrived at pickup location)
     // ─────────────────────────────────────────────────────────────
     if (normalizedAction === "reached" || normalizedAction === "arrived") {
-      if (booking.bookingStatus === "trip_completed") {
+      // 2. Verify booking status is ACCEPTED (driver_assigned or driver_arriving)
+      if (booking.bookingStatus === "driver_arrived") {
         return NextResponse.json(
-          { success: false, message: "Trip is already completed" },
+          { success: false, message: "Driver arrival has already been recorded" },
           { status: 400 }
         );
       }
-      if (booking.bookingStatus === "trip_started") {
+      if (!["driver_assigned", "driver_arriving"].includes(booking.bookingStatus || "")) {
         return NextResponse.json(
-          { success: false, message: "Trip has already started" },
+          {
+            success: false,
+            message: `Cannot mark reached from current status '${booking.bookingStatus}'. Booking must be accepted (driver_assigned).`,
+          },
           { status: 400 }
         );
       }
 
+      // 3. Validate driver GPS coordinates
+      const rawLat = body.latitude ?? body.lat;
+      const rawLng = body.longitude ?? body.lng;
+      const driverLat = Number(rawLat);
+      const driverLng = Number(rawLng);
+
+      if (
+        rawLat === undefined ||
+        rawLng === undefined ||
+        !Number.isFinite(driverLat) ||
+        !Number.isFinite(driverLng) ||
+        driverLat < -90 ||
+        driverLat > 90 ||
+        driverLng < -180 ||
+        driverLng > 180 ||
+        (driverLat === 0 && driverLng === 0)
+      ) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Valid driver GPS coordinates (latitude and longitude) are required to mark reached.",
+          },
+          { status: 400 }
+        );
+      }
+
+      // 4. Validate GPS accuracy and location timestamp when provided
+      const rawAccuracy = body.accuracy ?? body.gpsAccuracy;
+      let gpsAccuracy: number | null = null;
+      if (rawAccuracy !== undefined && rawAccuracy !== null && rawAccuracy !== "") {
+        gpsAccuracy = Number(rawAccuracy);
+        if (!Number.isFinite(gpsAccuracy) || gpsAccuracy < 0 || gpsAccuracy > MAX_GPS_ACCURACY_METERS) {
+          return NextResponse.json(
+            {
+              success: false,
+              message: `GPS accuracy must be within ${MAX_GPS_ACCURACY_METERS} meters (received: ${rawAccuracy}).`,
+            },
+            { status: 400 }
+          );
+        }
+      }
+
+      const rawLocationTs = body.locationTimestamp ?? body.timestamp ?? body.recordedAt;
+      if (rawLocationTs !== undefined && rawLocationTs !== null && rawLocationTs !== "") {
+        const locationTsMs = parseLocationTimestampMs(rawLocationTs);
+        const nowMs = Date.now();
+        if (!locationTsMs || locationTsMs > nowMs + MAX_FUTURE_SKEW_MS || nowMs - locationTsMs > MAX_LOCATION_AGE_MS) {
+          return NextResponse.json(
+            {
+              success: false,
+              message: "GPS location timestamp is stale or invalid. Please refresh your location and try again.",
+            },
+            { status: 400 }
+          );
+        }
+      }
+
+      // 5. Calculate distance on the backend (Haversine) against pickup coordinates
+      const pickupCoords: number[] | undefined = booking.pickupLocation?.location?.coordinates;
+      if (
+        !Array.isArray(pickupCoords) ||
+        pickupCoords.length < 2 ||
+        !Number.isFinite(Number(pickupCoords[0])) ||
+        !Number.isFinite(Number(pickupCoords[1])) ||
+        (Number(pickupCoords[0]) === 0 && Number(pickupCoords[1]) === 0)
+      ) {
+        return NextResponse.json(
+          { success: false, message: "Pickup GPS coordinates are not configured for this booking." },
+          { status: 400 }
+        );
+      }
+
+      const [pickupLng, pickupLat] = pickupCoords.map(Number);
+      const distanceMeters = calculateDistanceMeters(driverLat, driverLng, pickupLat, pickupLng);
+
+      if (distanceMeters > MAX_PICKUP_ARRIVAL_RADIUS_METERS) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: `You are ${distanceMeters}m away from the pickup location. Must be within ${MAX_PICKUP_ARRIVAL_RADIUS_METERS}m to mark reached.`,
+            data: {
+              distanceMeters,
+              allowedRadiusMeters: MAX_PICKUP_ARRIVAL_RADIUS_METERS,
+            },
+          },
+          { status: 400 }
+        );
+      }
+
+      // 6. Update booking status only after all validations succeed
       booking.bookingStatus = "driver_arrived";
       booking.driverArrivedAt = new Date();
       await booking.save();
@@ -127,6 +264,8 @@ async function handleTripStatusUpdate(request: Request) {
           data: {
             bookingId: booking.bookingId,
             bookingStatus: booking.bookingStatus,
+            distanceMeters,
+            gpsAccuracyMeters: gpsAccuracy,
           },
         },
         { status: 200 }
@@ -284,8 +423,8 @@ async function handleTripStatusUpdate(request: Request) {
               tier = localGroup?.morningHours?.perSecondChargeEnabled
                 ? localGroup.morningHours
                 : localGroup?.nightHours?.perSecondChargeEnabled
-                ? localGroup.nightHours
-                : localGroup?.morningHours || localGroup?.nightHours;
+                  ? localGroup.nightHours
+                  : localGroup?.morningHours || localGroup?.nightHours;
             } else if (booking.serviceType === "outstation") {
               tier = pricing.outstation?.[booking.tripType || "one_way"];
             }

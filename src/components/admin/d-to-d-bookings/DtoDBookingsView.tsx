@@ -269,10 +269,30 @@ export default function DtoDBookingsView() {
       render: (row: DtoDBooking) => (
         <Link
           href={`/admin/d-to-d-bookings/${row.id}`}
-          className="font-mono font-bold text-slate-900 hover:text-emerald-700 hover:underline text-xs inline-block whitespace-nowrap"
+          className="font-bold text-slate-900 hover:text-emerald-700 hover:underline text-xs inline-block whitespace-nowrap"
         >
           {row.bookingNumber}
         </Link>
+      ),
+    },
+    {
+      key: 'sourceDriver',
+      header: 'Source Driver (Initiator)',
+      render: (row: DtoDBooking) => (
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center justify-center font-bold text-xs shrink-0">
+            {row.sourceDriver?.name ? row.sourceDriver.name.charAt(0).toUpperCase() : 'D'}
+          </div>
+          <div>
+            <div className="text-xs font-bold text-slate-900">
+              {row.sourceDriver?.name || 'Peer Driver'}
+            </div>
+            <div className="text-[11px] text-slate-700 flex items-center gap-1">
+              <Phone className="w-3 h-3 text-slate-400" />
+              <span>{row.sourceDriver?.phone || 'No phone'}</span>
+            </div>
+          </div>
+        </div>
       ),
     },
     {
@@ -296,27 +316,6 @@ export default function DtoDBookingsView() {
           </span>
         );
       },
-    },
-
-    {
-      key: 'sourceDriver',
-      header: 'Source Driver (Initiator)',
-      render: (row: DtoDBooking) => (
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center justify-center font-bold text-xs shrink-0">
-            {row.sourceDriver?.name ? row.sourceDriver.name.charAt(0).toUpperCase() : 'D'}
-          </div>
-          <div>
-            <div className="text-xs font-bold text-slate-900">
-              {row.sourceDriver?.name || 'Peer Driver'}
-            </div>
-            <div className="text-[11px] text-slate-500 flex items-center gap-1">
-              <Phone className="w-3 h-3 text-slate-400" />
-              <span>{row.sourceDriver?.phone || 'No phone'}</span>
-            </div>
-          </div>
-        </div>
-      ),
     },
     {
       key: 'fulfillingDriver',

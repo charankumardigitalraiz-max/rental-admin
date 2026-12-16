@@ -64,7 +64,10 @@ export interface DtoDBooking {
   durationDays?: number;
   
   pickupLocation: string;
+  pickupCoordinates?: number[];
   dropLocation: string;
+  dropCoordinates?: number[];
+  stopovers?: { address: string; coordinates?: number[] }[];
   
   vehicleInfo: {
     type: string;
@@ -261,7 +264,25 @@ export function mapBackendDtoDToFrontend(b: any): DtoDBooking {
     durationDays: b.durationDays || 0,
     
     pickupLocation: b.pickupLocation?.address || 'Pickup Point',
+    pickupCoordinates: Array.isArray(b.pickupLocation?.location?.coordinates)
+      ? b.pickupLocation.location.coordinates
+      : undefined,
     dropLocation: b.dropLocation?.address || 'Drop Point',
+    dropCoordinates: Array.isArray(b.dropLocation?.location?.coordinates)
+      ? b.dropLocation.location.coordinates
+      : undefined,
+    stopovers: Array.isArray(b.stopovers)
+      ? b.stopovers
+          .map((s: any) =>
+            typeof s === 'string'
+              ? { address: s }
+              : {
+                  address: s?.address || s?.name || '',
+                  coordinates: s?.location?.coordinates || s?.coordinates,
+                }
+          )
+          .filter((s: { address: string }) => Boolean(s.address))
+      : [],
 
     vehicleInfo: {
       type: b.vehicleType || 'sedan',

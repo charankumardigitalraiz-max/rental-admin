@@ -130,7 +130,13 @@ export function mapBackendBookingToFrontend(b: any): DriverBooking {
     userId: customer._id?.toString() || (typeof b.userId === 'string' ? b.userId : b.userId?._id?.toString() || b.userId?.toString()),
     bookingType: b.serviceType?.toLowerCase() === 'outstation' ? 'Outstation' : (b.bookingType || 'Local'),
     pickupLocation: pickupLoc,
+    pickupCoordinates: Array.isArray(b.pickupLocation?.location?.coordinates)
+      ? b.pickupLocation.location.coordinates
+      : (Array.isArray(b.pickupCoordinates) ? b.pickupCoordinates : undefined),
     destinationLocation: dropLoc,
+    destinationCoordinates: Array.isArray(b.dropLocation?.location?.coordinates)
+      ? b.dropLocation.location.coordinates
+      : (Array.isArray(b.destinationCoordinates) ? b.destinationCoordinates : undefined),
     stopovers: Array.isArray(b.stopovers)
       ? b.stopovers
           .map((s: any) =>

@@ -248,7 +248,7 @@ export default function DriverBookingsView() {
       render: (b) => (
         <Link
           href={`/admin/driver-bookings/${b.id}`}
-          className="font-mono font-bold text-slate-900 hover:text-emerald-700 hover:underline text-xs inline-block whitespace-nowrap"
+          className="font-bold text-slate-900 hover:text-emerald-700 hover:underline text-xs inline-block whitespace-nowrap"
         >
           {b.bookingNumber}
         </Link>
@@ -459,8 +459,8 @@ export default function DriverBookingsView() {
                 setIsDriverDropdownOpen(false);
               }}
               className={`px-2.5 py-1.5 text-[10.5px] font-bold rounded-md border shadow-2xs active:scale-95 transition-all whitespace-nowrap cursor-pointer ${b.driverId
-                  ? 'bg-amber-50 hover:bg-amber-600 text-amber-700 hover:text-white border-amber-200 hover:border-amber-600'
-                  : 'bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border-emerald-200 hover:border-emerald-600'
+                ? 'bg-amber-50 hover:bg-amber-600 text-amber-700 hover:text-white border-amber-200 hover:border-amber-600'
+                : 'bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border-emerald-200 hover:border-emerald-600'
                 }`}
               title="Assign or Reassign Driver"
             >
@@ -648,8 +648,8 @@ export default function DriverBookingsView() {
                   </span>
                   <span
                     className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10.5px] font-bold border ${assigningBooking.bookingType?.toLowerCase() === 'outstation'
-                        ? 'bg-sky-50 text-sky-800 border-sky-200'
-                        : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      ? 'bg-sky-50 text-sky-800 border-sky-200'
+                      : 'bg-emerald-50 text-emerald-800 border-emerald-200'
                       }`}
                   >
                     {assigningBooking.bookingType} ({assigningBooking.durationHours}h)
@@ -730,9 +730,8 @@ export default function DriverBookingsView() {
                           <span className="text-slate-400">-- Choose Driver --</span>
                         )}
                         <ChevronDown
-                          className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${
-                            isDriverDropdownOpen ? 'rotate-180' : ''
-                          }`}
+                          className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${isDriverDropdownOpen ? 'rotate-180' : ''
+                            }`}
                         />
                       </button>
 
@@ -798,11 +797,10 @@ export default function DriverBookingsView() {
                                         setSelectedDriverOption(d);
                                         setIsDriverDropdownOpen(false);
                                       }}
-                                      className={`w-full px-3 py-2 text-left flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer ${
-                                        isSelected
+                                      className={`w-full px-3 py-2 text-left flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer ${isSelected
                                           ? 'bg-emerald-50/80 text-emerald-950'
                                           : 'hover:bg-slate-50 text-slate-800'
-                                      }`}
+                                        }`}
                                     >
                                       <div className="flex items-center gap-2.5 min-w-0">
                                         <div className="w-7 h-7 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200 flex items-center justify-center font-bold text-[11px] shrink-0">
@@ -819,16 +817,14 @@ export default function DriverBookingsView() {
                                       </div>
                                       <div className="flex items-center gap-2 shrink-0">
                                         <span
-                                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                                            d.dutyStatus === 'Online'
+                                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${d.dutyStatus === 'Online'
                                               ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                               : 'bg-rose-50 text-rose-700 border-rose-200'
-                                          }`}
+                                            }`}
                                         >
                                           <span
-                                            className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                                              d.dutyStatus === 'Online' ? 'bg-emerald-600' : 'bg-rose-500'
-                                            }`}
+                                            className={`w-1.5 h-1.5 rounded-full shrink-0 ${d.dutyStatus === 'Online' ? 'bg-emerald-600' : 'bg-rose-500'
+                                              }`}
                                           />
                                           {d.dutyStatus}
                                         </span>

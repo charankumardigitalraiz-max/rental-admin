@@ -34,6 +34,7 @@ import {
   X,
 } from 'lucide-react';
 import { RejectedDriver } from '@/types';
+import GoogleRouteMap, { MapLocationPoint } from '@/components/admin/common/GoogleRouteMap';
 
 interface DriverBookingDetailsViewProps {
   bookingId?: string;
@@ -66,6 +67,17 @@ export default function DriverBookingDetailsView({ bookingId }: DriverBookingDet
     title: string;
     description: string;
     time?: string;
+  } | null>(null);
+
+  const [selectedMapLocation, setSelectedMapLocation] = React.useState<{
+    mode: 'place' | 'route';
+    title: string;
+    address: string;
+    points: MapLocationPoint[];
+    origin?: string;
+    destination?: string;
+    waypoints?: string[];
+    type: 'pickup' | 'stopover' | 'destination' | 'route';
   } | null>(null);
 
   useEffect(() => {
@@ -335,11 +347,11 @@ export default function DriverBookingDetailsView({ bookingId }: DriverBookingDet
 
                   <Link
                     href={booking.customerId ? `/admin/customers/${booking.customerId}` : (booking.userId ? `/admin/customers/${booking.userId}` : '/admin/customers')}
-                    className="group px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg flex items-center gap-1.5 shadow-2xs transition-all shrink-0 cursor-pointer"
+                    className="px-3 py-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary-hover rounded-lg flex items-center gap-1.5 shadow-2xs transition-all shrink-0 cursor-pointer"
                     title="View Customer Profile"
                   >
                     <span>Profile</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700 transition-colors" />
+                    <ExternalLink className="w-3.5 h-3.5 text-white" />
                   </Link>
                 </div>
               </div>
@@ -425,7 +437,7 @@ export default function DriverBookingDetailsView({ bookingId }: DriverBookingDet
 
           {/* Pickup & Destination Location Card */}
           <div className={`card-white p-5 space-y-4 ${cardShadowClass}`}>
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center border border-emerald-100 shrink-0">
                   <Navigation className="w-4 h-4 text-emerald-700" />
@@ -434,16 +446,87 @@ export default function DriverBookingDetailsView({ bookingId }: DriverBookingDet
                   Trip Route & Locations
                 </h4>
               </div>
-              <span
-                className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${booking.stopovers && booking.stopovers.length > 0
-                  ? 'bg-amber-50 text-amber-800 border-amber-200/80'
-                  : 'bg-emerald-50 text-emerald-800 border-emerald-200/80'
-                  }`}
-              >
-                {booking.stopovers && booking.stopovers.length > 0
-                  ? `${booking.stopovers.length} Stopover${booking.stopovers.length > 1 ? 's' : ''}`
-                  : 'Direct Route'}
-              </span>
+              <div className="flex items-center gap-2">
+                <span
+                  className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${booking.stopovers && booking.stopovers.length > 0
+                    ? 'bg-amber-50 text-amber-800 border-amber-200/80'
+                    : 'bg-emerald-50 text-emerald-800 border-emerald-200/80'
+                    }`}
+                >
+                  {booking.stopovers && booking.stopovers.length > 0
+                    ? `${booking.stopovers.length} Stopover${booking.stopovers.length > 1 ? 's' : ''}`
+                    : 'Direct Route'}
+                </span>
+                {booking.pickupLocation && booking.destinationLocation && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const pickupHasCoords = booking.pickupCoordinates && booking.pickupCoordinates.length >= 2;
+                      const destHasCoords = booking.destinationCoordinates && booking.destinationCoordinates.length >= 2;
+                      const originPoint = pickupHasCoords
+                        ? `${booking.pickupCoordinates![1]},${booking.pickupCoordinates![0]}`
+                        : booking.pickupLocation;
+                      const destinationPoint = destHasCoords
+                        ? `${booking.destinationCoordinates![1]},${booking.destinationCoordinates![0]}`
+                        : booking.destinationLocation;
+                      const waypoints = (booking.stopovers || [])
+                        .map((s) =>
+                          s.coordinates && s.coordinates.length >= 2
+                            ? `${s.coordinates[1]},${s.coordinates[0]}`
+                            : s.address,
+                        )
+                        .filter(Boolean) as string[];
+
+                      const points: MapLocationPoint[] = [
+                        {
+                          label: 'P',
+                          title: 'Pickup Location',
+                          address: booking.pickupLocation,
+                          lat: pickupHasCoords ? booking.pickupCoordinates![1] : undefined,
+                          lng: pickupHasCoords ? booking.pickupCoordinates![0] : undefined,
+                          type: 'pickup',
+                        },
+                        ...(booking.stopovers || []).map((s, idx) => ({
+                          label: String(idx + 1),
+                          title: `Stopover ${idx + 1}`,
+                          address:
+                            s.address ||
+                            (s.coordinates && s.coordinates.length >= 2
+                              ? `${s.coordinates[1]}, ${s.coordinates[0]}`
+                              : `Stopover ${idx + 1}`),
+                          lat: s.coordinates && s.coordinates.length >= 2 ? s.coordinates[1] : undefined,
+                          lng: s.coordinates && s.coordinates.length >= 2 ? s.coordinates[0] : undefined,
+                          type: 'stopover' as const,
+                        })),
+                        {
+                          label: 'D',
+                          title: 'Destination Location',
+                          address: booking.destinationLocation,
+                          lat: destHasCoords ? booking.destinationCoordinates![1] : undefined,
+                          lng: destHasCoords ? booking.destinationCoordinates![0] : undefined,
+                          type: 'destination',
+                        },
+                      ];
+
+                      setSelectedMapLocation({
+                        mode: 'route',
+                        title: 'Full Trip Route',
+                        address: `${booking.pickupLocation} → ${booking.destinationLocation}`,
+                        points,
+                        origin: originPoint,
+                        destination: destinationPoint,
+                        waypoints,
+                        type: 'route',
+                      });
+                    }}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-primary hover:bg-primary-hover text-white shadow-2xs transition-colors cursor-pointer"
+                    title="View Full Route on Map"
+                  >
+                    <Navigation className="w-3 h-3" />
+                    <span>View Route</span>
+                  </button>
+                )}
+              </div>
             </div>
 
             <div className="relative pl-6 space-y-4 pt-1 before:absolute before:left-2.5 before:top-4 before:bottom-4 before:w-0.5 before:bg-gradient-to-b before:from-emerald-500 before:via-amber-400 before:to-rose-500">
@@ -452,10 +535,42 @@ export default function DriverBookingDetailsView({ bookingId }: DriverBookingDet
                 <div className="absolute -left-6 top-1.5 w-5 h-5 rounded-full bg-emerald-100 border-2 border-emerald-600 flex items-center justify-center">
                   <div className="w-1.5 h-1.5 rounded-full bg-emerald-700" />
                 </div>
-                <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-1">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-emerald-700 block">
-                    Pickup Location
-                  </span>
+                <div
+                  onClick={() => {
+                    if (!booking.pickupLocation) return;
+                    const hasCoords = booking.pickupCoordinates && booking.pickupCoordinates.length >= 2;
+                    const lat = hasCoords ? booking.pickupCoordinates![1] : undefined;
+                    const lng = hasCoords ? booking.pickupCoordinates![0] : undefined;
+                    setSelectedMapLocation({
+                      mode: 'place',
+                      title: 'Pickup Location',
+                      address: booking.pickupLocation,
+                      points: [
+                        {
+                          label: 'P',
+                          title: 'Pickup Location',
+                          address: booking.pickupLocation,
+                          lat,
+                          lng,
+                          type: 'pickup',
+                        },
+                      ],
+                      type: 'pickup',
+                    });
+                  }}
+                  className={`bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-1 ${booking.pickupLocation ? 'cursor-pointer hover:border-emerald-300 hover:bg-emerald-50/30 transition-all group' : ''}`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-emerald-700 block">
+                      Pickup Location
+                    </span>
+                    {booking.pickupLocation && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-white border border-slate-200 text-emerald-700 group-hover:bg-primary group-hover:text-white group-hover:border-primary transition-colors">
+                        <MapPin className="w-3 h-3" />
+                        <span>Map</span>
+                      </span>
+                    )}
+                  </div>
                   <p className="text-sm font-semibold text-slate-900 leading-snug">
                     {booking.pickupLocation || 'Not specified'}
                   </p>
@@ -465,38 +580,103 @@ export default function DriverBookingDetailsView({ bookingId }: DriverBookingDet
               {/* Intermediate Stopovers */}
               {booking.stopovers &&
                 booking.stopovers.length > 0 &&
-                booking.stopovers.map((stop, idx) => (
-                  <div key={idx} className="relative">
-                    <div className="absolute -left-6 top-1.5 w-5 h-5 rounded-full bg-amber-100 border-2 border-amber-500 flex items-center justify-center">
-                      <span className="text-[9px] font-bold text-amber-800">{idx + 1}</span>
-                    </div>
-                    <div className="bg-amber-50/40 p-3.5 rounded-xl border border-amber-200/80 space-y-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-amber-700 block">
-                          Stopover {idx + 1}
-                        </span>
-                        {stop.coordinates && stop.coordinates.length >= 2 && (
-                          <span className="text-[10.5px] font-mono text-slate-500">
-                            {stop.coordinates[1]?.toFixed(4)}, {stop.coordinates[0]?.toFixed(4)}
-                          </span>
-                        )}
+                booking.stopovers.map((stop, idx) => {
+                  const hasCoords = stop.coordinates && stop.coordinates.length >= 2;
+                  return (
+                    <div key={idx} className="relative">
+                      <div className="absolute -left-6 top-1.5 w-5 h-5 rounded-full bg-amber-100 border-2 border-amber-500 flex items-center justify-center">
+                        <span className="text-[9px] font-bold text-amber-800">{idx + 1}</span>
                       </div>
-                      <p className="text-sm font-semibold text-slate-900 leading-snug">
-                        {stop.address}
-                      </p>
+                      <div
+                        onClick={() => {
+                          if (!stop.address && !hasCoords) return;
+                          const addr = stop.address || `${stop.coordinates![1]}, ${stop.coordinates![0]}`;
+                          const lat = hasCoords ? stop.coordinates![1] : undefined;
+                          const lng = hasCoords ? stop.coordinates![0] : undefined;
+                          setSelectedMapLocation({
+                            mode: 'place',
+                            title: `Stopover ${idx + 1}`,
+                            address: addr,
+                            points: [
+                              {
+                                label: String(idx + 1),
+                                title: `Stopover ${idx + 1}`,
+                                address: addr,
+                                lat,
+                                lng,
+                                type: 'stopover',
+                              },
+                            ],
+                            type: 'stopover',
+                          });
+                        }}
+                        className="bg-amber-50/40 p-3.5 rounded-xl border border-amber-200/80 space-y-1 cursor-pointer hover:border-amber-400 transition-all group"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-semibold uppercase tracking-wider text-amber-700 block">
+                            Stopover {idx + 1}
+                          </span>
+                          <div className="flex items-center gap-2">
+                            {hasCoords && (
+                              <span className="text-[10.5px] font-mono text-slate-500">
+                                {stop.coordinates![1]?.toFixed(4)}, {stop.coordinates![0]?.toFixed(4)}
+                              </span>
+                            )}
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-white border border-amber-200 text-amber-800 group-hover:bg-primary group-hover:text-white group-hover:border-primary transition-colors">
+                              <MapPin className="w-3 h-3" />
+                              <span>Map</span>
+                            </span>
+                          </div>
+                        </div>
+                        <p className="text-sm font-semibold text-slate-900 leading-snug">
+                          {stop.address}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
 
               {/* Destination Location */}
               <div className="relative">
                 <div className="absolute -left-6 top-1.5 w-5 h-5 rounded-full bg-rose-100 border-2 border-rose-600 flex items-center justify-center">
                   <div className="w-1.5 h-1.5 rounded-full bg-rose-700" />
                 </div>
-                <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-1">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-rose-700 block">
-                    Destination Location
-                  </span>
+                <div
+                  onClick={() => {
+                    if (!booking.destinationLocation) return;
+                    const hasCoords = booking.destinationCoordinates && booking.destinationCoordinates.length >= 2;
+                    const lat = hasCoords ? booking.destinationCoordinates![1] : undefined;
+                    const lng = hasCoords ? booking.destinationCoordinates![0] : undefined;
+                    setSelectedMapLocation({
+                      mode: 'place',
+                      title: 'Destination Location',
+                      address: booking.destinationLocation,
+                      points: [
+                        {
+                          label: 'D',
+                          title: 'Destination Location',
+                          address: booking.destinationLocation,
+                          lat,
+                          lng,
+                          type: 'destination',
+                        },
+                      ],
+                      type: 'destination',
+                    });
+                  }}
+                  className={`bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-1 ${booking.destinationLocation ? 'cursor-pointer hover:border-rose-300 hover:bg-rose-50/20 transition-all group' : ''}`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-rose-700 block">
+                      Destination Location
+                    </span>
+                    {booking.destinationLocation && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-white border border-slate-200 text-rose-700 group-hover:bg-primary group-hover:text-white group-hover:border-primary transition-colors">
+                        <MapPin className="w-3 h-3" />
+                        <span>Map</span>
+                      </span>
+                    )}
+                  </div>
                   <p className="text-sm font-semibold text-slate-900 leading-snug">
                     {booking.destinationLocation || 'Not specified'}
                   </p>
@@ -837,11 +1017,11 @@ export default function DriverBookingDetailsView({ bookingId }: DriverBookingDet
                         {rej.driverId && (
                           <Link
                             href={`/admin/drivers/${rej.driverId}`}
-                            className="group px-2.5 py-1 text-[11px] font-bold text-white bg-primary hover:bg-slate-100 hover:text-primary border border-transparent hover:border-slate-300 rounded-lg flex items-center gap-1 shadow-2xs transition-all shrink-0 cursor-pointer"
+                            className="px-2.5 py-1 text-[11px] font-bold text-white bg-primary hover:bg-primary-hover rounded-lg flex items-center gap-1 shadow-2xs transition-all shrink-0 cursor-pointer"
                             title="View Driver Profile"
                           >
                             <span>Profile</span>
-                            <ExternalLink className="w-3 h-3 text-white group-hover:text-primary transition-colors" />
+                            <ExternalLink className="w-3 h-3 text-white" />
                           </Link>
                         )}
                       </div>
@@ -1050,6 +1230,129 @@ export default function DriverBookingDetailsView({ bookingId }: DriverBookingDet
           </div>
         </div>
       </div>
+
+      {/* Google Maps Location / Route Modal */}
+      {selectedMapLocation && (() => {
+        const mapsApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+        const isRoute = selectedMapLocation.mode === 'route';
+        const waypointsParam =
+          selectedMapLocation.waypoints && selectedMapLocation.waypoints.length > 0
+            ? selectedMapLocation.waypoints.join('|')
+            : '';
+
+        const firstPt = selectedMapLocation.points[0];
+        const mapQuery =
+          firstPt?.lat !== undefined && firstPt?.lng !== undefined
+            ? `${firstPt.lat},${firstPt.lng}`
+            : selectedMapLocation.address;
+
+        let embedSrc = '';
+        let externalUrl = '';
+
+        if (isRoute && selectedMapLocation.origin && selectedMapLocation.destination) {
+          if (mapsApiKey) {
+            embedSrc = `https://www.google.com/maps/embed/v1/directions?key=${encodeURIComponent(mapsApiKey)}&origin=${encodeURIComponent(selectedMapLocation.origin)}&destination=${encodeURIComponent(selectedMapLocation.destination)}${waypointsParam ? `&waypoints=${encodeURIComponent(waypointsParam)}` : ''}&mode=driving`;
+          } else {
+            embedSrc = `https://maps.google.com/maps?saddr=${encodeURIComponent(selectedMapLocation.origin)}&daddr=${encodeURIComponent(selectedMapLocation.destination)}&output=embed`;
+          }
+          externalUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(selectedMapLocation.origin)}&destination=${encodeURIComponent(selectedMapLocation.destination)}${waypointsParam ? `&waypoints=${encodeURIComponent(waypointsParam)}` : ''}&travelmode=driving`;
+        } else {
+          embedSrc = mapsApiKey
+            ? `https://www.google.com/maps/embed/v1/place?key=${encodeURIComponent(mapsApiKey)}&q=${encodeURIComponent(mapQuery)}`
+            : `https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`;
+          externalUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
+        }
+
+        return (
+          <div
+            onClick={() => setSelectedMapLocation(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-in fade-in duration-150"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl flex flex-col border border-slate-200 overflow-hidden max-h-[90vh]"
+            >
+              <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50/70">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center border shrink-0 ${
+                      selectedMapLocation.type === 'pickup'
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : selectedMapLocation.type === 'stopover'
+                          ? 'bg-amber-50 text-amber-700 border-amber-200'
+                          : selectedMapLocation.type === 'route'
+                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                            : 'bg-rose-50 text-rose-700 border-rose-200'
+                    }`}
+                  >
+                    {isRoute ? <Navigation className="w-4 h-4" /> : <MapPin className="w-4 h-4" />}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-bold text-sm text-slate-900">{selectedMapLocation.title}</h3>
+                      {isRoute && selectedMapLocation.waypoints && selectedMapLocation.waypoints.length > 0 && (
+                        <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                          {selectedMapLocation.waypoints.length} Stopover{selectedMapLocation.waypoints.length > 1 ? 's' : ''}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-500 truncate">{selectedMapLocation.address}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedMapLocation(null)}
+                  className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="w-full h-[440px] bg-slate-100 relative">
+                <GoogleRouteMap
+                  mode={selectedMapLocation.mode}
+                  points={selectedMapLocation.points}
+                  fallbackEmbedSrc={embedSrc}
+                />
+              </div>
+
+              <div className="px-5 py-3 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-xs">
+                {isRoute ? (
+                  <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-700">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
+                      Pickup
+                    </span>
+                    {selectedMapLocation.waypoints && selectedMapLocation.waypoints.length > 0 && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-2.5 h-2.5 rounded-full bg-orange-500" />
+                        Stopover{selectedMapLocation.waypoints.length > 1 ? 's' : ''}
+                      </span>
+                    )}
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 rounded-full bg-rose-600" />
+                      Destination
+                    </span>
+                  </div>
+                ) : (
+                  <span className="font-medium text-slate-600 truncate max-w-md">
+                    {selectedMapLocation.address}
+                  </span>
+                )}
+                <a
+                  href={externalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-white font-semibold transition-colors shrink-0"
+                >
+                  <span>Open in Google Maps</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Lightbox / Zoom Modal for Handover Photos */}
       {selectedPhoto && (

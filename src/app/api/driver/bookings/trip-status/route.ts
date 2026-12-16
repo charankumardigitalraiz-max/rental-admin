@@ -7,6 +7,7 @@ import Customer from "@/models/customer";
 import { verifyDriver } from "@/lib/auth";
 import { dispatchNotification } from "@/lib/notifications";
 import { uploadFile } from "@/lib/uploadFile";
+import { emitTripStatusUpdate } from "@/lib/socket";
 import mongoose from "mongoose";
 
 const MAX_GPS_ACCURACY_METERS = 150;
@@ -282,6 +283,13 @@ async function handleTripStatusUpdate(request: Request) {
       booking.driverArrivedAt = new Date();
       await booking.save();
 
+      emitTripStatusUpdate(booking.bookingId || "", String(booking._id), "driver_arrived", {
+        userId: booking.userId ? String(booking.userId) : null,
+        driverId: booking.driverId ? String(booking.driverId) : null,
+        driverArrivedAt: booking.driverArrivedAt,
+        distanceMeters,
+      });
+
       // Notify customer that driver has arrived
       try {
         const customer = await Customer.findById(booking.userId).select("fcmToken firstName");
@@ -417,6 +425,17 @@ async function handleTripStatusUpdate(request: Request) {
 
       await booking.save();
 
+      emitTripStatusUpdate(booking.bookingId || "", String(booking._id), "trip_started", {
+        userId: booking.userId ? String(booking.userId) : null,
+        driverId: booking.driverId ? String(booking.driverId) : null,
+        tripStartedAt: booking.tripStartedAt,
+        startTripPhoto: booking.startTripPhoto || null,
+        startTripPhotoTime: booking.startTripPhotoTime || null,
+        waitingMinutes,
+        waitingCharge,
+        totalAmount: booking.totalAmount,
+      });
+
       // Notify customer that trip has started
       try {
         const customer = await Customer.findById(booking.userId).select("fcmToken firstName");
@@ -534,6 +553,22 @@ async function handleTripStatusUpdate(request: Request) {
       }
 
       await booking.save();
+
+      // Emit Socket.io event so customer app & admin panel update in real time
+      emitTripStatusUpdate(booking.bookingId || "", String(booking._id), "trip_completed", {
+        userId: booking.userId ? String(booking.userId) : null,
+        driverId: booking.driverId ? String(booking.driverId) : null,
+        tripStartedAt: booking.tripStartedAt,
+        tripCompletedAt: booking.tripCompletedAt,
+        endTripPhoto: booking.endTripPhoto || null,
+        endTripPhotoTime: booking.endTripPhotoTime || null,
+        actualDistance: booking.actualDistance,
+        totalSeconds,
+        actualHours,
+        extraSeconds,
+        extraTimeCharge,
+        totalAmount: booking.totalAmount,
+      });
 
       // Notify customer that trip has completed
       try {

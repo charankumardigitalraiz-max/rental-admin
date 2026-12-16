@@ -47,6 +47,7 @@ export async function POST(request: NextRequest) {
       driverReferConfig: body.driverReferConfig || {},
       rejectionConfig: body.rejectionConfig || {},
       taxConfig: body.taxConfig || {},
+      ...(body.jobPostingConfig ? { jobPostingConfig: body.jobPostingConfig } : {}),
       ...(body.localStationRadiusKm !== undefined
         ? { localStationRadiusKm: Math.max(1, Number(body.localStationRadiusKm) || 30) }
         : {}),

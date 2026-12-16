@@ -11,6 +11,7 @@ import {
   AlertTriangle,
   Percent,
   Receipt,
+  Briefcase,
 } from 'lucide-react';
 
 export interface UserReferConfig {
@@ -37,6 +38,10 @@ export interface TaxConfig {
   valetParkingGstPercentage: number;
 }
 
+export interface JobPostingConfig {
+  postingFee: number;
+}
+
 const DEFAULT_USER_REFER_CONFIG: UserReferConfig = {
   referrerReward: 100,
   refereeReward: 50,
@@ -61,12 +66,17 @@ const DEFAULT_TAX_CONFIG: TaxConfig = {
   valetParkingGstPercentage: 18,
 };
 
+const DEFAULT_JOB_POSTING_CONFIG: JobPostingConfig = {
+  postingFee: 499,
+};
+
 export default function ChargesLimitsView() {
   const { toast } = useToast();
   const [userReferConfig, setUserReferConfig] = useState<UserReferConfig>(DEFAULT_USER_REFER_CONFIG);
   const [driverReferConfig, setDriverReferConfig] = useState<DriverReferConfig>(DEFAULT_DRIVER_REFER_CONFIG);
   const [rejectionConfig, setRejectionConfig] = useState<DriverRejectionConfig>(DEFAULT_REJECTION_CONFIG);
   const [taxConfig, setTaxConfig] = useState<TaxConfig>(DEFAULT_TAX_CONFIG);
+  const [jobPostingConfig, setJobPostingConfig] = useState<JobPostingConfig>(DEFAULT_JOB_POSTING_CONFIG);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -81,6 +91,7 @@ export default function ChargesLimitsView() {
           if (json.data.driverReferConfig) setDriverReferConfig(json.data.driverReferConfig);
           if (json.data.rejectionConfig) setRejectionConfig(json.data.rejectionConfig);
           if (json.data.taxConfig) setTaxConfig(json.data.taxConfig);
+          if (json.data.jobPostingConfig) setJobPostingConfig(json.data.jobPostingConfig);
         }
       } catch (err: any) {
         toast.error('Error', err?.message || 'Failed to load charges & tax settings');
@@ -96,7 +107,8 @@ export default function ChargesLimitsView() {
     setDriverReferConfig(DEFAULT_DRIVER_REFER_CONFIG);
     setRejectionConfig(DEFAULT_REJECTION_CONFIG);
     setTaxConfig(DEFAULT_TAX_CONFIG);
-    toast.info('Settings Reset', 'All referral, rejection, and tax settings have been reset to defaults.');
+    setJobPostingConfig(DEFAULT_JOB_POSTING_CONFIG);
+    toast.info('Settings Reset', 'All referral, rejection, tax, and job posting settings have been reset to defaults.');
   };
 
   const handleSave = async () => {
@@ -110,6 +122,7 @@ export default function ChargesLimitsView() {
           driverReferConfig,
           rejectionConfig,
           taxConfig,
+          jobPostingConfig,
         }),
       });
       const json = await res.json();
@@ -122,7 +135,7 @@ export default function ChargesLimitsView() {
           : 'Disabled';
         toast.success(
           'Settings Saved',
-          `Saved! Driver GST: ${driverGstLabel}, Valet GST: ${valetGstLabel}.`
+          `Saved! Driver GST: ${driverGstLabel}, Valet GST: ${valetGstLabel}, Job Fee: ₹${jobPostingConfig.postingFee}.`
         );
       } else {
         toast.error('Error', json.message || 'Failed to save settings');
@@ -402,9 +415,8 @@ export default function ChargesLimitsView() {
                 <div>
                   <span className="text-xs font-bold text-slate-900 block">Driver Booking GST</span>
                   <span
-                    className={`text-[10.5px] font-bold ${
-                      taxConfig.driverBookingGstEnabled ? 'text-emerald-700' : 'text-slate-500'
-                    }`}
+                    className={`text-[10.5px] font-bold ${taxConfig.driverBookingGstEnabled ? 'text-emerald-700' : 'text-slate-500'
+                      }`}
                   >
                     {taxConfig.driverBookingGstEnabled ? 'Enabled' : 'Disabled'}
                   </span>
@@ -417,15 +429,13 @@ export default function ChargesLimitsView() {
                       driverBookingGstEnabled: !prev.driverBookingGstEnabled,
                     }))
                   }
-                  className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer shrink-0 ${
-                    taxConfig.driverBookingGstEnabled ? 'bg-emerald-600' : 'bg-slate-300'
-                  }`}
+                  className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer shrink-0 ${taxConfig.driverBookingGstEnabled ? 'bg-emerald-600' : 'bg-slate-300'
+                    }`}
                   aria-label="Toggle Driver Booking GST"
                 >
                   <span
-                    className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform shadow-xs ${
-                      taxConfig.driverBookingGstEnabled ? 'translate-x-4.5' : 'translate-x-1'
-                    }`}
+                    className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform shadow-xs ${taxConfig.driverBookingGstEnabled ? 'translate-x-4.5' : 'translate-x-1'
+                      }`}
                   />
                 </button>
               </div>
@@ -461,9 +471,8 @@ export default function ChargesLimitsView() {
                 <div>
                   <span className="text-xs font-bold text-slate-900 block">Valet Parking GST</span>
                   <span
-                    className={`text-[10.5px] font-bold ${
-                      taxConfig.valetParkingGstEnabled ? 'text-emerald-700' : 'text-slate-500'
-                    }`}
+                    className={`text-[10.5px] font-bold ${taxConfig.valetParkingGstEnabled ? 'text-emerald-700' : 'text-slate-500'
+                      }`}
                   >
                     {taxConfig.valetParkingGstEnabled ? 'Enabled' : 'Disabled'}
                   </span>
@@ -476,15 +485,13 @@ export default function ChargesLimitsView() {
                       valetParkingGstEnabled: !prev.valetParkingGstEnabled,
                     }))
                   }
-                  className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer shrink-0 ${
-                    taxConfig.valetParkingGstEnabled ? 'bg-emerald-600' : 'bg-slate-300'
-                  }`}
+                  className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer shrink-0 ${taxConfig.valetParkingGstEnabled ? 'bg-emerald-600' : 'bg-slate-300'
+                    }`}
                   aria-label="Toggle Valet Parking GST"
                 >
                   <span
-                    className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform shadow-xs ${
-                      taxConfig.valetParkingGstEnabled ? 'translate-x-4.5' : 'translate-x-1'
-                    }`}
+                    className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform shadow-xs ${taxConfig.valetParkingGstEnabled ? 'translate-x-4.5' : 'translate-x-1'
+                      }`}
                   />
                 </button>
               </div>
@@ -512,6 +519,40 @@ export default function ChargesLimitsView() {
                   <Percent className="w-3.5 h-3.5 text-slate-500 absolute right-3 top-2.5" />
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* Card 4: Job Posting Prices */}
+        <div className="card-white p-5 sm:p-6 space-y-4">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
+            <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0 border border-indigo-100">
+              <Briefcase className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                Job Posting Price
+              </h3>
+            </div>
+          </div>
+
+          <div className="max-w-xs pt-1">
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-700 block">
+                Job Posting Amount (₹)
+              </label>
+              <input
+                type="number"
+                min={0}
+                value={jobPostingConfig.postingFee}
+                onChange={(e) =>
+                  setJobPostingConfig({
+                    postingFee: Math.max(0, Number(e.target.value)),
+                  })
+                }
+                className="w-full px-3 py-2 text-xs font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-600 shadow-2xs"
+              />
             </div>
           </div>
         </div>

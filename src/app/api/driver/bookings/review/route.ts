@@ -3,34 +3,36 @@ import mongoose from "mongoose";
 import connectToDatabase from "@/lib/mongodb";
 import DriverBooking from "@/models/driverBooking";
 import BookingReview from "@/models/bookingReview";
-import { verifyDriver } from "@/lib/auth";
+import Driver from "@/models/driver";
+import { verifyUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 /**
  * POST /api/driver/bookings/review
  *
- * Allows an authenticated driver to submit a review/rating after completing a ride.
+ * Allows an authenticated customer/user to submit a review/rating for a completed ride.
  * Body:
  * {
  *   "bookingId": "BKG-123456" or Mongo ObjectId (required),
  *   "rating": 5 (required, 1..5),
- *   "comment": "Polite customer, smooth trip" (optional, alias: "review"),
+ *   "comment": "Polite driver, smooth trip" (optional, alias: "review"),
  *   "tags": ["Polite", "On Time"] (optional)
  * }
  */
 export async function POST(request: Request) {
     try {
-        const driverPayload: any = verifyDriver(request);
-        if (!driverPayload?.id) {
+        const userPayload: any = verifyUser(request);
+        if (!userPayload?.id) {
             return NextResponse.json(
-                { success: false, message: "Unauthorized: Invalid or missing driver token" },
+                { success: false, message: "Unauthorized: Invalid or missing user token" },
                 { status: 401 }
             );
         }
 
         const body = await request.json().catch(() => ({}));
-        const targetBookingIdentifier = body.bookingId || body.id;
+        const rawBookingIdentifier = body.bookingId || body.id;
+        const targetBookingIdentifier = rawBookingIdentifier ? String(rawBookingIdentifier).trim() : "";
         const rawRating = body.rating;
         const rawComment = body.comment ?? body.review ?? "";
         const rawTags = Array.isArray(body.tags)
@@ -54,9 +56,9 @@ export async function POST(request: Request) {
 
         await connectToDatabase();
 
-        const driverObjectId = new mongoose.Types.ObjectId(driverPayload.id);
+        const userObjectId = new mongoose.Types.ObjectId(userPayload.id);
         const booking = await DriverBooking.findOne({
-            driverId: driverObjectId,
+            userId: { $in: [userObjectId, String(userPayload.id)] },
             $or: [
                 {
                     _id: mongoose.Types.ObjectId.isValid(targetBookingIdentifier)
@@ -69,7 +71,7 @@ export async function POST(request: Request) {
 
         if (!booking) {
             return NextResponse.json(
-                { success: false, message: "Booking not found or not assigned to this driver" },
+                { success: false, message: "Booking not found or does not belong to this user" },
                 { status: 404 }
             );
         }
@@ -86,10 +88,10 @@ export async function POST(request: Request) {
 
         const existingReview = await BookingReview.findOne({
             bookingId: booking._id,
-            reviewerRole: "driver",
+            reviewerRole: "user",
         }).lean();
 
-        if (existingReview || booking.isDriverRated) {
+        if (existingReview || booking.isUserRated) {
             return NextResponse.json(
                 { success: false, message: "You have already submitted a review for this booking." },
                 { status: 400 }
@@ -99,16 +101,32 @@ export async function POST(request: Request) {
         const review = await BookingReview.create({
             bookingId: booking._id,
             bookingCode: booking.bookingId || "",
-            reviewerRole: "driver",
-            driverId: driverObjectId,
-            userId: booking.userId || null,
+            reviewerRole: "user",
+            driverId: booking.driverId || null,
+            userId: userObjectId,
             rating: Math.round(rating * 10) / 10,
             comment: String(rawComment).trim(),
             tags: rawTags,
         });
 
-        booking.isDriverRated = true;
+        booking.isUserRated = true;
         await booking.save();
+
+        // Recalculate and update the driver's average rating
+        if (booking.driverId) {
+            try {
+                const stats = await BookingReview.aggregate([
+                    { $match: { driverId: booking.driverId, reviewerRole: "user" } },
+                    { $group: { _id: null, avgRating: { $avg: "$rating" } } },
+                ]);
+                if (stats.length > 0 && typeof stats[0].avgRating === "number") {
+                    const roundedAvg = Math.round(stats[0].avgRating * 10) / 10;
+                    await Driver.findByIdAndUpdate(booking.driverId, { rating: roundedAvg });
+                }
+            } catch (ratingErr: any) {
+                console.warn("Could not update driver average rating:", ratingErr?.message);
+            }
+        }
 
         return NextResponse.json(
             {
@@ -120,7 +138,7 @@ export async function POST(request: Request) {
                     rating: review.rating,
                     comment: review.comment,
                     tags: review.tags,
-                    isDriverRated: booking.isDriverRated,
+                    isUserRated: booking.isUserRated,
                     createdAt: review.createdAt,
                 },
             },
@@ -133,7 +151,7 @@ export async function POST(request: Request) {
                 { status: 400 }
             );
         }
-        console.error("Error submitting driver booking review:", error);
+        console.error("Error submitting user booking review:", error);
         return NextResponse.json(
             { success: false, message: error?.message || "Internal server error" },
             { status: 500 }
@@ -144,14 +162,14 @@ export async function POST(request: Request) {
 /**
  * GET /api/driver/bookings/review?bookingId=BKG-123456
  *
- * Fetches the driver's review for a specific booking or all reviews submitted by the driver.
+ * Fetches the authenticated user's review for a specific booking or all reviews submitted by the user.
  */
 export async function GET(request: Request) {
     try {
-        const driverPayload: any = verifyDriver(request);
-        if (!driverPayload?.id) {
+        const userPayload: any = verifyUser(request);
+        if (!userPayload?.id) {
             return NextResponse.json(
-                { success: false, message: "Unauthorized: Invalid or missing driver token" },
+                { success: false, message: "Unauthorized: Invalid or missing user token" },
                 { status: 401 }
             );
         }
@@ -159,12 +177,13 @@ export async function GET(request: Request) {
         await connectToDatabase();
 
         const url = new URL(request.url);
-        const targetBookingIdentifier = url.searchParams.get("bookingId") || url.searchParams.get("id");
-        const driverObjectId = new mongoose.Types.ObjectId(driverPayload.id);
+        const rawGetBookingId = url.searchParams.get("bookingId") || url.searchParams.get("id");
+        const targetBookingIdentifier = rawGetBookingId ? rawGetBookingId.trim() : "";
+        const userObjectId = new mongoose.Types.ObjectId(userPayload.id);
 
         if (targetBookingIdentifier) {
             const booking = await DriverBooking.findOne({
-                driverId: driverObjectId,
+                userId: { $in: [userObjectId, String(userPayload.id)] },
                 $or: [
                     {
                         _id: mongoose.Types.ObjectId.isValid(targetBookingIdentifier)
@@ -174,19 +193,19 @@ export async function GET(request: Request) {
                     { bookingId: targetBookingIdentifier },
                 ],
             })
-                .select("_id bookingId isDriverRated isUserRated bookingStatus")
+                .select("_id bookingId isUserRated isDriverRated bookingStatus")
                 .lean();
 
             if (!booking) {
                 return NextResponse.json(
-                    { success: false, message: "Booking not found or not assigned to this driver" },
+                    { success: false, message: "Booking not found or does not belong to this user" },
                     { status: 404 }
                 );
             }
 
             const review = await BookingReview.findOne({
                 bookingId: (booking as any)._id,
-                reviewerRole: "driver",
+                reviewerRole: "user",
             }).lean();
 
             return NextResponse.json(
@@ -195,8 +214,8 @@ export async function GET(request: Request) {
                     data: review || null,
                     meta: {
                         bookingId: (booking as any).bookingId,
-                        isDriverRated: Boolean((booking as any).isDriverRated),
                         isUserRated: Boolean((booking as any).isUserRated),
+                        isDriverRated: Boolean((booking as any).isDriverRated),
                         bookingStatus: (booking as any).bookingStatus,
                     },
                 },
@@ -209,12 +228,12 @@ export async function GET(request: Request) {
         const skip = (page - 1) * limit;
 
         const [reviews, total] = await Promise.all([
-            BookingReview.find({ driverId: driverObjectId, reviewerRole: "driver" })
+            BookingReview.find({ userId: userObjectId, reviewerRole: "user" })
                 .sort({ createdAt: -1 })
                 .skip(skip)
                 .limit(limit)
                 .lean(),
-            BookingReview.countDocuments({ driverId: driverObjectId, reviewerRole: "driver" }),
+            BookingReview.countDocuments({ userId: userObjectId, reviewerRole: "user" }),
         ]);
 
         return NextResponse.json(
@@ -231,7 +250,7 @@ export async function GET(request: Request) {
             { status: 200 }
         );
     } catch (error: any) {
-        console.error("Error fetching driver booking reviews:", error);
+        console.error("Error fetching user booking reviews:", error);
         return NextResponse.json(
             { success: false, message: error?.message || "Internal server error" },
             { status: 500 }

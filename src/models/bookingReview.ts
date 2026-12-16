@@ -4,7 +4,7 @@ export interface BookingReviewInterface extends Document {
     bookingId: mongoose.Types.ObjectId;
     bookingCode?: string;
     reviewerRole: "driver" | "user";
-    driverId: mongoose.Types.ObjectId;
+    driverId?: mongoose.Types.ObjectId | null;
     userId?: mongoose.Types.ObjectId | null;
     rating: number;
     comment: string;
@@ -35,7 +35,7 @@ const bookingReviewSchema: Schema = new Schema(
         driverId: {
             type: Schema.Types.ObjectId,
             ref: "Driver",
-            required: true,
+            default: null,
             index: true,
         },
         userId: {

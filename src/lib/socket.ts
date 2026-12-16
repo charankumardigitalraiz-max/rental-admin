@@ -53,6 +53,54 @@ export function emitBookingUpdate(bookingId: string, eventName: string, data: an
 }
 
 /**
+ * Emit booking status update event (e.g. driver_arrived, trip_started, trip_completed)
+ * to booking rooms and connected clients
+ */
+export function emitTripStatusUpdate(
+  bookingId: string,
+  bookingMongoId: string | undefined,
+  bookingStatus: "driver_arrived" | "trip_started" | "trip_completed" | string,
+  extraData?: any
+) {
+  if (global.io) {
+    const eventName = `booking:${bookingStatus}`;
+    const payload = {
+      bookingId,
+      bookingMongoId,
+      id: bookingMongoId,
+      bookingStatus,
+      status: bookingStatus,
+      ...extraData,
+    };
+    console.log(`📡 [Socket.io Emitted] Event: '${eventName}' | BookingId: ${bookingId}`);
+    if (bookingId) {
+      global.io.to(`booking:${bookingId}`).emit(eventName, payload);
+      global.io.to(`booking:${bookingId}`).emit("booking:status_updated", payload);
+    }
+    if (bookingMongoId && bookingMongoId !== bookingId) {
+      global.io.to(`booking:${bookingMongoId}`).emit(eventName, payload);
+      global.io.to(`booking:${bookingMongoId}`).emit("booking:status_updated", payload);
+    }
+    global.io.emit(eventName, payload);
+    global.io.emit("booking:status_updated", payload);
+    global.io.emit("admin:booking_updated", payload);
+  } else {
+    console.warn(`⚠️ [Socket.io] global.io is not initialized when emitting booking:${bookingStatus}`);
+  }
+}
+
+/**
+ * Emit trip completion event to booking rooms and connected clients
+ */
+export function emitTripCompleted(
+  bookingId: string,
+  bookingMongoId?: string,
+  extraData?: any
+) {
+  emitTripStatusUpdate(bookingId, bookingMongoId, "trip_completed", extraData);
+}
+
+/**
  * Emit event when a new job is posted for drivers
  */
 export function emitNewAvailableJob(jobData: any) {

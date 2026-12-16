@@ -119,15 +119,13 @@ export default function EmailSettingView() {
           <button
             type="button"
             onClick={() => setForm((p) => ({ ...p, isEnabled: !p.isEnabled }))}
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
-              form.isEnabled ? 'bg-emerald-600' : 'bg-slate-300'
-            }`}
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${form.isEnabled ? 'bg-emerald-600' : 'bg-slate-300'
+              }`}
             aria-label="Toggle Email Service"
           >
             <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                form.isEnabled ? 'translate-x-6' : 'translate-x-1'
-              }`}
+              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${form.isEnabled ? 'translate-x-6' : 'translate-x-1'
+                }`}
             />
           </button>
         </div>

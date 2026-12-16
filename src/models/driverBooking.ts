@@ -379,6 +379,26 @@ const driverBookingSchema: Schema = new Schema(
             }
         },
 
+        startTripPhoto: {
+            type: String,
+            default: null
+        },
+
+        startTripPhotoTime: {
+            type: Date,
+            default: null
+        },
+
+        endTripPhoto: {
+            type: String,
+            default: null
+        },
+
+        endTripPhotoTime: {
+            type: Date,
+            default: null
+        },
+
         pricingId: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "DriverPricing",

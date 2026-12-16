@@ -6,6 +6,7 @@ import CancellationPolicy from "@/models/cancellationPolicy";
 import Customer from "@/models/customer";
 import { verifyDriver } from "@/lib/auth";
 import { dispatchNotification } from "@/lib/notifications";
+import { uploadFile } from "@/lib/uploadFile";
 import mongoose from "mongoose";
 
 const MAX_GPS_ACCURACY_METERS = 150;
@@ -80,9 +81,52 @@ async function handleTripStatusUpdate(request: Request) {
 
     await connectToDatabase();
 
-    const body = await request.json().catch(() => ({}));
+    const contentType = request.headers.get("content-type") || "";
+    let body: Record<string, any> = {};
+    let uploadedPhotoFile: File | null = null;
+
+    if (contentType.includes("multipart/form-data")) {
+      const formData = await request.formData();
+      formData.forEach((value, key) => {
+        if (value instanceof File) {
+          console.log("[trip-status] formData file:", {
+            key,
+            name: value.name,
+            size: value.size,
+            type: value.type,
+          });
+          if (value.size > 0 && !uploadedPhotoFile) {
+            uploadedPhotoFile = value;
+          }
+        } else {
+          body[key] = value;
+        }
+      });
+    } else {
+      body = await request.json().catch(() => ({}));
+    }
+
     const { bookingId, id, action, otp, startOtp, actualDistance } = body;
-    console.log("payload", body)
+    console.log("payload", body);
+    console.log("[trip-status] image check:", {
+      contentType,
+      hasFile: Boolean(uploadedPhotoFile),
+      fileInfo: uploadedPhotoFile
+        ? {
+            name: (uploadedPhotoFile as File).name,
+            size: (uploadedPhotoFile as File).size,
+            type: (uploadedPhotoFile as File).type,
+          }
+        : null,
+      bodyImageFields: {
+        startTripPhoto: body.startTripPhoto,
+        startImage: body.startImage,
+        endTripPhoto: body.endTripPhoto,
+        endImage: body.endImage,
+        photo: body.photo,
+        image: body.image,
+      },
+    });
     const targetBookingIdentifier = bookingId || id;
     if (!targetBookingIdentifier) {
       return NextResponse.json(
@@ -288,8 +332,18 @@ async function handleTripStatusUpdate(request: Request) {
           { status: 400 }
         );
       }
+      if (!["driver_arrived", "driver_assigned", "driver_arriving"].includes(booking.bookingStatus || "")) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: `Cannot start trip from current status '${booking.bookingStatus}'.`,
+          },
+          { status: 400 }
+        );
+      }
 
-      const inputOtp = (otp || startOtp || "").toString().trim();
+      const rawOtp = otp ?? startOtp ?? body.start_otp;
+      const inputOtp = rawOtp !== undefined && rawOtp !== null ? String(rawOtp).trim() : "";
       if (!inputOtp) {
         return NextResponse.json(
           {
@@ -305,7 +359,27 @@ async function handleTripStatusUpdate(request: Request) {
         return NextResponse.json(
           {
             success: false,
-            message: "Invalid OTP. Please ask the customer for the correct start OTP.",
+            message: "Invalid OTP. Please enter the correct start OTP.",
+          },
+          { status: 400 }
+        );
+      }
+
+      // Require start trip photo before starting the trip
+      let resolvedStartPhoto: string | undefined;
+      if (uploadedPhotoFile) {
+        resolvedStartPhoto = await uploadFile(uploadedPhotoFile);
+      } else {
+        const rawStartPhoto = body.startTripPhoto ?? body.startImage ?? body.photo ?? body.image;
+        if (typeof rawStartPhoto === "string" && rawStartPhoto.trim()) {
+          resolvedStartPhoto = rawStartPhoto.trim();
+        }
+      }
+      if (!resolvedStartPhoto) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Start trip photo is required to start the ride.",
           },
           { status: 400 }
         );
@@ -314,6 +388,9 @@ async function handleTripStatusUpdate(request: Request) {
       booking.bookingStatus = "trip_started";
       const startedAt = new Date();
       booking.tripStartedAt = startedAt;
+      booking.startTripPhoto = resolvedStartPhoto;
+      booking.startTripPhotoTime = startedAt;
+      console.log("[trip-status] saved startTripPhoto:", resolvedStartPhoto);
 
       let waitingMinutes = 0;
       let waitingCharge = 0;
@@ -362,11 +439,13 @@ async function handleTripStatusUpdate(request: Request) {
       return NextResponse.json(
         {
           success: true,
-          message: "OTP validated successfully. Trip started!",
+          message: "OTP verified. Booking has been started!",
           data: {
             bookingId: booking.bookingId,
             bookingStatus: booking.bookingStatus,
             tripStartedAt: booking.tripStartedAt,
+            startTripPhoto: booking.startTripPhoto || null,
+            startTripPhotoTime: booking.startTripPhotoTime || null,
             waitingMinutes,
             waitingCharge,
             totalAmount: booking.totalAmount,
@@ -390,6 +469,21 @@ async function handleTripStatusUpdate(request: Request) {
       booking.bookingStatus = "trip_completed";
       const endTime = new Date();
       booking.tripCompletedAt = endTime;
+
+      // Save end trip photo if uploaded as file or passed as URL/string
+      let resolvedEndPhoto: string | undefined;
+      if (uploadedPhotoFile) {
+        resolvedEndPhoto = await uploadFile(uploadedPhotoFile);
+      } else {
+        const rawEndPhoto = body.endTripPhoto ?? body.endImage ?? body.photo ?? body.image;
+        if (typeof rawEndPhoto === "string" && rawEndPhoto.trim()) {
+          resolvedEndPhoto = rawEndPhoto.trim();
+        }
+      }
+      if (resolvedEndPhoto) {
+        booking.endTripPhoto = resolvedEndPhoto;
+        booking.endTripPhotoTime = endTime;
+      }
 
       if (actualDistance !== undefined && actualDistance !== null) {
         booking.actualDistance = Number(actualDistance) || 0;
@@ -470,6 +564,8 @@ async function handleTripStatusUpdate(request: Request) {
             bookingStatus: booking.bookingStatus,
             tripStartedAt: booking.tripStartedAt,
             tripCompletedAt: booking.tripCompletedAt,
+            endTripPhoto: booking.endTripPhoto || null,
+            endTripPhotoTime: booking.endTripPhotoTime || null,
             actualDistance: booking.actualDistance,
             totalSeconds,
             actualHours,

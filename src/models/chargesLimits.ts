@@ -21,6 +21,7 @@ export interface ChargesLimitsInterface extends Document {
     valetParkingGstEnabled: boolean;
     valetParkingGstPercentage: number;
   };
+  localStationRadiusKm: number;
   updatedBy?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -48,6 +49,7 @@ const chargesLimitsSchema: Schema = new Schema(
       valetParkingGstEnabled: { type: Boolean, default: true },
       valetParkingGstPercentage: { type: Number, default: 18 },
     },
+    localStationRadiusKm: { type: Number, default: 30, min: 1 },
     updatedBy: { type: String, default: "" },
   },
   { timestamps: true }

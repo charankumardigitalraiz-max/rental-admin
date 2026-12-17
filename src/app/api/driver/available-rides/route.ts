@@ -3,6 +3,7 @@ import connectToDatabase from "@/lib/mongodb";
 import DriverBooking from "@/models/driverBooking";
 import Customer from "@/models/customer";
 import Driver from "@/models/driver";
+import DriverSubscription from "@/models/driverSubscription";
 import { verifyDriver } from "@/lib/auth";
 import mongoose from "mongoose";
 
@@ -191,16 +192,75 @@ export async function GET(request: Request) {
       },
     ];
 
-    const result = await DriverBooking.aggregate(pipeline);
+    const [result, driverSubs] = await Promise.all([
+      DriverBooking.aggregate(pipeline),
+      DriverSubscription.find({ driverId: driverObjectId })
+        .sort({ createdAt: -1 })
+        .lean(),
+    ]);
 
     const totalBookings = result[0]?.metadata[0]?.total || 0;
     const rides = result[0]?.data || [];
+
+    const nowMs = Date.now();
+    const activeSub: any =
+      driverSubs.find(
+        (s: any) =>
+          (s.subscriptionStatus === "Active" || s.subscriptionStatus === "Expiring Soon") &&
+          new Date(s.expiryDate).getTime() > nowMs
+      ) || driverSubs[0];
+
+    let hasSubscription = false;
+    let subscription: any = {
+      status: "None",
+      planName: "No Plan",
+      startDate: "-",
+      expiryDate: "-",
+      daysRemaining: 0,
+      localEligible: false,
+      outstationEligible: false,
+    };
+
+    if (activeSub) {
+      const expiryMs = new Date(activeSub.expiryDate).getTime();
+      const daysRemaining = Math.max(0, Math.ceil((expiryMs - nowMs) / (1000 * 60 * 60 * 24)));
+      let computedStatus = activeSub.subscriptionStatus || "Active";
+      if (expiryMs <= nowMs && computedStatus === "Active") {
+        computedStatus = "Expired";
+      } else if (daysRemaining <= 3 && computedStatus === "Active") {
+        computedStatus = "Expiring Soon";
+      }
+
+      hasSubscription =
+        (computedStatus === "Active" || computedStatus === "Expiring Soon") && expiryMs > nowMs;
+
+      subscription = {
+        _id: String(activeSub._id),
+        planId: activeSub.planId ? String(activeSub.planId) : "",
+        planName: activeSub.planName || "Driver Plan",
+        amount: Number(activeSub.amount) || 0,
+        durationDays: Number(activeSub.durationDays) || 30,
+        billingCycle: activeSub.billingCycle || "monthly",
+        status: computedStatus,
+        startDate: activeSub.startDate ? new Date(activeSub.startDate).toISOString().split("T")[0] : "-",
+        expiryDate: activeSub.expiryDate ? new Date(activeSub.expiryDate).toISOString().split("T")[0] : "-",
+        daysRemaining,
+        localEligible: Boolean(activeSub.localEligible),
+        outstationEligible: Boolean(activeSub.outstationEligible),
+        maxRequestsPerDay: Number(activeSub.maxRequestsPerDay) || 999,
+        bookingsReceived: Number(activeSub.bookingsReceived) || 0,
+        completedBookings: Number(activeSub.completedBookings) || 0,
+        paymentStatus: activeSub.paymentStatus || "Successful",
+      };
+    }
 
     return NextResponse.json(
       {
         success: true,
         data: {
           rides,
+          hasSubscription,
+          subscription,
           pagination: {
             total: totalBookings,
             page,

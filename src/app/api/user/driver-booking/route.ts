@@ -431,8 +431,8 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
 
     // Pagination
-    const page = parseInt(searchParams.get("page") || "1");
-    const limit = parseInt(searchParams.get("limit") || "10");
+    const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
+    const limit = Math.max(1, parseInt(searchParams.get("limit") || "10", 10) || 10);
     const skip = (page - 1) * limit;
 
     // Build Query
@@ -445,12 +445,37 @@ export async function GET(request: Request) {
     };
     const andConditions: any[] = [];
 
-    // Status Filter (checks status OR bookingMode)
-    const status = searchParams.get("status");
-    if (status) {
-      andConditions.push({
-        $or: [{ status: status }, { bookingMode: status }]
-      });
+    // Status Filter (all, active, upcoming, completed, cancelled, pending, bookingStatus, or bookingMode)
+    const rawStatus = (searchParams.get("bookingStatus") || searchParams.get("status") || "").trim().toLowerCase();
+    if (rawStatus && rawStatus !== "all") {
+      if (rawStatus === "completed" || rawStatus === "trip_completed") {
+        andConditions.push({ bookingStatus: "trip_completed" });
+      } else if (rawStatus === "cancelled" || rawStatus === "canceled") {
+        andConditions.push({ bookingStatus: "cancelled" });
+      } else if (rawStatus === "active" || rawStatus === "ongoing") {
+        andConditions.push({
+          bookingStatus: {
+            $in: ["driver_assigned", "driver_arriving", "driver_arrived", "trip_started", "confirmed"],
+          },
+        });
+      } else if (rawStatus === "upcoming") {
+        andConditions.push({
+          bookingStatus: {
+            $in: ["pending", "confirmed", "driver_assigned"],
+          },
+        });
+      } else if (rawStatus === "scheduled" || rawStatus === "instant") {
+        andConditions.push({ bookingMode: rawStatus });
+      } else if (rawStatus.includes(",")) {
+        const list = rawStatus.split(",").map((s) => s.trim()).filter(Boolean);
+        if (list.length > 0) {
+          andConditions.push({ bookingStatus: { $in: list } });
+        }
+      } else {
+        andConditions.push({
+          $or: [{ bookingStatus: rawStatus }, { bookingMode: rawStatus }],
+        });
+      }
     }
 
     // Date Range Filter (based on createdAt or scheduledStartTime)

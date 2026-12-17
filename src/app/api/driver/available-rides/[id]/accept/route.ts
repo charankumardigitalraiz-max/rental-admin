@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import connectToDatabase from "@/lib/mongodb";
 import DriverBooking from "@/models/driverBooking";
+import DriverBookingHistory from "@/models/driverBookingHistory";
 import Driver from "@/models/driver";
 import Customer from "@/models/customer";
 import { verifyDriver } from "@/lib/auth";
@@ -101,6 +102,20 @@ export async function POST(
         { success: false, message: "Ride was just accepted by another driver" },
         { status: 409 }
       );
+    }
+
+    // Record acceptance in DriverBookingHistory
+    try {
+      await DriverBookingHistory.create({
+        driverId: driver._id,
+        bookingId: updatedBooking._id,
+        status: "accepted",
+        offeredAt: booking.createdAt || new Date(),
+        respondedAt: new Date(),
+        rejectionReason: null,
+      });
+    } catch (histErr: any) {
+      console.warn("Could not record DriverBookingHistory on accept:", histErr?.message);
     }
 
     // ⚡ 1. Tell all other drivers to remove this ride from available list

@@ -17,6 +17,7 @@ import {
   Plus,
   Edit3,
   Image as ImageIcon,
+  Loader2,
 } from 'lucide-react';
 import { BannerItem, UserBannerSection } from '@/types';
 import { useBannerStore } from '@/store/useBannerStore';
@@ -77,6 +78,7 @@ export default function DriverBannersView() {
 
   // Delete modal state
   const [bannerToDelete, setBannerToDelete] = useState<BannerItem | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // Quick Add via URL modal state
   const [isUrlModalOpen, setIsUrlModalOpen] = useState(false);
@@ -283,12 +285,17 @@ export default function DriverBannersView() {
   };
 
   const confirmDelete = async () => {
-    if (!bannerToDelete) return;
-    const ok = await deleteBanner(bannerToDelete.id || bannerToDelete._id!);
-    if (ok) {
-      toast.success('Deleted', 'Driver banner image removed.');
+    if (!bannerToDelete || isDeleting) return;
+    setIsDeleting(true);
+    try {
+      const ok = await deleteBanner(bannerToDelete.id || bannerToDelete._id!);
+      if (ok) {
+        toast.success('Deleted', 'Driver banner image removed.');
+      }
+      setBannerToDelete(null);
+    } finally {
+      setIsDeleting(false);
     }
-    setBannerToDelete(null);
   };
 
   // Section titles, subtitles, and exact dimensions
@@ -1022,18 +1029,29 @@ export default function DriverBannersView() {
             <div className="flex items-center gap-2.5 pt-1">
               <button
                 type="button"
+                disabled={isDeleting}
                 onClick={() => setBannerToDelete(null)}
-                className="flex-1 py-2.5 px-4 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-stone-100 hover:bg-stone-200 rounded-xl transition-colors cursor-pointer"
+                className="flex-1 py-2.5 px-4 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-stone-100 hover:bg-stone-200 rounded-xl transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Cancel
               </button>
               <button
                 type="button"
+                disabled={isDeleting}
                 onClick={confirmDelete}
-                className="flex-1 py-2.5 px-4 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-xs hover:shadow transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                className="flex-1 py-2.5 px-4 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-xs hover:shadow transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-70 disabled:cursor-not-allowed"
               >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>Yes, Delete</span>
+                {isDeleting ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Deleting...</span>
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Yes, Delete</span>
+                  </>
+                )}
               </button>
             </div>
           </div>

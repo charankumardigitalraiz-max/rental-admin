@@ -5,7 +5,7 @@ import DriverBookingHistory from "@/models/driverBookingHistory";
 import DriverSubscription from "@/models/driverSubscription";
 import Customer from "@/models/customer";
 import Driver from "@/models/driver";
-import DriverSubscription from "@/models/driverSubscription";
+// import DriverSubscription from "@/models/driverSubscription";
 import { verifyDriver } from "@/lib/auth";
 import mongoose from "mongoose";
 

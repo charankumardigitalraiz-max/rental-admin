@@ -1,13 +1,13 @@
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface DriverInterface extends Document {
-    firstName: string;
-    lastName: string;
-    email: string;
+    firstName?: string;
+    lastName?: string;
+    email?: string;
     phone: string;
     address?: string;
     driverId: string;
-    licenseNumber: string;
+    licenseNumber?: string;
     pancardNumber?: string;
     pancard?: string;
     aadhaarNumber?: string;
@@ -27,6 +27,8 @@ export interface DriverInterface extends Document {
     status: string;
     isOnline?: boolean;
     isVerified?: boolean;
+    isOtpVerified?: boolean;
+    isRegistered?: boolean;
     fcmToken?: string;
     rating?: number;
     vehicleType?: string;
@@ -43,13 +45,13 @@ export interface DriverInterface extends Document {
 
 const driverSchema: Schema = new Schema(
     {
-        firstName: { type: String, required: true },
-        lastName: { type: String, required: true },
-        email: { type: String, required: true, unique: true },
+        firstName: { type: String, default: "" },
+        lastName: { type: String, default: "" },
+        email: { type: String, unique: true, sparse: true },
         phone: { type: String, required: true },
         address: { type: String },
         driverId: { type: String, required: true, unique: true },
-        licenseNumber: { type: String, required: true, unique: true },
+        licenseNumber: { type: String, unique: true, sparse: true },
         pancardNumber: { type: String },
         pancard: { type: String },
         aadhaarNumber: { type: String },
@@ -68,6 +70,8 @@ const driverSchema: Schema = new Schema(
         status: { type: String, default: "pending" },
         isOnline: { type: Boolean, default: false },
         isVerified: { type: Boolean, default: false },
+        isOtpVerified: { type: Boolean, default: false },
+        isRegistered: { type: Boolean, default: true },
         fcmToken: { type: String },
     },
     {

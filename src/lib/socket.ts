@@ -10,7 +10,11 @@ declare global {
 export function emitNewAvailableRide(rideData: any) {
   if (global.io) {
     console.log(`📡 [Socket.io Emitted] Event: 'ride:new_available' to room 'available_rides' | BookingId: ${rideData?.bookingId || rideData?._id}`);
-    global.io.to("available_rides").emit("ride:new_available", rideData);
+    if (rideData?.sourceDriverId) {
+      global.io.to("available_rides").except(`driver:${rideData.sourceDriverId}`).emit("ride:new_available", rideData);
+    } else {
+      global.io.to("available_rides").emit("ride:new_available", rideData);
+    }
     global.io.emit("admin:new_booking", rideData);
   } else {
     console.warn(`⚠️ [Socket.io] global.io is not initialized when emitting ride:new_available`);

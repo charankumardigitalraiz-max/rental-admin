@@ -184,14 +184,13 @@ export async function POST(
 
     const chargesLimits: any = await ChargesLimits.findOne().sort({ updatedAt: -1 }).lean();
     const rejectionLimit = Number(chargesLimits?.rejectionConfig?.rejectionLimit) || 3;
-    const deductionPercentage = Number(chargesLimits?.rejectionConfig?.deductionPercentage) || 10;
+    const deductionAmount = Number(chargesLimits?.rejectionConfig?.deductionAmount ?? 50);
 
     let penaltyAmount = 0;
     let isSuspended = false;
 
     if (weeklyRejections >= 2) {
-      const baseForPenalty = Number(booking.driverFee || booking.totalAmount || 0);
-      penaltyAmount = Math.round((baseForPenalty * deductionPercentage) / 100);
+      penaltyAmount = Math.max(0, Math.round(deductionAmount));
 
       const driverUpdate: any = {};
       if (penaltyAmount > 0) {
@@ -212,7 +211,7 @@ export async function POST(
         message: isSuspended
           ? `Ride rejected. Weekly rejection limit (${rejectionLimit}) reached — penalty ₹${penaltyAmount} applied and account suspended.`
           : penaltyAmount > 0
-          ? `Ride rejected. Penalty of ₹${penaltyAmount} (${deductionPercentage}%) applied.`
+          ? `Ride rejected. Penalty of ₹${penaltyAmount} applied.`
           : "Ride rejected successfully for this driver. Other drivers can still accept.",
         data: {
           bookingId: updatedBooking?.bookingId || booking.bookingId,

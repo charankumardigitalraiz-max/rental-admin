@@ -13,7 +13,7 @@ export interface ChargesLimitsInterface extends Document {
   };
   rejectionConfig: {
     rejectionLimit: number;
-    deductionPercentage: number;
+    deductionAmount: number;
   };
   taxConfig: {
     driverBookingGstEnabled: boolean;
@@ -44,7 +44,7 @@ const chargesLimitsSchema: Schema = new Schema(
     },
     rejectionConfig: {
       rejectionLimit: { type: Number, default: 3 },
-      deductionPercentage: { type: Number, default: 10 },
+      deductionAmount: { type: Number, default: 50 },
     },
     taxConfig: {
       driverBookingGstEnabled: { type: Boolean, default: true },

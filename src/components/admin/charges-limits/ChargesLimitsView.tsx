@@ -28,7 +28,7 @@ export interface DriverReferConfig {
 
 export interface DriverRejectionConfig {
   rejectionLimit: number; // Driver daily rejection limit
-  deductionPercentage: number; // Final rejection deduction percentage
+  deductionAmount: number; // Final rejection deduction price (₹)
 }
 
 export interface TaxConfig {
@@ -56,7 +56,7 @@ const DEFAULT_DRIVER_REFER_CONFIG: DriverReferConfig = {
 
 const DEFAULT_REJECTION_CONFIG: DriverRejectionConfig = {
   rejectionLimit: 3,
-  deductionPercentage: 10,
+  deductionAmount: 50,
 };
 
 const DEFAULT_TAX_CONFIG: TaxConfig = {
@@ -89,7 +89,12 @@ export default function ChargesLimitsView() {
         if (json.success && json.data) {
           if (json.data.userReferConfig) setUserReferConfig(json.data.userReferConfig);
           if (json.data.driverReferConfig) setDriverReferConfig(json.data.driverReferConfig);
-          if (json.data.rejectionConfig) setRejectionConfig(json.data.rejectionConfig);
+          if (json.data.rejectionConfig) {
+            setRejectionConfig({
+              rejectionLimit: json.data.rejectionConfig.rejectionLimit ?? 3,
+              deductionAmount: json.data.rejectionConfig.deductionAmount ?? 50,
+            });
+          }
           if (json.data.taxConfig) setTaxConfig(json.data.taxConfig);
           if (json.data.jobPostingConfig) setJobPostingConfig(json.data.jobPostingConfig);
         }
@@ -360,35 +365,32 @@ export default function ChargesLimitsView() {
               <input
                 type="number"
                 min={0}
+                disabled
                 value={rejectionConfig.rejectionLimit}
                 onChange={(e) =>
                   setRejectionConfig({ ...rejectionConfig, rejectionLimit: Number(e.target.value) })
                 }
-                className="w-full px-3 py-2 text-xs font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-600 shadow-2xs"
+                className="w-full px-3 py-2 text-xs font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-600 shadow-2xs disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
               />
             </div>
 
-            {/* Final Rejection Deduction Percentage */}
+            {/* Final Rejection Deduction Price */}
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-slate-700 block">
-                Final Rejection Deduction (%)
+                Final Rejection Deduction (₹)
               </label>
-              <div className="relative">
-                <input
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={rejectionConfig.deductionPercentage}
-                  onChange={(e) =>
-                    setRejectionConfig({
-                      ...rejectionConfig,
-                      deductionPercentage: Number(e.target.value),
-                    })
-                  }
-                  className="w-full px-3 py-2 text-xs font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-600 shadow-2xs pr-8"
-                />
-                <Percent className="w-3.5 h-3.5 text-slate-500 absolute right-3 top-2.5" />
-              </div>
+              <input
+                type="number"
+                min={0}
+                value={rejectionConfig.deductionAmount}
+                onChange={(e) =>
+                  setRejectionConfig({
+                    ...rejectionConfig,
+                    deductionAmount: Math.max(0, Number(e.target.value)),
+                  })
+                }
+                className="w-full px-3 py-2 text-xs font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-600 shadow-2xs"
+              />
             </div>
           </div>
         </div>

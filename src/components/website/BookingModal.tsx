@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { Car, Clock, Navigation, Crown, MapPin, Calendar, CheckCircle2, ShieldCheck, X, Ticket, ArrowRight, Phone } from 'lucide-react';
-import { vehicleTypes, pricingConfigAdmin } from '@/data/websiteData';
+import React from 'react';
+import { Car, Crown, Smartphone, Phone, X } from 'lucide-react';
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -11,384 +10,200 @@ interface BookingModalProps {
   initialData?: any;
 }
 
-export default function BookingModal({ isOpen, onClose, serviceType = 'local', initialData }: BookingModalProps) {
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+const APP_LINKS = {
+  user: {
+    android:
+      process.env.NEXT_PUBLIC_USER_ANDROID_APP_URL ||
+      'https://play.google.com/store/apps',
+    ios:
+      process.env.NEXT_PUBLIC_USER_IOS_APP_URL ||
+      'https://apps.apple.com',
+  },
+  driver: {
+    android:
+      process.env.NEXT_PUBLIC_DRIVER_ANDROID_APP_URL ||
+      'https://play.google.com/store/apps',
+    ios:
+      process.env.NEXT_PUBLIC_DRIVER_IOS_APP_URL ||
+      'https://apps.apple.com',
+  },
+};
 
-  // Form Fields
-  const [category, setCategory] = useState(serviceType);
-  const [pickup, setPickup] = useState(initialData?.pickup || 'Indiranagar 100ft Road, Bangalore');
-  const [destination, setDestination] = useState(initialData?.destination || 'Koramangala Sony World Signal');
-  const [bookingDate, setBookingDate] = useState('2026-09-17');
-  const [bookingTime, setBookingTime] = useState('16:30');
-  const [durationHours, setDurationHours] = useState(initialData?.durationHours || 4);
-  const [vehicle, setVehicle] = useState(initialData?.vehicleType || 'Sedan');
-  const [staffCount, setStaffCount] = useState(initialData?.requiredStaffCount || 4);
+function GooglePlayIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M3.61 1.814L13.793 12 3.61 22.186a1.75 1.75 0 0 1-.61-1.34V3.154c0-.517.224-.995.61-1.34zm1.418-.94l11.27 6.453-2.505 2.505L5.028.874zm12.567 7.196l2.893 1.656c.95.544.95 1.998 0 2.542l-2.893 1.656-2.77-2.77 2.77-3.084zm-1.297 6.578l-11.27 6.454 8.765-8.959 2.505 2.505z" />
+    </svg>
+  );
+}
 
-  // Customer Details
-  const [customerName, setCustomerName] = useState('');
-  const [customerPhone, setCustomerPhone] = useState('');
-  const [customerEmail, setCustomerEmail] = useState('');
+function AppleLogoIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z" />
+    </svg>
+  );
+}
 
-  // Generated Booking Ref
-  const [generatedBookingId, setGeneratedBookingId] = useState('');
-
-  useEffect(() => {
-    if (serviceType) setCategory(serviceType);
-    if (initialData) {
-      if (initialData.pickup) setPickup(initialData.pickup);
-      if (initialData.destination) setDestination(initialData.destination);
-      if (initialData.durationHours) setDurationHours(initialData.durationHours);
-      if (initialData.vehicleType) setVehicle(initialData.vehicleType);
-      if (initialData.requiredStaffCount) setStaffCount(initialData.requiredStaffCount);
-    }
-  }, [serviceType, initialData]);
-
+export default function BookingModal({
+  isOpen,
+  onClose,
+  serviceType = 'local',
+}: BookingModalProps) {
   if (!isOpen) return null;
 
-  const handleNext = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (step === 1) {
-      setStep(2);
-    } else if (step === 2) {
-      // Generate Booking ID
-      const randomNum = Math.floor(1000 + Math.random() * 9000);
-      const prefix = category === 'valet' ? 'VLT' : 'DRV';
-      setGeneratedBookingId(`${prefix}-2026-${randomNum}`);
-      setStep(3);
-    }
-  };
-
-  const handleReset = () => {
-    setStep(1);
-    onClose();
-  };
+  const serviceSubtitle =
+    serviceType === 'valet'
+      ? 'Book event valet teams & chauffeurs seamlessly from our mobile app.'
+      : serviceType === 'outstation'
+        ? 'Schedule outstation highway chauffeurs with live tracking & OTP safety.'
+        : 'Book verified acting drivers in 60 seconds with live GPS tracking.';
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-gradient-to-b from-[#023526] via-[#02281d] to-[#011c14] text-white rounded-3xl border border-[#c5a880]/40 max-w-xl w-full p-6 sm:p-8 relative custom-shadow text-left my-8 overflow-hidden">
-        {/* Top Shimmer Line */}
-        <div className="absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#c5a880]/60 to-transparent pointer-events-none" />
-
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white text-slate-900 rounded-2xl border border-stone-200 max-w-2xl w-full p-6 sm:p-8 relative shadow-2xl text-left my-8 overflow-hidden"
+      >
         {/* Close Button */}
         <button
-          onClick={handleReset}
-          className="absolute top-5 right-5 text-slate-400 hover:text-white bg-black/30 p-2 rounded-full transition-all"
+          type="button"
+          onClick={onClose}
+          aria-label="Close modal"
+          className="absolute top-5 right-5 text-slate-400 hover:text-slate-700 hover:bg-stone-100 p-2 rounded-full transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
-        {/* Modal Header */}
-        <div className="flex items-center gap-3 mb-6 pb-4 border-b border-white/10">
-          <div className="w-10 h-10 rounded-xl gold-gradient-bg flex items-center justify-center text-[#012218] font-bold">
-            {category === 'valet' ? <Crown className="w-5 h-5" /> : <Car className="w-5 h-5" />}
+        {/* Clean Editorial Header */}
+        <div className="pr-10 mb-6">
+          <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9c7f56] mb-1.5">
+            {serviceType === 'valet' ? (
+              <Crown className="w-3.5 h-3.5" />
+            ) : (
+              <Smartphone className="w-3.5 h-3.5" />
+            )}
+            <span>DRIVONIX Mobile</span>
           </div>
-          <div>
-            <h3 className="text-xl font-extrabold text-white tracking-tight">
-              {category === 'local' && 'Book Hourly Acting Driver'}
-              {category === 'outstation' && 'Book Outstation Highway Driver'}
-              {category === 'valet' && 'Request Event Valet Management'}
-            </h3>
-            <p className="text-xs text-[#c5a880]">Step {step} of 3 - Instant Dispatch Confirmation</p>
-          </div>
+          <h3 className="text-xl sm:text-2xl font-semibold text-[#023526] tracking-tight">
+            Download the App to Book
+          </h3>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
+            {serviceSubtitle}
+          </p>
         </div>
 
-        {/* Step 1: Trip & Vehicle Details */}
-        {step === 1 && (
-          <form onSubmit={handleNext} className="space-y-4">
-            {category !== 'valet' ? (
-              <>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Pickup Location</label>
-                  <div className="relative">
-                    <MapPin className="w-4 h-4 text-[#c5a880] absolute left-3 top-3" />
-                    <input
-                      type="text"
-                      required
-                      value={pickup}
-                      onChange={(e) => setPickup(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2.5 bg-black/40 border border-white/20 rounded-xl text-white text-xs focus:outline-none focus:border-[#c5a880]"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
-                    {category === 'outstation' ? 'Destination City' : 'Destination Address'}
-                  </label>
-                  <div className="relative">
-                    <Navigation className="w-4 h-4 text-[#c5a880] absolute left-3 top-3" />
-                    <input
-                      type="text"
-                      required={category === 'outstation'}
-                      value={destination}
-                      onChange={(e) => setDestination(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2.5 bg-black/40 border border-white/20 rounded-xl text-white text-xs focus:outline-none focus:border-[#c5a880]"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">Booking Date</label>
-                    <input
-                      type="date"
-                      required
-                      value={bookingDate}
-                      onChange={(e) => setBookingDate(e.target.value)}
-                      className="w-full px-3 py-2.5 bg-black/40 border border-white/20 rounded-xl text-white text-xs focus:outline-none focus:border-[#c5a880]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">Pickup Time</label>
-                    <input
-                      type="time"
-                      required
-                      value={bookingTime}
-                      onChange={(e) => setBookingTime(e.target.value)}
-                      className="w-full px-3 py-2.5 bg-black/40 border border-white/20 rounded-xl text-white text-xs focus:outline-none focus:border-[#c5a880]"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">Vehicle Category</label>
-                    <select
-                      value={vehicle}
-                      onChange={(e) => setVehicle(e.target.value)}
-                      className="w-full py-2.5 px-3 bg-black/40 border border-white/20 rounded-xl text-white text-xs focus:outline-none focus:border-[#c5a880]"
-                    >
-                      {vehicleTypes.map((v) => (
-                        <option key={v.type} value={v.type}>
-                          {v.type}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">Duration (Hours)</label>
-                    <select
-                      value={durationHours}
-                      onChange={(e) => setDurationHours(parseInt(e.target.value))}
-                      className="w-full py-2.5 px-3 bg-black/40 border border-white/20 rounded-xl text-white text-xs focus:outline-none focus:border-[#c5a880]"
-                    >
-                      <option value="2">2 Hours</option>
-                      <option value="4">4 Hours</option>
-                      <option value="6">6 Hours</option>
-                      <option value="8">8 Hours</option>
-                      <option value="12">12 Hours</option>
-                    </select>
-                  </div>
-                </div>
-              </>
-            ) : (
-              <>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Event Name</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Royal Wedding Gala / Tech Summit 2026"
-                    value={initialData?.eventName || pickup.includes('Wedding') || pickup.includes('Summit') ? pickup : (initialData?.eventName || 'Grand Royal Event')}
-                    onChange={(e) => setPickup(e.target.value)}
-                    className="w-full px-3 py-2.5 bg-black/40 border border-white/20 rounded-xl text-white text-xs focus:outline-none focus:border-[#c5a880]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Event Location & Venue Address</label>
-                  <div className="relative">
-                    <MapPin className="w-4 h-4 text-[#c5a880] absolute left-3 top-3" />
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. The Leela Palace, Old Airport Rd, Kodihalli, Bengaluru"
-                      value={destination}
-                      onChange={(e) => setDestination(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2.5 bg-black/40 border border-white/20 rounded-xl text-white text-xs focus:outline-none focus:border-[#c5a880]"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">Event Date</label>
-                    <input
-                      type="date"
-                      required
-                      value={bookingDate}
-                      onChange={(e) => setBookingDate(e.target.value)}
-                      className="w-full px-3 py-2.5 bg-black/40 border border-white/20 rounded-xl text-white text-xs focus:outline-none focus:border-[#c5a880]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">Event Start Time</label>
-                    <input
-                      type="time"
-                      required
-                      value={bookingTime}
-                      onChange={(e) => setBookingTime(e.target.value)}
-                      className="w-full px-3 py-2.5 bg-black/40 border border-white/20 rounded-xl text-white text-xs focus:outline-none focus:border-[#c5a880]"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">Valet Staff Count (Persons)</label>
-                    <input
-                      type="number"
-                      min="1"
-                      max="50"
-                      value={staffCount}
-                      onChange={(e) => setStaffCount(parseInt(e.target.value) || 1)}
-                      className="w-full px-3 py-2.5 bg-black/40 border border-white/20 rounded-xl text-white text-xs focus:outline-none focus:border-[#c5a880]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">Duration (Hours)</label>
-                    <select
-                      value={durationHours}
-                      onChange={(e) => setDurationHours(parseInt(e.target.value))}
-                      className="w-full py-2.5 px-3 bg-black/40 border border-white/20 rounded-xl text-white text-xs focus:outline-none focus:border-[#c5a880]"
-                    >
-                      <option value="2">2 Hours</option>
-                      <option value="4">4 Hours</option>
-                      <option value="6">6 Hours</option>
-                      <option value="8">8 Hours</option>
-                      <option value="12">12 Hours</option>
-                    </select>
-                  </div>
-                </div>
-              </>
-            )}
-
-            <div className="pt-4">
-              <button
-                type="submit"
-                className="w-full gold-gradient-bg text-[#012218] font-extrabold text-xs py-3.5 rounded-xl gold-shadow hover:brightness-110 transition-all flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span>Continue to Passenger Details</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          </form>
-        )}
-
-        {/* Step 2: Passenger Info */}
-        {step === 2 && (
-          <form onSubmit={handleNext} className="space-y-4">
+        {/* Side-by-Side App Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Customer / User App */}
+          <div className="rounded-xl border border-stone-200 bg-[#faf8f5] p-5 flex flex-col justify-between gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">Your Full Name</label>
-              <input
-                type="text"
-                required
-                value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-                placeholder="e.g. Aarav Sharma"
-                className="w-full px-3 py-2.5 bg-black/40 border border-white/20 rounded-xl text-white text-xs focus:outline-none focus:border-[#c5a880]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">Phone Number (for SMS & Driver Call)</label>
-              <input
-                type="tel"
-                required
-                value={customerPhone}
-                onChange={(e) => setCustomerPhone(e.target.value)}
-                placeholder="+91 98765 43210"
-                className="w-full px-3 py-2.5 bg-black/40 border border-white/20 rounded-xl text-white text-xs focus:outline-none focus:border-[#c5a880]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">Email Address</label>
-              <input
-                type="email"
-                required
-                value={customerEmail}
-                onChange={(e) => setCustomerEmail(e.target.value)}
-                placeholder="aarav.sharma@example.com"
-                className="w-full px-3 py-2.5 bg-black/40 border border-white/20 rounded-xl text-white text-xs focus:outline-none focus:border-[#c5a880]"
-              />
-            </div>
-
-            <div className="p-3 bg-white/5 border border-white/10 rounded-xl text-[11px] text-slate-300 flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#c5a880] shrink-0" />
-              <span>Driver contact details will be dispatched immediately via SMS after confirmation.</span>
-            </div>
-
-            <div className="flex items-center gap-3 pt-4">
-              <button
-                type="button"
-                onClick={() => setStep(1)}
-                className="w-1/3 py-3 rounded-xl bg-white/10 text-white font-bold text-xs hover:bg-white/20"
-              >
-                Back
-              </button>
-              <button
-                type="submit"
-                className="w-2/3 gold-gradient-bg text-[#012218] font-extrabold text-xs py-3.5 rounded-xl gold-shadow hover:brightness-110 transition-all flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span>Confirm & Dispatch Driver</span>
-                <CheckCircle2 className="w-4 h-4" />
-              </button>
-            </div>
-          </form>
-        )}
-
-        {/* Step 3: Confirmation Receipt */}
-        {step === 3 && (
-          <div className="text-center py-4 space-y-5">
-            <div className="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-8 h-8" />
-            </div>
-
-            <div>
-              <h3 className="text-2xl font-extrabold text-white">Booking Confirmed!</h3>
-              <p className="text-xs text-slate-300 mt-1">
-                Your driver matching request has been received by our Live Operations Center.
+              <div className="w-10 h-10 rounded-xl bg-[#023526] text-[#e3cca8] flex items-center justify-center mb-3.5">
+                <Smartphone className="w-5 h-5" />
+              </div>
+              <h4 className="text-base font-semibold text-[#023526]">
+                User App
+              </h4>
+              <p className="text-xs text-slate-600 font-medium mt-1 leading-relaxed">
+                For customers booking hourly, outstation &amp; event valet drivers.
               </p>
             </div>
 
-            {/* Generated Ticket Box */}
-            <div className="p-5 rounded-2xl bg-black/50 border border-[#c5a880]/40 text-left space-y-3 font-mono text-xs">
-              <div className="flex justify-between border-b border-white/10 pb-2">
-                <span className="text-slate-400">Booking Reference:</span>
-                <span className="font-bold text-[#c5a880]">{generatedBookingId}</span>
+            <div className="space-y-2.5 pt-1">
+              <a
+                href={APP_LINKS.user.android}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 rounded-xl bg-[#023526] hover:bg-[#034432] px-4 py-2.5 text-white transition-colors"
+              >
+                <GooglePlayIcon className="w-4 h-4 text-[#e3cca8] shrink-0" />
+                <span className="leading-tight">
+                  <span className="block text-[9px] uppercase tracking-wider text-[#e3cca8]">
+                    Get it on
+                  </span>
+                  <span className="block text-xs font-semibold">Google Play</span>
+                </span>
+              </a>
+
+              <a
+                href={APP_LINKS.user.ios}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 rounded-xl bg-white hover:bg-stone-50 border border-stone-300 hover:border-[#023526] px-4 py-2.5 text-[#023526] transition-colors"
+              >
+                <AppleLogoIcon className="w-4 h-4 text-[#023526] shrink-0" />
+                <span className="leading-tight">
+                  <span className="block text-[9px] uppercase tracking-wider text-slate-500">
+                    Download on the
+                  </span>
+                  <span className="block text-xs font-semibold">App Store</span>
+                </span>
+              </a>
+            </div>
+          </div>
+
+          {/* Driver Partner App */}
+          <div className="rounded-xl border border-stone-200 bg-[#faf8f5] p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div className="w-10 h-10 rounded-xl bg-white border border-stone-200 text-[#023526] flex items-center justify-center mb-3.5 shadow-2xs">
+                <Car className="w-5 h-5" />
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">Passenger:</span>
-                <span className="text-white font-semibold">{customerName}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">Pickup Location:</span>
-                <span className="text-white truncate max-w-[200px]">{pickup}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">Date & Time:</span>
-                <span className="text-white">{bookingDate} @ {bookingTime}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">Assigned Driver:</span>
-                <span className="text-emerald-400 font-bold">Vikram Singh (Rating 4.9★)</span>
-              </div>
+              <h4 className="text-base font-semibold text-[#023526]">
+                Driver App
+              </h4>
+              <p className="text-xs text-slate-600 font-medium  mt-1 leading-relaxed">
+                For verified drivers accepting rides, managing schedules &amp; earnings.
+              </p>
             </div>
 
-            <button
-              onClick={handleReset}
-              className="w-full py-3.5 gold-gradient-bg text-[#012218] font-extrabold text-xs rounded-xl hover:brightness-110"
-            >
-              Done & Return to Homepage
-            </button>
-          </div>
-        )}
+            <div className="space-y-2.5 pt-1">
+              <a
+                href={APP_LINKS.driver.android}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 rounded-xl bg-[#023526] hover:bg-[#034432] px-4 py-2.5 text-white transition-colors"
+              >
+                <GooglePlayIcon className="w-4 h-4 text-[#e3cca8] shrink-0" />
+                <span className="leading-tight">
+                  <span className="block text-[9px] uppercase tracking-wider text-[#e3cca8]">
+                    Get it on
+                  </span>
+                  <span className="block text-xs font-semibold">Google Play</span>
+                </span>
+              </a>
 
+              <a
+                href={APP_LINKS.driver.ios}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 rounded-xl bg-white hover:bg-stone-50 border border-stone-300 hover:border-[#023526] px-4 py-2.5 text-[#023526] transition-colors"
+              >
+                <AppleLogoIcon className="w-4 h-4 text-[#023526] shrink-0" />
+                <span className="leading-tight">
+                  <span className="block text-[9px] uppercase tracking-wider text-slate-500">
+                    Download on the
+                  </span>
+                  <span className="block text-xs font-semibold">App Store</span>
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Clean Minimal Footer */}
+        <div className="-mx-6 -mb-6 sm:-mx-8 sm:-mb-8 mt-6 px-6 sm:px-8 py-3.5 bg-[#faf8f5] border-t border-stone-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="text-slate-500">Need immediate dispatch assistance?</span>
+          <a
+            href="tel:+917799667934"
+            className="inline-flex items-center gap-1.5 font-semibold text-[#023526] hover:underline tabular-nums"
+          >
+            <Phone className="w-3.5 h-3.5 text-[#9c7f56]" />
+            <span>+91 77996 67934</span>
+          </a>
+        </div>
       </div>
     </div>
   );

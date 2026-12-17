@@ -126,8 +126,8 @@ export default function Footer({ onOpenBooking: _onOpenBooking }: FooterProps) {
                 </span>
               </span>
             </a>
-            <p className="mt-3 max-w-xs text-xs leading-relaxed text-[#f7f4ee]/65">
-              Premier on-demand acting drivers and luxury event valet teams, available 24/7.
+            <p className="mt-3 max-w-sm text-xs leading-6 text-[#f7f4ee]/85">
+              Premier on-demand acting drivers, outstation highway chauffeurs, and luxury event valet teams. Police-verified professionals, OTP-secured rides, and instant dispatch available 24/7.
             </p>
             <div className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#c5a880]/30 bg-white/[0.04] px-3 py-1 text-[10.5px] font-medium text-[#e3cca8]">
               <ShieldCheck className="size-3.5 text-[#c5a880]" />
@@ -137,7 +137,7 @@ export default function Footer({ onOpenBooking: _onOpenBooking }: FooterProps) {
 
           {/* Quick Links (2-Column Compact List with Icons) */}
           <nav aria-label="Footer" className="lg:col-span-5">
-            <p className="eyebrow-label text-[#c5a880]">Quick links</p>
+            <p className="eyebrow-label text-[#e3cca8]">Quick links</p>
             <ul className="mt-3.5 grid grid-cols-2 gap-x-5 gap-y-2.5 text-xs">
               {NAV_LINKS.map((link) => {
                 const Icon = link.icon;
@@ -145,9 +145,9 @@ export default function Footer({ onOpenBooking: _onOpenBooking }: FooterProps) {
                   <li key={link.href}>
                     <a
                       href={link.href}
-                      className="group inline-flex items-center gap-2 text-[#f7f4ee]/75 transition-colors hover:text-[#e3cca8]"
+                      className="group inline-flex items-center gap-2 text-[#f7f4ee] transition-colors hover:text-[#e3cca8]"
                     >
-                      <Icon className="size-3.5 shrink-0 text-[#c5a880]/80 transition-transform duration-200 group-hover:scale-110 group-hover:text-[#e3cca8]" />
+                      <Icon className="size-3.5 shrink-0 text-[#e3cca8] transition-transform duration-200 group-hover:scale-110" />
                       <span>{link.label}</span>
                     </a>
                   </li>
@@ -156,18 +156,18 @@ export default function Footer({ onOpenBooking: _onOpenBooking }: FooterProps) {
               <li>
                 <Link
                   href="/contact-us"
-                  className="group inline-flex items-center gap-2 text-[#f7f4ee]/75 transition-colors hover:text-[#e3cca8]"
+                  className="group inline-flex items-center gap-2 text-[#f7f4ee] transition-colors hover:text-[#e3cca8]"
                 >
-                  <Mail className="size-3.5 shrink-0 text-[#c5a880]/80 transition-transform duration-200 group-hover:scale-110 group-hover:text-[#e3cca8]" />
+                  <Mail className="size-3.5 shrink-0 text-[#e3cca8] transition-transform duration-200 group-hover:scale-110" />
                   <span>Contact Us</span>
                 </Link>
               </li>
               <li>
                 <Link
                   href="/privacy-policy"
-                  className="group inline-flex items-center gap-2 text-[#f7f4ee]/75 transition-colors hover:text-[#e3cca8]"
+                  className="group inline-flex items-center gap-2 text-[#f7f4ee] transition-colors hover:text-[#e3cca8]"
                 >
-                  <FileText className="size-3.5 shrink-0 text-[#c5a880]/80 transition-transform duration-200 group-hover:scale-110 group-hover:text-[#e3cca8]" />
+                  <FileText className="size-3.5 shrink-0 text-[#e3cca8] transition-transform duration-200 group-hover:scale-110" />
                   <span>Privacy Policy</span>
                 </Link>
               </li>
@@ -219,9 +219,14 @@ export default function Footer({ onOpenBooking: _onOpenBooking }: FooterProps) {
         </div>
 
         <div className="h-px w-full bg-gradient-to-r from-transparent via-[#c5a880]/30 to-transparent" aria-hidden />
-        <div className="flex flex-wrap justify-between gap-2 py-4 text-[11px] text-[#f7f4ee]/50">
-          <p>© 2026 DRIVONIX Driver &amp; Valet Services. All rights reserved.</p>
-          <p>Police-verified chauffeurs · 18% GST included in quoted totals</p>
+        <div className="flex flex-wrap items-center justify-between gap-2 py-4 text-[11px] text-[#f7f4ee]/70">
+          <p>© 2027 DRIVONIX Driver &amp; Valet Services. All rights reserved.</p>
+          <p>
+            Designed by{' '}
+            <span className="text-[#e3cca8] font-medium">
+              Digitalraiz Creative Solutions
+            </span>
+          </p>
         </div>
       </div>
     </footer>

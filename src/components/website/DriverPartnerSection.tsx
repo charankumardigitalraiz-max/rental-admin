@@ -128,7 +128,7 @@ export default function DriverPartnerSection() {
               })}
             </ul>
 
-            <div className="mt-9 flex flex-wrap items-center gap-4">
+            {/* <div className="mt-9 flex flex-wrap items-center gap-4">
               <button
                 type="button"
                 onClick={handleOpenModal}
@@ -141,7 +141,7 @@ export default function DriverPartnerSection() {
                 <ShieldCheck className="size-4 text-[#9c7f56]" />
                 48-hour quick verification
               </span>
-            </div>
+            </div> */}
           </div>
 
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">

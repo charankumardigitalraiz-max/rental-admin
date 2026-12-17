@@ -121,7 +121,7 @@ export default function ValetEventShowcase({ onOpenBooking }: ValetEventShowcase
               ))}
             </div>
 
-            <div className="mt-8">
+            {/* <div className="mt-8">
               <button
                 type="button"
                 onClick={() => onOpenBooking('valet')}
@@ -130,7 +130,7 @@ export default function ValetEventShowcase({ onOpenBooking }: ValetEventShowcase
                 <span>Plan valet for my event</span>
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
               </button>
-            </div>
+            </div> */}
           </div>
         </div>
 

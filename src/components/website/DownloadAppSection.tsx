@@ -1,7 +1,26 @@
 'use client';
 
 import React from 'react';
-import { Check, MapPin, Navigation, ShieldCheck, Star } from 'lucide-react';
+import { Car, Check, MapPin, Navigation, ShieldCheck, Smartphone, Star } from 'lucide-react';
+
+const APP_LINKS = {
+  user: {
+    android:
+      process.env.NEXT_PUBLIC_USER_ANDROID_APP_URL ||
+      'https://play.google.com/store/apps',
+    ios:
+      process.env.NEXT_PUBLIC_USER_IOS_APP_URL ||
+      'https://apps.apple.com',
+  },
+  driver: {
+    android:
+      process.env.NEXT_PUBLIC_DRIVER_ANDROID_APP_URL ||
+      'https://play.google.com/store/apps',
+    ios:
+      process.env.NEXT_PUBLIC_DRIVER_IOS_APP_URL ||
+      'https://apps.apple.com',
+  },
+};
 
 function GooglePlayIcon({ className = 'size-6' }: { className?: string }) {
   return (
@@ -23,6 +42,7 @@ const APP_FEATURES = [
   'Live GPS chauffeur tracking & family route sharing',
   '60-second repeat booking with saved locations',
   'OTP-verified trip start, 24/7 SOS & instant GST invoices',
+  'Dedicated Driver Partner app for trip alerts & daily earnings',
 ];
 
 export default function DownloadAppSection() {
@@ -40,10 +60,10 @@ export default function DownloadAppSection() {
               </span>
             </h2>
             <p className="mt-3.5 text-sm sm:text-base text-slate-600 max-w-lg leading-relaxed">
-              Book verified acting drivers, schedule highway trips, and track your chauffeur live — all from one effortless app.
+              Book verified acting drivers, schedule highway trips, or join as a driver partner — dedicated apps for both customers and drivers. Enjoy instant dispatch, OTP-verified trip starts, live GPS tracking, and transparent earnings available 24/7.
             </p>
 
-            <ul className="mt-7 space-y-3.5">
+            {/* <ul className="mt-7 space-y-3.5">
               {APP_FEATURES.map((feature) => (
                 <li key={feature} className="flex items-center gap-3 text-sm text-[#023526]">
                   <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#023526] text-[#e3cca8]">
@@ -52,45 +72,103 @@ export default function DownloadAppSection() {
                   <span className="font-medium text-slate-700">{feature}</span>
                 </li>
               ))}
-            </ul>
+            </ul> */}
 
-            {/* Store Download Buttons */}
-            <div className="mt-9 flex flex-wrap items-center gap-3.5">
-              <a
-                href="#download-app"
-                onClick={(e) => e.preventDefault()}
-                className="group inline-flex min-w-[184px] items-center gap-3.5 rounded-2xl border border-[#c5a880]/40 bg-[#023526] hover:bg-[#034432] px-5 py-3 text-white shadow-elegant transition-all duration-300 hover:-translate-y-0.5 active:scale-95"
-              >
-                <span className="grid size-9 place-items-center rounded-xl bg-white/10 text-[#e3cca8] transition-colors group-hover:bg-[#c5a880] group-hover:text-[#023526]">
-                  <GooglePlayIcon className="size-4.5" />
-                </span>
-                <span className="text-left leading-tight">
-                  <span className="block text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#e3cca8]">
-                    Get it on
+            {/* User App & Driver App Download Cards */}
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {/* User App */}
+              <div className="rounded-2xl border border-stone-200 bg-[#faf8f5] p-4 space-y-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="grid size-8 place-items-center rounded-lg bg-[#023526] text-[#e3cca8] shrink-0">
+                    <Smartphone className="size-4" />
                   </span>
-                  <span className="mt-0.5 block text-[15px] font-semibold tracking-tight">
-                    Google Play
-                  </span>
-                </span>
-              </a>
+                  <div>
+                    <h3 className="text-sm font-semibold text-[#023526] leading-tight">
+                      User App
+                    </h3>
+                    <p className="text-[11px] text-slate-500">For Customers</p>
+                  </div>
+                </div>
 
-              <a
-                href="#download-app"
-                onClick={(e) => e.preventDefault()}
-                className="group inline-flex min-w-[184px] items-center gap-3.5 rounded-2xl border border-stone-300 bg-white hover:border-[#023526] px-5 py-3 text-[#023526] shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:shadow-elegant active:scale-95"
-              >
-                <span className="grid size-9 place-items-center rounded-xl bg-[#f7f4ee] text-[#023526] transition-colors group-hover:bg-[#023526] group-hover:text-[#e3cca8]">
-                  <AppleLogoIcon className="size-5" />
-                </span>
-                <span className="text-left leading-tight">
-                  <span className="block text-[9.5px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-                    Download on the
+                <div className="space-y-2">
+                  <a
+                    href={APP_LINKS.user.android}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-3 rounded-xl bg-[#023526] hover:bg-[#034432] px-3.5 py-2 text-white transition-colors"
+                  >
+                    <GooglePlayIcon className="size-4 text-[#e3cca8] shrink-0" />
+                    <span className="text-left leading-tight">
+                      <span className="block text-[8.5px] font-semibold uppercase tracking-[0.14em] text-[#e3cca8]">
+                        Get it on
+                      </span>
+                      <span className="block text-xs font-semibold">Google Play</span>
+                    </span>
+                  </a>
+
+                  <a
+                    href={APP_LINKS.user.ios}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-3 rounded-xl border border-stone-300 bg-white hover:border-[#023526] px-3.5 py-2 text-[#023526] transition-colors"
+                  >
+                    <AppleLogoIcon className="size-4 text-[#023526] shrink-0" />
+                    <span className="text-left leading-tight">
+                      <span className="block text-[8.5px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                        Download on the
+                      </span>
+                      <span className="block text-xs font-semibold">App Store</span>
+                    </span>
+                  </a>
+                </div>
+              </div>
+
+              {/* Driver App */}
+              <div className="rounded-2xl border border-stone-200 bg-[#faf8f5] p-4 space-y-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="grid size-8 place-items-center rounded-lg bg-white border border-stone-200 text-[#023526] shrink-0">
+                    <Car className="size-4" />
                   </span>
-                  <span className="mt-0.5 block text-[15px] font-semibold tracking-tight">
-                    App Store
-                  </span>
-                </span>
-              </a>
+                  <div>
+                    <h3 className="text-sm font-semibold text-[#023526] leading-tight">
+                      Driver App
+                    </h3>
+                    <p className="text-[11px] text-slate-500">For Driver Partners</p>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <a
+                    href={APP_LINKS.driver.android}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-3 rounded-xl bg-[#023526] hover:bg-[#034432] px-3.5 py-2 text-white transition-colors"
+                  >
+                    <GooglePlayIcon className="size-4 text-[#e3cca8] shrink-0" />
+                    <span className="text-left leading-tight">
+                      <span className="block text-[8.5px] font-semibold uppercase tracking-[0.14em] text-[#e3cca8]">
+                        Get it on
+                      </span>
+                      <span className="block text-xs font-semibold">Google Play</span>
+                    </span>
+                  </a>
+
+                  <a
+                    href={APP_LINKS.driver.ios}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-3 rounded-xl border border-stone-300 bg-white hover:border-[#023526] px-3.5 py-2 text-[#023526] transition-colors"
+                  >
+                    <AppleLogoIcon className="size-4 text-[#023526] shrink-0" />
+                    <span className="text-left leading-tight">
+                      <span className="block text-[8.5px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                        Download on the
+                      </span>
+                      <span className="block text-xs font-semibold">App Store</span>
+                    </span>
+                  </a>
+                </div>
+              </div>
             </div>
 
             <div className="mt-5 flex items-center gap-2 text-xs text-slate-500">
@@ -110,61 +188,73 @@ export default function DownloadAppSection() {
             <div className="absolute inset-x-6 inset-y-8 rounded-[2.5rem] bg-[#f7f4ee] border border-[#c5a880]/25 pointer-events-none" />
 
             {/* Phone Frame */}
-            <div className="relative w-[280px] sm:w-[296px] rounded-[2.75rem] border-[6px] border-[#023526] bg-[#faf8f5] p-4 shadow-[0_28px_65px_-18px_rgba(2,53,38,0.28)]">
-              {/* Top Speaker / Dynamic Island */}
-              <div className="mx-auto mb-4 h-4 w-20 rounded-full bg-[#023526]" />
+            <div className="relative w-[280px] sm:w-[300px] min-h-[460px] flex flex-col justify-between rounded-[2.75rem] border-[6px] border-[#023526] bg-[#faf8f5] p-5 shadow-[0_28px_65px_-18px_rgba(2,53,38,0.28)]">
+              <div>
+                {/* Top Speaker / Dynamic Island */}
+                <div className="mx-auto mb-5 h-4 w-20 rounded-full bg-[#023526]" />
 
-              {/* App Header */}
-              <div className="flex items-center justify-between px-1">
-                <div>
-                  <p className="text-[10px] font-semibold tracking-[0.2em] text-[#9c7f56] uppercase">
-                    DRIVONIX
-                  </p>
-                  <p className="text-sm font-semibold text-[#023526]">Live Chauffeur</p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[10px] font-semibold text-[#023526]">
-                  <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  14 mins
-                </span>
-              </div>
-
-              {/* Active Trip Card */}
-              <div className="mt-4 rounded-2xl bg-[#023526] p-4 text-white">
-                <div className="flex items-center justify-between text-[11px] text-[#e3cca8]">
-                  <span className="flex items-center gap-1.5 font-medium">
-                    <Navigation className="size-3.5" /> En Route to Pickup
+                {/* App Header */}
+                <div className="flex items-center justify-between px-1">
+                  <div>
+                    <p className="text-[10px] font-semibold tracking-[0.2em] text-[#9c7f56] uppercase">
+                      DRIVONIX
+                    </p>
+                    <p className="text-sm font-semibold text-[#023526]">Live Chauffeur</p>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[10px] font-semibold text-[#023526]">
+                    <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    14 mins
                   </span>
-                  <span className="font-semibold tracking-widest text-white">PIN 4829</span>
                 </div>
 
-                <div className="mt-3.5 flex items-center gap-3 border-t border-white/10 pt-3">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#c5a880] text-[#023526] text-xs font-bold">
-                    RK
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-white truncate">Rajesh K.</p>
-                    <p className="text-[10.5px] text-[#f7f4ee]/70">4.9★ · Police Verified</p>
+                {/* Active Trip Card */}
+                <div className="mt-5 rounded-2xl bg-[#023526] p-4 text-white">
+                  <div className="flex items-center justify-between text-[11px] text-[#e3cca8]">
+                    <span className="flex items-center gap-1.5 font-medium">
+                      <Navigation className="size-3.5" /> En Route to Pickup
+                    </span>
+                    <span className="font-semibold tracking-widest text-white">PIN 4829</span>
+                  </div>
+
+                  <div className="mt-4 flex items-center gap-3 border-t border-white/10 pt-3.5">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#c5a880] text-[#023526] text-xs font-bold">
+                      RK
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-white truncate">Rajesh K.</p>
+                      <p className="text-[10.5px] text-[#f7f4ee]/70">4.9★ · Police Verified</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Quick Actions */}
+                <div className="mt-4 space-y-2.5">
+                  <div className="flex items-center justify-between rounded-xl border border-stone-200/80 bg-white px-3.5 py-3">
+                    <span className="flex items-center gap-2 text-xs font-medium text-[#023526]">
+                      <MapPin className="size-3.5 text-[#9c7f56]" />
+                      Acting Driver
+                    </span>
+                    <span className="text-[10px] font-semibold text-[#9c7f56]">Book Now</span>
+                  </div>
+                  <div className="flex items-center justify-between rounded-xl border border-stone-200/80 bg-white px-3.5 py-3">
+                    <span className="flex items-center gap-2 text-xs font-medium text-[#023526]">
+                      <Car className="size-3.5 text-[#9c7f56]" />
+                      Outstation Trip
+                    </span>
+                    <span className="text-[10px] font-semibold text-[#9c7f56]">Schedule</span>
+                  </div>
+                  <div className="flex items-center justify-between rounded-xl border border-stone-200/80 bg-white px-3.5 py-3">
+                    <span className="flex items-center gap-2 text-xs font-medium text-[#023526]">
+                      <ShieldCheck className="size-3.5 text-[#9c7f56]" />
+                      Event Valet
+                    </span>
+                    <span className="text-[10px] font-semibold text-[#9c7f56]">Request</span>
                   </div>
                 </div>
               </div>
 
-              {/* Quick Actions */}
-              <div className="mt-3.5 space-y-2">
-                <div className="flex items-center justify-between rounded-xl border border-stone-200/80 bg-white px-3.5 py-2.5">
-                  <span className="flex items-center gap-2 text-xs font-medium text-[#023526]">
-                    <MapPin className="size-3.5 text-[#9c7f56]" />
-                    Acting Driver
-                  </span>
-                  <span className="text-[10px] font-semibold text-[#9c7f56]">Book Now</span>
-                </div>
-                <div className="flex items-center justify-between rounded-xl border border-stone-200/80 bg-white px-3.5 py-2.5">
-                  <span className="flex items-center gap-2 text-xs font-medium text-[#023526]">
-                    <ShieldCheck className="size-3.5 text-[#9c7f56]" />
-                    Event Valet
-                  </span>
-                  <span className="text-[10px] font-semibold text-[#9c7f56]">Request</span>
-                </div>
-              </div>
+              {/* Bottom Home Indicator */}
+              <div className="mx-auto mt-5 h-1 w-24 rounded-full bg-[#023526]/20" />
             </div>
 
             {/* Subtle Floating Badge */}

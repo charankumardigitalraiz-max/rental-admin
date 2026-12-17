@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import connectToDatabase from "@/lib/mongodb";
 import DriverBooking from "@/models/driverBooking";
+import DriverBookingHistory from "@/models/driverBookingHistory";
+import DriverSubscription from "@/models/driverSubscription";
 import Customer from "@/models/customer";
 import Driver from "@/models/driver";
 import { verifyDriver } from "@/lib/auth";
@@ -47,11 +49,63 @@ export async function GET(request: Request) {
     const now = new Date();
     const driverObjectId = new mongoose.Types.ObjectId(driverPayload.id);
 
+    // Only subscribed drivers with an active subscription can view/receive available rides
+    const activeSubscription = await DriverSubscription.findOne({
+      driverId: driverObjectId,
+      status: "active",
+      endDate: { $gt: now },
+    }).lean();
+
+    if (!activeSubscription) {
+      return NextResponse.json(
+        {
+          success: true,
+          message: "Active subscription required to view available rides.",
+          subscriptionRequired: true,
+          data: {
+            rides: [],
+            pagination: {
+              total: 0,
+              page,
+              limit,
+              totalPages: 1,
+            },
+          },
+        },
+        { status: 200 }
+      );
+    }
+
+    // Auto-cancel unaccepted bookings whose scheduledStartTime has passed
+    await DriverBooking.updateMany(
+      {
+        bookingStatus: { $in: ["pending", "confirmed"] },
+        $or: [{ driverId: null }, { driverId: { $exists: false } }],
+        scheduledStartTime: { $lte: now },
+      },
+      {
+        $set: {
+          bookingStatus: "cancelled",
+          cancelledBy: "system",
+          cancellationReason: "No driver accepted the booking",
+          cancelledAt: now,
+        },
+      }
+    );
+
+    // Exclude rides already rejected by this driver in DriverBookingHistory
+    const rejectedHistory = await DriverBookingHistory.find({
+      driverId: driverObjectId,
+      status: "rejected",
+    })
+      .select("bookingId")
+      .lean();
+    const rejectedBookingIds = rejectedHistory.map((h: any) => h.bookingId);
+
     const query: any = {
       bookingStatus: { $in: ["pending", "confirmed"] },
       $or: [{ driverId: null }, { driverId: { $exists: false } }],
-      "rejectedDrivers.driverId": { $nin: [driverObjectId, driverPayload.id] },
-      rejectedDrivers: { $nin: [driverObjectId, driverPayload.id] },
+      ...(rejectedBookingIds.length > 0 ? { _id: { $nin: rejectedBookingIds } } : {}),
       scheduledStartTime: { $gt: now },
       // Exclude rides where this driver is the source/initiating driver
       sourceDriverId: { $ne: driverObjectId },

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import connectToDatabase from "@/lib/mongodb";
 import DriverBooking from "@/models/driverBooking";
+import ChargesLimits from "@/models/chargesLimits";
 import Driver from "@/models/driver";
 import Customer from "@/models/customer";
 import { verifyDriver } from "@/lib/auth";
@@ -160,16 +161,69 @@ export async function POST(
       console.warn("Could not dispatch push notification on reject:", notifErr?.message);
     }
 
+    // Enforce weekly rejection limit & penalty from ChargesLimits.rejectionConfig
+    const now = new Date();
+    const dayOfWeek = now.getDay(); // 0 (Sun) - 6 (Sat)
+    const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    const startOfWeek = new Date(now);
+    startOfWeek.setDate(now.getDate() + diffToMonday);
+    startOfWeek.setHours(0, 0, 0, 0);
+
+    const endOfWeek = new Date(startOfWeek);
+    endOfWeek.setDate(startOfWeek.getDate() + 6);
+    endOfWeek.setHours(23, 59, 59, 999);
+
+    const weeklyRejections = await DriverBooking.countDocuments({
+      rejectedDrivers: {
+        $elemMatch: {
+          driverId: driverObjectId,
+          rejectTime: { $gte: startOfWeek, $lte: endOfWeek },
+        },
+      },
+    });
+
+    const chargesLimits: any = await ChargesLimits.findOne().sort({ updatedAt: -1 }).lean();
+    const rejectionLimit = Number(chargesLimits?.rejectionConfig?.rejectionLimit) || 3;
+    const deductionPercentage = Number(chargesLimits?.rejectionConfig?.deductionPercentage) || 10;
+
+    let penaltyAmount = 0;
+    let isSuspended = false;
+
+    if (weeklyRejections >= 2) {
+      const baseForPenalty = Number(booking.driverFee || booking.totalAmount || 0);
+      penaltyAmount = Math.round((baseForPenalty * deductionPercentage) / 100);
+
+      const driverUpdate: any = {};
+      if (penaltyAmount > 0) {
+        driverUpdate.$inc = { walletBalance: -penaltyAmount };
+      }
+      if (weeklyRejections >= rejectionLimit) {
+        isSuspended = true;
+        driverUpdate.$set = { status: "suspended" };
+      }
+      if (Object.keys(driverUpdate).length > 0) {
+        await Driver.findByIdAndUpdate(driver._id, driverUpdate);
+      }
+    }
+
     return NextResponse.json(
       {
         success: true,
-        message: "Ride rejected successfully for this driver. Other drivers can still accept.",
+        message: isSuspended
+          ? `Ride rejected. Weekly rejection limit (${rejectionLimit}) reached — penalty ₹${penaltyAmount} applied and account suspended.`
+          : penaltyAmount > 0
+          ? `Ride rejected. Penalty of ₹${penaltyAmount} (${deductionPercentage}%) applied.`
+          : "Ride rejected successfully for this driver. Other drivers can still accept.",
         data: {
           bookingId: updatedBooking?.bookingId || booking.bookingId,
           bookingStatus: updatedBooking?.bookingStatus || booking.bookingStatus || "pending",
           rejectedDriverId: driver._id.toString(),
           rejectedDrivers: formattedRejectedDrivers,
           reason,
+          weeklyRejections,
+          rejectionLimit,
+          penaltyAmount,
+          isSuspended,
         },
       },
       { status: 200 }

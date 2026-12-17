@@ -278,17 +278,18 @@ export default function DtoDBookingsView() {
     {
       key: 'sourceDriver',
       header: 'Source Driver (Initiator)',
+      className: 'min-w-[210px] whitespace-nowrap',
       render: (row: DtoDBooking) => (
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 whitespace-nowrap">
           <div className="w-9 h-9 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center justify-center font-bold text-xs shrink-0">
             {row.sourceDriver?.name ? row.sourceDriver.name.charAt(0).toUpperCase() : 'D'}
           </div>
-          <div>
-            <div className="text-xs font-bold text-slate-900">
+          <div className="min-w-0">
+            <div className="text-xs font-bold text-slate-900 whitespace-nowrap">
               {row.sourceDriver?.name || 'Peer Driver'}
             </div>
-            <div className="text-[11px] text-slate-700 flex items-center gap-1">
-              <Phone className="w-3 h-3 text-slate-400" />
+            <div className="text-[11px] text-slate-700 flex items-center gap-1 whitespace-nowrap">
+              <Phone className="w-3 h-3 text-slate-400 shrink-0" />
               <span>{row.sourceDriver?.phone || 'No phone'}</span>
             </div>
           </div>

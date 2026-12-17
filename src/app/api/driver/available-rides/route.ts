@@ -20,6 +20,8 @@ import mongoose from "mongoose";
  */
 export async function GET(request: Request) {
   try {
+
+    console.log("request", request)
     const driverPayload: any = verifyDriver(request);
 
     if (!driverPayload) {

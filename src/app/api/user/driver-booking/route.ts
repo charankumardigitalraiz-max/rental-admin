@@ -13,6 +13,18 @@ import { sendEmail } from "@/lib/mailer";
 import { renderDriverBookingConfirmationEmailTemplate } from "@/lib/emailTemplate";
 import { generateBookingInvoicePdf } from "@/lib/invoicePdf";
 
+function calculateDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const EARTH_RADIUS_KM = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return Math.round(EARTH_RADIUS_KM * c * 100) / 100;
+}
+
 export async function POST(request: Request) {
   try {
     const userPayload: any = verifyUser(request);
@@ -136,8 +148,8 @@ export async function POST(request: Request) {
       const daysCount = body.durationDays
         ? Math.max(1, Number(body.durationDays))
         : (body.returnDate && body.scheduledStartTime
-            ? Math.max(1, Math.ceil((new Date(body.returnDate).getTime() - new Date(body.scheduledStartTime).getTime()) / (1000 * 60 * 60 * 24)))
-            : 1);
+          ? Math.max(1, Math.ceil((new Date(body.returnDate).getTime() - new Date(body.scheduledStartTime).getTime()) / (1000 * 60 * 60 * 24)))
+          : 1);
 
       const daysRatio = Math.ceil(daysCount / dayUnit);
       baseAmount = (outstationPricing.customerPrice || 0) * daysRatio;
@@ -229,8 +241,30 @@ export async function POST(request: Request) {
     // Fetch customer details to broadcast complete ride info to drivers
     const customer = await Customer.findById(userPayload.id).select("firstName lastName phone email custId").lean();
 
-    // Broadcast in real-time to all connected drivers
-    emitNewAvailableRide({
+    // Calculate distance (km) between pickup and destination coordinates
+    const pCoords: number[] | undefined = newBooking.pickupLocation?.location?.coordinates;
+    const dCoords: number[] | undefined = newBooking.dropLocation?.location?.coordinates;
+    let pickupToDropDistanceKm = 0;
+    if (
+      Array.isArray(pCoords) &&
+      pCoords.length >= 2 &&
+      Array.isArray(dCoords) &&
+      dCoords.length >= 2
+    ) {
+      const [pLng, pLat] = pCoords.map(Number);
+      const [dLng, dLat] = dCoords.map(Number);
+      if (
+        Number.isFinite(pLat) &&
+        Number.isFinite(pLng) &&
+        Number.isFinite(dLat) &&
+        Number.isFinite(dLng) &&
+        !(pLat === 0 && pLng === 0) &&
+        !(dLat === 0 && dLng === 0)
+      ) {
+        pickupToDropDistanceKm = calculateDistanceKm(pLat, pLng, dLat, dLng);
+      }
+    }
+    const SocketPayload = {
       _id: newBooking._id,
       bookingId: newBooking.bookingId,
       serviceType: newBooking.serviceType,
@@ -244,13 +278,19 @@ export async function POST(request: Request) {
       driverReturnOption: newBooking.driverReturnOption || [],
       baseAmount: newBooking.baseAmount,
       totalAmount: newBooking.totalAmount,
-      estimatedDistance: newBooking.estimatedDistance || 0,
+      estimatedDistance: newBooking.estimatedDistance || pickupToDropDistanceKm || 0,
       isKmBased: (newBooking.estimatedDistance && newBooking.estimatedDistance > 0) || (newBooking.extraKmAmount && newBooking.extraKmAmount > 0) || false,
-      distanceKm: newBooking.estimatedDistance || 0,
+      distanceKm: newBooking.estimatedDistance || pickupToDropDistanceKm || 0,
+      pickupToDropDistanceKm,
       bookingStatus: newBooking.bookingStatus,
       packageNote: newBooking.packageNote || "",
       userDetails: customer || null,
       createdAt: newBooking.createdAt,
+    }
+    console.log("socket payload", SocketPayload)
+    // Broadcast in real-time to all connected drivers
+    emitNewAvailableRide({
+      ...SocketPayload
     });
     // Trigger Firebase push notification to drivers and admin
     dispatchNotification({
@@ -269,9 +309,8 @@ export async function POST(request: Request) {
 
     dispatchNotification({
       title: `New Booking Confirmed #${newBooking.bookingId || 'New'}`,
-      message: `${serviceType.toUpperCase()} (${tripType}) booked by ${
-        (customer as any)?.firstName || 'Customer'
-      } for ${new Date(scheduledStartTime).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}.`,
+      message: `${serviceType.toUpperCase()} (${tripType}) booked by ${(customer as any)?.firstName || 'Customer'
+        } for ${new Date(scheduledStartTime).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}.`,
       targetAudience: 'Admin',
       type: 'Booking',
       data: {

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import connectToDatabase from "@/lib/mongodb";
 import Driver from "@/models/driver";
+import DriverSubscription from "@/models/driverSubscription";
 import { verifyAdmin } from "@/lib/auth";
 
 export async function GET(req: NextRequest) {
@@ -156,8 +157,75 @@ export async function GET(req: NextRequest) {
             Driver.countDocuments({ status: { $in: ["suspended", "rejected"] } })
         ]);
 
-        const drivers = aggregateResult[0]?.data || [];
+        const rawDrivers = aggregateResult[0]?.data || [];
         const filteredTotal = aggregateResult[0]?.metadata[0]?.total || 0;
+
+        // Attach latest / active subscription object for each driver
+        const driverIds = rawDrivers.map((d: any) => d._id);
+        const subscriptions = driverIds.length > 0
+            ? await DriverSubscription.find({ driverId: { $in: driverIds } })
+                .sort({ createdAt: -1 })
+                .lean()
+            : [];
+
+        const nowMs = Date.now();
+        const subsByDriver = new Map<string, any[]>();
+        for (const sub of subscriptions) {
+            const key = String((sub as any).driverId);
+            if (!subsByDriver.has(key)) subsByDriver.set(key, []);
+            subsByDriver.get(key)!.push(sub);
+        }
+
+        const drivers = rawDrivers.map((d: any) => {
+            const driverSubs = subsByDriver.get(String(d._id)) || [];
+            const activeSub =
+                driverSubs.find(
+                    (s: any) =>
+                        (s.subscriptionStatus === "Active" || s.subscriptionStatus === "Expiring Soon") &&
+                        new Date(s.expiryDate).getTime() > nowMs
+                ) || driverSubs[0];
+
+            let subscription: any = {
+                status: "None",
+                planName: "No Plan",
+                startDate: "-",
+                expiryDate: "-",
+                daysRemaining: 0,
+                localEligible: false,
+                outstationEligible: false,
+            };
+
+            if (activeSub) {
+                const expiryMs = new Date(activeSub.expiryDate).getTime();
+                const daysRemaining = Math.max(0, Math.ceil((expiryMs - nowMs) / (1000 * 60 * 60 * 24)));
+                let computedStatus = activeSub.subscriptionStatus || "Active";
+                if (expiryMs <= nowMs && computedStatus === "Active") {
+                    computedStatus = "Expired";
+                } else if (daysRemaining <= 3 && computedStatus === "Active") {
+                    computedStatus = "Expiring Soon";
+                }
+
+                subscription = {
+                    _id: String(activeSub._id),
+                    planId: activeSub.planId ? String(activeSub.planId) : "",
+                    planName: activeSub.planName || "Driver Plan",
+                    amount: Number(activeSub.amount) || 0,
+                    billingCycle: activeSub.billingCycle || "monthly",
+                    status: computedStatus,
+                    startDate: activeSub.startDate ? new Date(activeSub.startDate).toISOString().split("T")[0] : "-",
+                    expiryDate: activeSub.expiryDate ? new Date(activeSub.expiryDate).toISOString().split("T")[0] : "-",
+                    daysRemaining,
+                    localEligible: Boolean(activeSub.localEligible),
+                    outstationEligible: Boolean(activeSub.outstationEligible),
+                    paymentStatus: activeSub.paymentStatus || "Successful",
+                };
+            }
+
+            return {
+                ...d,
+                subscription,
+            };
+        });
 
         const startOfMonth = new Date();
         startOfMonth.setDate(1);

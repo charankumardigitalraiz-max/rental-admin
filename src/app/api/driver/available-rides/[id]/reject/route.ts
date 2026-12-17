@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import connectToDatabase from "@/lib/mongodb";
 import DriverBooking from "@/models/driverBooking";
+import DriverBookingHistory from "@/models/driverBookingHistory";
 import ChargesLimits from "@/models/chargesLimits";
 import Driver from "@/models/driver";
 import Customer from "@/models/customer";
@@ -69,51 +70,26 @@ export async function POST(
     const driverObjectId = new mongoose.Types.ObjectId(driver._id);
     const rejectTime = new Date();
 
-    const rejectEntry = {
-      driverId: driverObjectId,
-      reason,
-      rejectTime,
-    };
-
     // Only mark whole booking as rejected/cancelled if it was already assigned to this driver.
     // If it's an unassigned broadcast ride, keep its bookingStatus (pending/confirmed) so other drivers can accept it.
     const isAssignedDriver = booking.driverId && booking.driverId.toString() === driver._id.toString();
 
-    const updateOps: any = {
-      $push: { rejectedDrivers: rejectEntry },
-      $set: {
-        driverId: null,
-        ...(isAssignedDriver
-          ? {
-              bookingStatus: "rejected",
-              cancelledBy: "driver",
-              cancellationReason: reason,
-              cancelledAt: rejectTime,
-            }
-          : {}),
-      },
-    };
-
-    const updatedBooking = await DriverBooking.findByIdAndUpdate(
-      booking._id,
-      updateOps,
-      { new: true }
-    );
-
-    const formattedRejectedDrivers = (updatedBooking?.rejectedDrivers || []).map((rd: any) => {
-      const entryId = rd._id ? rd._id.toString() : "";
-      const driverIdStr = rd.driverId
-        ? (typeof rd.driverId === "object" && rd.driverId._id ? rd.driverId._id.toString() : rd.driverId.toString())
-        : (typeof rd === "string" ? rd : entryId);
-
-      return {
-        _id: entryId,
-        id: entryId,
-        driverId: driverIdStr,
-        reason: rd.reason || "Driver declined the ride",
-        rejectTime: rd.rejectTime ? new Date(rd.rejectTime).toISOString() : new Date().toISOString(),
-      };
-    });
+    let updatedBooking: any = booking;
+    if (isAssignedDriver) {
+      updatedBooking = await DriverBooking.findByIdAndUpdate(
+        booking._id,
+        {
+          $set: {
+            driverId: null,
+            bookingStatus: "rejected",
+            cancelledBy: "driver",
+            cancellationReason: reason,
+            cancelledAt: rejectTime,
+          },
+        },
+        { new: true }
+      );
+    }
 
     // ⚡ Notify listening clients in the booking room
     emitBookingUpdate(booking.bookingId, "ride:new_available", {
@@ -122,7 +98,6 @@ export async function POST(
       driverName: `${driver.firstName || ""} ${driver.lastName || ""}`.trim(),
       reason,
       status: updatedBooking?.bookingStatus || booking.bookingStatus || "pending",
-      rejectedDrivers: formattedRejectedDrivers,
     });
 
     // 🔔 Send Push Notification to Customer and Admin on rejection
@@ -161,6 +136,16 @@ export async function POST(
       console.warn("Could not dispatch push notification on reject:", notifErr?.message);
     }
 
+    // Record rejection directly in DriverBookingHistory
+    await DriverBookingHistory.create({
+      driverId: driverObjectId,
+      bookingId: booking._id,
+      status: "rejected",
+      offeredAt: booking.createdAt || rejectTime,
+      respondedAt: rejectTime,
+      rejectionReason: reason || null,
+    });
+
     // Enforce weekly rejection limit & penalty from ChargesLimits.rejectionConfig
     const now = new Date();
     const dayOfWeek = now.getDay(); // 0 (Sun) - 6 (Sat)
@@ -173,13 +158,10 @@ export async function POST(
     endOfWeek.setDate(startOfWeek.getDate() + 6);
     endOfWeek.setHours(23, 59, 59, 999);
 
-    const weeklyRejections = await DriverBooking.countDocuments({
-      rejectedDrivers: {
-        $elemMatch: {
-          driverId: driverObjectId,
-          rejectTime: { $gte: startOfWeek, $lte: endOfWeek },
-        },
-      },
+    const weeklyRejections = await DriverBookingHistory.countDocuments({
+      driverId: driverObjectId,
+      status: "rejected",
+      respondedAt: { $gte: startOfWeek, $lte: endOfWeek },
     });
 
     const chargesLimits: any = await ChargesLimits.findOne().sort({ updatedAt: -1 }).lean();
@@ -190,8 +172,7 @@ export async function POST(
     let isSuspended = false;
 
     if (weeklyRejections >= 2) {
-      const baseForPenalty = Number(booking.driverFee || booking.totalAmount || 0);
-      penaltyAmount = Math.round((baseForPenalty * deductionPercentage) / 100);
+      penaltyAmount = deductionPercentage;
 
       const driverUpdate: any = {};
       if (penaltyAmount > 0) {
@@ -212,13 +193,12 @@ export async function POST(
         message: isSuspended
           ? `Ride rejected. Weekly rejection limit (${rejectionLimit}) reached — penalty ₹${penaltyAmount} applied and account suspended.`
           : penaltyAmount > 0
-          ? `Ride rejected. Penalty of ₹${penaltyAmount} (${deductionPercentage}%) applied.`
+          ? `Ride rejected. Penalty of ₹${penaltyAmount} applied.`
           : "Ride rejected successfully for this driver. Other drivers can still accept.",
         data: {
           bookingId: updatedBooking?.bookingId || booking.bookingId,
           bookingStatus: updatedBooking?.bookingStatus || booking.bookingStatus || "pending",
           rejectedDriverId: driver._id.toString(),
-          rejectedDrivers: formattedRejectedDrivers,
           reason,
           weeklyRejections,
           rejectionLimit,

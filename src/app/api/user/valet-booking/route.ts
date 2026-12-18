@@ -326,8 +326,23 @@ export async function GET(req: NextRequest) {
 
     const query: any = { userId: userPayload.id };
     const status = url.searchParams.get("status");
-    if (status && status !== "All") {
-      query.status = status;
+    if (status && status !== "All" && status !== "all") {
+      const normalizedStatus = status.toLowerCase().trim();
+      if (normalizedStatus === "pending" || normalizedStatus === "new_request") {
+        query.status = {
+          $in: [
+            "new_request",
+            "pending_assignment",
+            "partially_assigned",
+            "fully_assigned",
+            "in_progress",
+            "pending",
+            "Pending",
+          ],
+        };
+      } else {
+        query.status = status;
+      }
     }
 
     const bookings = await ValetBooking.find(query)

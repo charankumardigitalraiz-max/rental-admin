@@ -283,7 +283,7 @@ async function handleTripStatusUpdate(request: Request) {
       booking.bookingStatus = "driver_arrived";
       booking.driverArrivedAt = new Date();
       await booking.save();
-
+ 
       emitTripStatusUpdate(booking.bookingId || "", String(booking._id), "driver_arrived", {
         userId: booking.userId ? String(booking.userId) : null,
         driverId: booking.driverId ? String(booking.driverId) : null,

@@ -9,6 +9,10 @@ export interface CustomerInterface extends Document {
     address?: string;
     status: boolean;
     fcmToken?: string;
+    referredBy?: mongoose.Types.ObjectId | null;
+    referralCount?: number;
+    referralEarnings?: number;
+    walletBalance?: number;
     createdAt: Date;
     updatedAt: Date;
 }
@@ -23,6 +27,10 @@ const customerSchema: Schema = new Schema(
         address: { type: String },
         status: { type: Boolean, default: true },
         fcmToken: { type: String },
+        referredBy: { type: mongoose.Schema.Types.ObjectId, ref: "Customer", default: null },
+        referralCount: { type: Number, default: 0 },
+        referralEarnings: { type: Number, default: 0 },
+        walletBalance: { type: Number, default: 0 },
     },
     {
         timestamps: true,

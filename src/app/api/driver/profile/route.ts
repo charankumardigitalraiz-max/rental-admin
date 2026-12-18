@@ -139,6 +139,10 @@ export async function GET(req: NextRequest) {
                 data: {
                     ...driverObj,
                     id: driverObj._id?.toString(),
+                    walletBalance: driverObj.walletBalance ?? 0,
+                    referralCount: driverObj.referralCount ?? 0,
+                    referralEarnings: driverObj.referralEarnings ?? 0,
+                    referredBy: driverObj.referredBy ?? null,
                     documents,
                     hasSubscription,
                     activeSubscription,

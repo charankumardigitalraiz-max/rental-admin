@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import connectToDatabase from "@/lib/mongodb";
 import DriverBooking from "@/models/driverBooking";
 import CancellationPolicy from "@/models/cancellationPolicy";
+import Customer from "@/models/customer";
+import UserWalletTransaction from "@/models/userWalletTransaction";
 import { verifyUser } from "@/lib/auth";
 import mongoose from "mongoose";
 
@@ -78,6 +80,43 @@ export async function PATCH(
       return NextResponse.json({ success: false, message: "Booking not found" }, { status: 404 });
     }
 
+    // Auto-cancel if no driver accepted before scheduledStartTime & refund if paid online
+    const now = new Date();
+    if (
+      ["pending", "confirmed"].includes(booking.bookingStatus || "") &&
+      !booking.driverId &&
+      booking.scheduledStartTime &&
+      new Date(booking.scheduledStartTime) <= now
+    ) {
+      booking.bookingStatus = "cancelled";
+      booking.cancelledBy = "system";
+      booking.cancellationReason = "No driver accepted the booking";
+      booking.cancelledAt = now;
+      await booking.save();
+
+      if (booking.paymentStatus === "paid" && Number(booking.totalAmount) > 0) {
+        const refundAmt = Math.round(Number(booking.totalAmount));
+        const updatedCustomer: any = await Customer.findByIdAndUpdate(
+          booking.userId,
+          { $inc: { walletBalance: refundAmt } },
+          { new: true }
+        ).lean();
+        if (updatedCustomer) {
+          const after = updatedCustomer.walletBalance || refundAmt;
+          await UserWalletTransaction.create({
+            userId: booking.userId,
+            entryType: "credit",
+            transactionType: "cancellation_refund",
+            amount: refundAmt,
+            balanceBefore: after - refundAmt,
+            balanceAfter: after,
+            description: `Auto-refund for unaccepted booking ${booking.bookingId}`,
+            referenceId: String(booking.bookingId),
+          });
+        }
+      }
+    }
+
     if (["trip_completed", "cancelled"].includes(booking.bookingStatus || "")) {
       return NextResponse.json(
         { success: false, message: `Booking is already ${booking.bookingStatus}` },
@@ -95,9 +134,9 @@ export async function PATCH(
       maxCancelFeeCap: 500,
     };
 
-    const now = new Date();
+    const cancelTime = new Date();
     const refTime = booking.driverAssignedAt ? new Date(booking.driverAssignedAt) : new Date(booking.createdAt);
-    const elapsedMinutes = Math.max(0, (now.getTime() - refTime.getTime()) / 60000);
+    const elapsedMinutes = Math.max(0, (cancelTime.getTime() - refTime.getTime()) / 60000);
 
     let cancellationFee = 0;
     if (booking.serviceType === "outstation") {
@@ -117,8 +156,34 @@ export async function PATCH(
     booking.bookingStatus = "cancelled";
     booking.cancelledBy = "user";
     booking.cancellationReason = body.reason || body.cancellationReason || "Cancelled by user";
-    booking.cancelledAt = now;
+    booking.cancelledAt = cancelTime;
     await booking.save();
+
+    // Refund remaining amount to user wallet if already paid online
+    let refundAmount = 0;
+    if (booking.paymentStatus === "paid" && Number(booking.totalAmount) > 0) {
+      refundAmount = Math.max(0, Math.round(Number(booking.totalAmount) - cancellationFee));
+      if (refundAmount > 0) {
+        const updatedCustomer: any = await Customer.findByIdAndUpdate(
+          booking.userId,
+          { $inc: { walletBalance: refundAmount } },
+          { new: true }
+        ).lean();
+        if (updatedCustomer) {
+          const after = updatedCustomer.walletBalance || refundAmount;
+          await UserWalletTransaction.create({
+            userId: booking.userId,
+            entryType: "credit",
+            transactionType: "cancellation_refund",
+            amount: refundAmount,
+            balanceBefore: after - refundAmount,
+            balanceAfter: after,
+            description: `Refund for cancelled booking ${booking.bookingId} (Fee: ₹${cancellationFee})`,
+            referenceId: String(booking.bookingId),
+          });
+        }
+      }
+    }
 
     return NextResponse.json(
       {
@@ -129,6 +194,7 @@ export async function PATCH(
           bookingStatus: booking.bookingStatus,
           cancellationFee,
           driverShare,
+          refundAmount,
         },
       },
       { status: 200 }

@@ -31,6 +31,9 @@ export interface DriverInterface extends Document {
     isRegistered?: boolean;
     walletBalance?: number;
     fcmToken?: string;
+    referredBy?: mongoose.Types.ObjectId | null;
+    referralCount?: number;
+    referralEarnings?: number;
     rating?: number;
     vehicleType?: string;
     vehiclePlate?: string;
@@ -75,6 +78,9 @@ const driverSchema: Schema = new Schema(
         isRegistered: { type: Boolean, default: true },
         walletBalance: { type: Number, default: 0 },
         fcmToken: { type: String },
+        referredBy: { type: mongoose.Schema.Types.ObjectId, ref: "Driver", default: null },
+        referralCount: { type: Number, default: 0 },
+        referralEarnings: { type: Number, default: 0 },
     },
     {
         timestamps: true,

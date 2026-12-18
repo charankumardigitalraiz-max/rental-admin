@@ -22,8 +22,8 @@ export async function GET(request: NextRequest) {
       const defaultDoc = await DriverPricing.create({
         local: {
           one_way: {
-            morningHours: { hours: 4, timeRange: "06:00-18:00", customerPrice: 400, driverPrice: 320 },
-            nightHours: { hours: 4, timeRange: "18:00-06:00", customerPrice: 500, driverPrice: 400 },
+            morningHours: { hours: 4, timeRange: "06:00-18:00", driverPayoutPercentage: 80 },
+            nightHours: { hours: 4, timeRange: "18:00-06:00", driverPayoutPercentage: 80 },
             returnVehicles: [
               { id: "ret-bus", name: "Public Bus (RTC / City Bus)", type: "bus", price: 80, description: "Driver returns via local transit or RTC bus service", isActive: true },
               { id: "ret-metro", name: "Metro / Local Train", type: "train", price: 60, description: "Fast suburban transit or metro train token allowance", isActive: true },
@@ -34,17 +34,16 @@ export async function GET(request: NextRequest) {
             ],
           },
           round_trip: {
-            morningHours: { hours: 8, timeRange: "06:00-18:00", customerPrice: 800, driverPrice: 650 },
-            nightHours: { hours: 8, timeRange: "18:00-06:00", customerPrice: 950, driverPrice: 780 },
+            morningHours: { hours: 8, timeRange: "06:00-18:00", driverPayoutPercentage: 80 },
+            nightHours: { hours: 8, timeRange: "18:00-06:00", driverPayoutPercentage: 80 },
           },
         },
         outstation: {
           one_way: {
             day: 1,
-            customerPrice: 1500,
-            driverPrice: 1200,
-            morningHours: { hours: 12, timeRange: "06:00-18:00", customerPrice: 1500, driverPrice: 1200 },
-            nightHours: { hours: 12, timeRange: "18:00-06:00", customerPrice: 1800, driverPrice: 1450 },
+            driverPayoutPercentage: 80,
+            morningHours: { hours: 12, timeRange: "06:00-18:00", driverPayoutPercentage: 80 },
+            nightHours: { hours: 12, timeRange: "18:00-06:00", driverPayoutPercentage: 80 },
             returnVehicles: [
               { id: "ret-out-bus", name: "Intercity Express Bus (RTC / Private Sleeper)", type: "bus", price: 450, description: "Driver returns via intercity RTC express or private sleeper bus", isActive: true },
               { id: "ret-out-train", name: "Intercity Express / Superfast Train", type: "train", price: 350, description: "Suburban or intercity express train ticket allowance", isActive: true },
@@ -55,10 +54,9 @@ export async function GET(request: NextRequest) {
           },
           round_trip: {
             day: 1,
-            customerPrice: 2000,
-            driverPrice: 1600,
-            morningHours: { hours: 12, timeRange: "06:00-18:00", customerPrice: 2000, driverPrice: 1600 },
-            nightHours: { hours: 12, timeRange: "18:00-06:00", customerPrice: 2400, driverPrice: 1950 },
+            driverPayoutPercentage: 80,
+            morningHours: { hours: 12, timeRange: "06:00-18:00", driverPayoutPercentage: 80 },
+            nightHours: { hours: 12, timeRange: "18:00-06:00", driverPayoutPercentage: 80 },
           },
         },
         permanentJobs: [],

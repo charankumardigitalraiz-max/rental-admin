@@ -7,8 +7,9 @@ const LocalTimePricingSchema = new Schema(
   {
     hours: { type: Number, required: false },
     timeRange: { type: String, required: false }, // e.g., "06:00-18:00"
-    customerPrice: { type: Number, required: false },
-    driverPrice: { type: Number, required: false },
+    customerPrice: { type: Number, required: false, default: 0 },
+    driverPrice: { type: Number, required: false, default: 0 },
+    driverPayoutPercentage: { type: Number, required: false, default: 80 },
     chargeType: { type: String, required: false },
     distanceLimit: { type: Number, required: false, default: 0 },
     perSecondChargeEnabled: { type: Boolean, required: false, default: false },
@@ -44,8 +45,9 @@ const LocalTripTypeSchema = new Schema(
 const OutstationTripTypeSchema = new Schema(
   {
     day: { type: Number, required: false },
-    customerPrice: { type: Number, required: false },
-    driverPrice: { type: Number, required: false },
+    customerPrice: { type: Number, required: false, default: 0 },
+    driverPrice: { type: Number, required: false, default: 0 },
+    driverPayoutPercentage: { type: Number, required: false, default: 80 },
     note: { type: String, required: false, default: "" },
     discountPercentage: { type: Number, required: false, default: 0 },
     perSecondChargeEnabled: { type: Boolean, required: false, default: false },
@@ -103,6 +105,7 @@ export interface DriverPricingInterface extends Document {
         timeRange?: string;
         customerPrice?: number;
         driverPrice?: number;
+        driverPayoutPercentage?: number;
         chargeType?: string;
       };
       nightHours?: {
@@ -110,6 +113,7 @@ export interface DriverPricingInterface extends Document {
         timeRange?: string;
         customerPrice?: number;
         driverPrice?: number;
+        driverPayoutPercentage?: number;
         chargeType?: string;
       };
       returnVehicles?: (string | ReturnVehicleOption)[];
@@ -120,6 +124,7 @@ export interface DriverPricingInterface extends Document {
         timeRange?: string;
         customerPrice?: number;
         driverPrice?: number;
+        driverPayoutPercentage?: number;
         chargeType?: string;
       };
       nightHours?: {
@@ -127,6 +132,7 @@ export interface DriverPricingInterface extends Document {
         timeRange?: string;
         customerPrice?: number;
         driverPrice?: number;
+        driverPayoutPercentage?: number;
         chargeType?: string;
       };
     };
@@ -136,18 +142,21 @@ export interface DriverPricingInterface extends Document {
       day?: number;
       customerPrice?: number;
       driverPrice?: number;
+      driverPayoutPercentage?: number;
       note?: string;
       morningHours?: {
         hours?: number;
         timeRange?: string;
         customerPrice?: number;
         driverPrice?: number;
+        driverPayoutPercentage?: number;
       };
       nightHours?: {
         hours?: number;
         timeRange?: string;
         customerPrice?: number;
         driverPrice?: number;
+        driverPayoutPercentage?: number;
       };
       returnVehicles?: (string | ReturnVehicleOption)[];
     };
@@ -155,18 +164,21 @@ export interface DriverPricingInterface extends Document {
       day?: number;
       customerPrice?: number;
       driverPrice?: number;
+      driverPayoutPercentage?: number;
       note?: string;
       morningHours?: {
         hours?: number;
         timeRange?: string;
         customerPrice?: number;
         driverPrice?: number;
+        driverPayoutPercentage?: number;
       };
       nightHours?: {
         hours?: number;
         timeRange?: string;
         customerPrice?: number;
         driverPrice?: number;
+        driverPayoutPercentage?: number;
       };
     };
   };

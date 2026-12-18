@@ -38,7 +38,7 @@ export async function POST(request: Request) {
 
     const body = await request.json();
     body.userId = userPayload.id;
-
+    console.log("body", body)
     const {
       serviceType,
       tripType,
@@ -120,19 +120,26 @@ export async function POST(request: Request) {
 
       const baseTierHours = pricingTier.hours || 1;
       const requestedHours = Number(body.durationHours) || baseTierHours;
+      const tierCustomerPrice = Number((pricingTier as any).customerPrice ?? body.baseAmount ?? 0);
+      const payoutPct =
+        typeof (pricingTier as any).driverPayoutPercentage === "number"
+          ? (pricingTier as any).driverPayoutPercentage
+          : 80;
 
       if (requestedHours <= baseTierHours) {
         // Within base package hours
-        baseAmount = pricingTier.customerPrice || 0;
-        driverFee = pricingTier.driverPrice || 0;
+        baseAmount = tierCustomerPrice;
+        driverFee =
+          typeof (pricingTier as any).driverPayoutPercentage === "number" || tierCustomerPrice > 0
+            ? Math.round((baseAmount * payoutPct) / 100)
+            : Number((pricingTier as any).driverPrice || 0);
       } else {
         // Base package + pro-rata rate for extra hours
         const extraHours = requestedHours - baseTierHours;
-        const extraRateCustomer = (pricingTier.customerPrice || 0) / baseTierHours;
-        const extraRateDriver = (pricingTier.driverPrice || 0) / baseTierHours;
+        const extraRateCustomer = tierCustomerPrice / baseTierHours;
 
-        baseAmount = Math.round((pricingTier.customerPrice || 0) + extraHours * extraRateCustomer);
-        driverFee = Math.round((pricingTier.driverPrice || 0) + extraHours * extraRateDriver);
+        baseAmount = Math.round(tierCustomerPrice + extraHours * extraRateCustomer);
+        driverFee = Math.round((baseAmount * payoutPct) / 100);
       }
 
     } else if (serviceType === "outstation") {
@@ -152,8 +159,16 @@ export async function POST(request: Request) {
           : 1);
 
       const daysRatio = Math.ceil(daysCount / dayUnit);
-      baseAmount = (outstationPricing.customerPrice || 0) * daysRatio;
-      driverFee = (outstationPricing.driverPrice || 0) * daysRatio;
+      const outstationCustomerPrice = Number((outstationPricing as any).customerPrice ?? body.baseAmount ?? 0);
+      const outstationPayoutPct =
+        typeof (outstationPricing as any).driverPayoutPercentage === "number"
+          ? (outstationPricing as any).driverPayoutPercentage
+          : 80;
+      baseAmount = outstationCustomerPrice * daysRatio;
+      driverFee =
+        typeof (outstationPricing as any).driverPayoutPercentage === "number" || outstationCustomerPrice > 0
+          ? Math.round((baseAmount * outstationPayoutPct) / 100)
+          : Number((outstationPricing as any).driverPrice || 0) * daysRatio;
 
       // Apply percentage discount when user selects above 1 day
       const discountPercent = Number(

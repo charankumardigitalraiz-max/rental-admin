@@ -110,7 +110,7 @@ export default function FareCalculator({ onOpenBooking }: FareCalculatorProps) {
 
   const localFare = useMemo(() => {
     const baseHours = activeLocalTier.hours || 4;
-    const basePrice = activeLocalTier.customerPrice || 400;
+    const basePrice = Number((activeLocalTier as any).customerPrice) || 400;
     const extraHours = Math.max(0, localHours - baseHours);
     const hourlyRate = Math.max(50, Math.round(basePrice / baseHours));
     const durationCharge = extraHours * hourlyRate;
@@ -137,7 +137,7 @@ export default function FareCalculator({ onOpenBooking }: FareCalculatorProps) {
     const tripObj =
       pricing?.outstation?.[outstationTripType] || defaultDriverPricingData.outstation[outstationTripType];
     return {
-      packagePrice: tripObj?.customerPrice || (outstationTripType === 'one_way' ? 1500 : 2000),
+      packagePrice: Number((tripObj as any)?.customerPrice) || (outstationTripType === 'one_way' ? 1500 : 2000),
       shiftTier:
         tripObj?.[outstationShift] ||
         tripObj?.morningHours ||
@@ -148,7 +148,7 @@ export default function FareCalculator({ onOpenBooking }: FareCalculatorProps) {
   const outstationFare = useMemo(() => {
     const { packagePrice, shiftTier } = activeOutstationTier;
     const baseHours = shiftTier.hours || 12;
-    const basePrice = shiftTier.customerPrice || packagePrice || 1500;
+    const basePrice = Number((shiftTier as any).customerPrice) || packagePrice || 1500;
     const extraHours = Math.max(0, outstationHours - baseHours);
     const hourlyRate = Math.max(75, Math.round(basePrice / baseHours));
     const durationCharge = extraHours * hourlyRate;

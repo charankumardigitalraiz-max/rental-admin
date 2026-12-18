@@ -8,6 +8,7 @@ import Customer from "@/models/customer";
 import { verifyDriver } from "@/lib/auth";
 import { emitBookingUpdate } from "@/lib/socket";
 import { dispatchNotification } from "@/lib/notifications";
+import { recordDriverWalletEntry } from "@/lib/driverWallet";
 import mongoose from "mongoose";
 
 /**
@@ -172,18 +173,28 @@ export async function POST(
     let isSuspended = false;
 
     if (weeklyRejections >= 2) {
-      penaltyAmount = deductionAmount;
+      penaltyAmount = Math.max(0, Math.round(deductionAmount));
 
-      const driverUpdate: any = {};
       if (penaltyAmount > 0) {
-        driverUpdate.$inc = { walletBalance: -penaltyAmount };
+        try {
+          await recordDriverWalletEntry({
+            driverId: driver._id,
+            entryType: "debit",
+            transactionType: "penalty",
+            amount: penaltyAmount,
+            bookingId: booking._id,
+            bookingCode: booking.bookingId || "",
+            description: `Rejection penalty applied for ride #${booking.bookingId || booking._id} (Weekly rejections: ${weeklyRejections})`,
+            createdBy: "rejection_policy",
+            allowNegative: true,
+          });
+        } catch (penaltyErr: any) {
+          console.warn("[RejectRide] Wallet penalty ledger warning:", penaltyErr?.message);
+        }
       }
       if (weeklyRejections >= rejectionLimit) {
         isSuspended = true;
-        driverUpdate.$set = { status: "suspended" };
-      }
-      if (Object.keys(driverUpdate).length > 0) {
-        await Driver.findByIdAndUpdate(driver._id, driverUpdate);
+        await Driver.findByIdAndUpdate(driver._id, { $set: { status: "suspended" } });
       }
     }
 

@@ -457,8 +457,9 @@ interface LocalShiftCardProps {
   durationHours: number;
   chargeType?: string;
   distanceLimit?: number;
-  customerPrice: number;
-  driverPrice: number;
+  customerPrice?: number;
+  driverPrice?: number;
+  driverPayoutPercentage?: number;
   perSecondChargeEnabled?: boolean;
   perSecondCharge?: number;
   isNight?: boolean;
@@ -472,16 +473,19 @@ function LocalShiftCard({
   durationHours,
   chargeType,
   distanceLimit = 0,
-  customerPrice,
-  driverPrice,
+  customerPrice = 0,
+  driverPrice = 0,
+  driverPayoutPercentage = 80,
   perSecondChargeEnabled = false,
   perSecondCharge = 0,
   isNight = false,
   onEdit,
 }: LocalShiftCardProps) {
-  const margin = Math.max(0, customerPrice - driverPrice);
-  const marginPct = customerPrice > 0 ? Math.round((margin / customerPrice) * 100) : 0;
-  const driverPct = 100 - marginPct;
+  const driverPct = Math.min(100, Math.max(0, Math.round(driverPayoutPercentage)));
+  const marginPct = 100 - driverPct;
+  const computedDriverPrice =
+    driverPrice > 0 ? driverPrice : Math.round((customerPrice * driverPct) / 100);
+  const margin = Math.max(0, customerPrice - computedDriverPrice);
 
   return (
     <div className="bg-white rounded-xl border border-slate-200/90 hover:border-slate-300 p-5 space-y-3.5 shadow-xs hover:shadow-md transition-all">
@@ -540,7 +544,7 @@ function LocalShiftCard({
         </div>
 
         <div className="flex items-center justify-between py-1">
-          <span className="text-slate-500 font-medium">Customer Fare</span>
+          <span className="text-slate-500 font-medium">Base Fare</span>
           <span className="font-semibold text-slate-900 text-sm">
             ₹{customerPrice.toLocaleString('en-IN')}
           </span>
@@ -549,7 +553,7 @@ function LocalShiftCard({
         <div className="flex items-center justify-between py-1">
           <span className="text-slate-500 font-medium">Driver Payout</span>
           <span className="font-semibold text-emerald-700">
-            ₹{driverPrice.toLocaleString('en-IN')}{' '}
+            ₹{computedDriverPrice.toLocaleString('en-IN')}{' '}
             <span className="text-slate-400 font-normal">({driverPct}%)</span>
           </span>
         </div>
@@ -583,8 +587,9 @@ interface SimpleOutstationCardProps {
   badgeText: string;
   indicatorColor?: string;
   days: number;
-  customerPrice: number;
-  driverPrice: number;
+  customerPrice?: number;
+  driverPrice?: number;
+  driverPayoutPercentage?: number;
   discountPercentage?: number;
   perSecondChargeEnabled?: boolean;
   perSecondCharge?: number;
@@ -598,8 +603,9 @@ function SimpleOutstationCard({
   subtitle,
   badgeText,
   days,
-  customerPrice,
-  driverPrice,
+  customerPrice = 0,
+  driverPrice = 0,
+  driverPayoutPercentage = 80,
   discountPercentage = 0,
   perSecondChargeEnabled = false,
   perSecondCharge = 0,
@@ -607,9 +613,11 @@ function SimpleOutstationCard({
   note,
   onEdit,
 }: SimpleOutstationCardProps) {
-  const margin = Math.max(0, customerPrice - driverPrice);
-  const marginPct = customerPrice > 0 ? Math.round((margin / customerPrice) * 100) : 0;
-  const driverPct = 100 - marginPct;
+  const driverPct = Math.min(100, Math.max(0, Math.round(driverPayoutPercentage)));
+  const marginPct = 100 - driverPct;
+  const computedDriverPrice =
+    driverPrice > 0 ? driverPrice : Math.round((customerPrice * driverPct) / 100);
+  const margin = Math.max(0, customerPrice - computedDriverPrice);
 
   return (
     <div className="bg-white rounded-xl border border-slate-200/90 hover:border-slate-300 p-5 space-y-3.5 shadow-xs hover:shadow-md transition-all">
@@ -670,7 +678,7 @@ function SimpleOutstationCard({
         )}
 
         <div className="flex items-center justify-between py-1">
-          <span className="text-slate-500 font-medium">Customer Fare</span>
+          <span className="text-slate-500 font-medium">Base Fare</span>
           <span className="font-semibold text-slate-900 text-sm">
             ₹{customerPrice.toLocaleString('en-IN')}
           </span>
@@ -679,7 +687,7 @@ function SimpleOutstationCard({
         <div className="flex items-center justify-between py-1">
           <span className="text-slate-500 font-medium">Driver Payout</span>
           <span className="font-semibold text-emerald-700">
-            ₹{driverPrice.toLocaleString('en-IN')}{' '}
+            ₹{computedDriverPrice.toLocaleString('en-IN')}{' '}
             <span className="text-slate-400 font-normal">({driverPct}%)</span>
           </span>
         </div>
@@ -921,8 +929,9 @@ interface EditPricingModalProps {
     tripType: 'one_way' | 'round_trip',
     updatedTier: {
       day: number;
-      customerPrice: number;
-      driverPrice: number;
+      customerPrice?: number;
+      driverPrice?: number;
+      driverPayoutPercentage?: number;
       note?: string;
       discountPercentage?: number;
       perSecondChargeEnabled?: boolean;
@@ -969,7 +978,18 @@ function EditPricingModal({
     if (target.category === 'local') {
       return { ...localTiers[target.tripType][target.shift] };
     }
-    return { hours: 4, timeRange: '06:00-18:00', customerPrice: 400, driverPrice: 320 };
+    return { hours: 4, timeRange: '06:00-18:00', driverPayoutPercentage: 80 };
+  });
+
+  const [draftLocalDriverPct, setDraftLocalDriverPct] = useState<number>(() => {
+    const tier =
+      target.category === 'local'
+        ? localTiers[target.tripType][target.shift]
+        : { driverPayoutPercentage: 80 };
+    if (typeof tier.driverPayoutPercentage === 'number') {
+      return Math.min(100, Math.max(0, tier.driverPayoutPercentage));
+    }
+    return 80;
   });
 
   const [isCustomLocalBilling, setIsCustomLocalBilling] = useState<boolean>(() => {
@@ -989,15 +1009,18 @@ function EditPricingModal({
   });
   const [draftOutstationCustomerPrice, setDraftOutstationCustomerPrice] = useState<number>(() => {
     if (target.category === 'outstation') {
-      return outstationTiers[target.tripType].customerPrice || 1500;
+      return outstationTiers[target.tripType].customerPrice ?? 0;
     }
-    return 1500;
+    return 0;
   });
-  const [draftOutstationDriverPrice, setDraftOutstationDriverPrice] = useState<number>(() => {
+  const [draftOutstationDriverPct, setDraftOutstationDriverPct] = useState<number>(() => {
     if (target.category === 'outstation') {
-      return outstationTiers[target.tripType].driverPrice || 1200;
+      const tier = outstationTiers[target.tripType];
+      if (typeof tier.driverPayoutPercentage === 'number') {
+        return Math.min(100, Math.max(0, tier.driverPayoutPercentage));
+      }
     }
-    return 1200;
+    return 80;
   });
   const [draftOutstationNote, setDraftOutstationNote] = useState<string>(() => {
     if (target.category === 'outstation') {
@@ -1040,6 +1063,11 @@ function EditPricingModal({
       setLocalShift(shift);
       const tier = localTiers[target.tripType][shift];
       setDraftLocalTier({ ...tier });
+      setDraftLocalDriverPct(
+        typeof tier.driverPayoutPercentage === 'number'
+          ? Math.min(100, Math.max(0, tier.driverPayoutPercentage))
+          : 80
+      );
       setIsCustomLocalBilling(Boolean(tier.chargeType && !LOCAL_PRESET_CHARGES.includes(tier.chargeType)));
     }
   };
@@ -1058,12 +1086,20 @@ function EditPricingModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (target.category === 'local') {
-      await onSaveLocalTier(target.tripType, localShift, draftLocalTier);
+      const baseCust = Number(draftLocalTier.customerPrice || 0);
+      await onSaveLocalTier(target.tripType, localShift, {
+        ...draftLocalTier,
+        customerPrice: baseCust,
+        driverPayoutPercentage: draftLocalDriverPct,
+        driverPrice: Math.round((baseCust * draftLocalDriverPct) / 100),
+      });
     } else if (target.category === 'outstation') {
+      const outCust = Number(draftOutstationCustomerPrice || 0);
       await onSaveOutstationTier(target.tripType, {
         day: draftOutstationDays,
-        customerPrice: draftOutstationCustomerPrice,
-        driverPrice: draftOutstationDriverPrice,
+        customerPrice: outCust,
+        driverPrice: Math.round((outCust * draftOutstationDriverPct) / 100),
+        driverPayoutPercentage: draftOutstationDriverPct,
         note: draftOutstationNote,
         discountPercentage: draftOutstationDays > 1 ? draftOutstationDiscountPct : 0,
         perSecondChargeEnabled: draftOutstationPerSecEnabled,
@@ -1292,29 +1328,46 @@ function EditPricingModal({
 
 
 
-                {/* Fares */}
+                {/* Fares & Distance Limit */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <CurrencyField
-                    label="Customer Fare"
-                    value={draftLocalTier.customerPrice}
-                    onChange={(val) =>
-                      setDraftLocalTier({ ...draftLocalTier, customerPrice: val })
-                    }
+                    label="Base Fare (₹)"
+                    sublabel="Customer fare for package"
+                    value={draftLocalTier.customerPrice ?? 0}
+                    onChange={(val) => {
+                      const cust = Math.max(0, val);
+                      setDraftLocalTier({
+                        ...draftLocalTier,
+                        customerPrice: cust,
+                        driverPrice: Math.round((cust * draftLocalDriverPct) / 100),
+                      });
+                    }}
                     accent={isNightShift ? 'indigo' : 'emerald'}
+                    min={0}
                     step={50}
                   />
 
                   <CurrencyField
-                    label="Driver Payout"
-                    value={draftLocalTier.driverPrice}
-                    onChange={(val) =>
-                      setDraftLocalTier({ ...draftLocalTier, driverPrice: val })
-                    }
+                    label="Driver Payout (%)"
+                    sublabel={`= ₹${Math.round(((draftLocalTier.customerPrice ?? 0) * draftLocalDriverPct) / 100).toLocaleString('en-IN')}`}
+                    prefix="%"
+                    unit="%"
+                    value={draftLocalDriverPct}
+                    onChange={(val) => {
+                      const pct = Math.min(100, Math.max(0, val));
+                      setDraftLocalDriverPct(pct);
+                      setDraftLocalTier({
+                        ...draftLocalTier,
+                        driverPayoutPercentage: pct,
+                        driverPrice: Math.round(((draftLocalTier.customerPrice ?? 0) * pct) / 100),
+                      });
+                    }}
                     accent={isNightShift ? 'indigo' : 'emerald'}
-                    step={50}
+                    min={0}
+                    step={1}
+                    showStepper={false}
                   />
                 </div>
-
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {/* Distance Limit (km) */}
@@ -1331,12 +1384,11 @@ function EditPricingModal({
                     min={0}
                     showStepper={false}
                   />
-
                 </div>
-                {/* Live Margin Split */}
+
                 <MarginSplitBar
-                  customerPrice={draftLocalTier.customerPrice}
-                  driverPrice={draftLocalTier.driverPrice}
+                  customerPrice={draftLocalTier.customerPrice ?? 0}
+                  driverPrice={Math.round(((draftLocalTier.customerPrice ?? 0) * draftLocalDriverPct) / 100)}
                 />
 
                 {/* Overtime Per-Second Charge */}
@@ -1378,48 +1430,40 @@ function EditPricingModal({
                       min={0}
                       showStepper={false}
                     />
-                    {draftOutstationDiscountPct > 0 && (
-                      <p className="text-[11px] text-sky-800 font-medium tabular-nums">
-                        Discounted Customer Fare:{' '}
-                        <span className="font-bold">
-                          ₹
-                          {Math.round(
-                            draftOutstationCustomerPrice * (1 - draftOutstationDiscountPct / 100)
-                          ).toLocaleString('en-IN')}
-                        </span>{' '}
-                        <span className="text-sky-600">
-                          (Save ₹
-                          {Math.round(
-                            (draftOutstationCustomerPrice * draftOutstationDiscountPct) / 100
-                          ).toLocaleString('en-IN')}
-                          )
-                        </span>
-                      </p>
-                    )}
                   </div>
                 )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <CurrencyField
-                    label="Customer Fare"
+                    label="Base Fare (₹)"
+                    sublabel="Customer fare per cycle"
                     value={draftOutstationCustomerPrice}
-                    onChange={setDraftOutstationCustomerPrice}
+                    onChange={(val) => setDraftOutstationCustomerPrice(Math.max(0, val))}
                     accent="sky"
+                    min={0}
                     step={100}
                   />
 
                   <CurrencyField
-                    label="Driver Payout"
-                    value={draftOutstationDriverPrice}
-                    onChange={setDraftOutstationDriverPrice}
+                    label="Driver Payout (%)"
+                    sublabel={`= ₹${Math.round((draftOutstationCustomerPrice * draftOutstationDriverPct) / 100).toLocaleString('en-IN')}`}
+                    prefix="%"
+                    unit="%"
+                    value={draftOutstationDriverPct}
+                    onChange={(val) => {
+                      const pct = Math.min(100, Math.max(0, val));
+                      setDraftOutstationDriverPct(pct);
+                    }}
                     accent="sky"
-                    step={100}
+                    min={0}
+                    step={1}
+                    showStepper={false}
                   />
                 </div>
 
                 <MarginSplitBar
                   customerPrice={draftOutstationCustomerPrice}
-                  driverPrice={draftOutstationDriverPrice}
+                  driverPrice={Math.round((draftOutstationCustomerPrice * draftOutstationDriverPct) / 100)}
                 />
 
                 {/* Outstation Note textarea */}
@@ -1936,8 +1980,9 @@ export default function PricingManagementView() {
     tripType: 'one_way' | 'round_trip',
     updatedTier: {
       day: number;
-      customerPrice: number;
-      driverPrice: number;
+      customerPrice?: number;
+      driverPrice?: number;
+      driverPayoutPercentage?: number;
       note?: string;
       discountPercentage?: number;
       perSecondChargeEnabled?: boolean;
@@ -1950,8 +1995,10 @@ export default function PricingManagementView() {
       [tripType]: {
         ...currentMode,
         day: updatedTier.day,
-        customerPrice: updatedTier.customerPrice,
-        driverPrice: updatedTier.driverPrice,
+        customerPrice: updatedTier.customerPrice ?? currentMode.customerPrice ?? 0,
+        driverPrice: updatedTier.driverPrice ?? currentMode.driverPrice ?? 0,
+        driverPayoutPercentage:
+          updatedTier.driverPayoutPercentage ?? currentMode.driverPayoutPercentage ?? 80,
         note: updatedTier.note !== undefined ? updatedTier.note : (currentMode.note || ''),
         discountPercentage:
           updatedTier.day > 1 ? (updatedTier.discountPercentage ?? currentMode.discountPercentage ?? 0) : 0,
@@ -1960,13 +2007,17 @@ export default function PricingManagementView() {
         perSecondCharge: updatedTier.perSecondCharge ?? currentMode.perSecondCharge ?? 0,
         morningHours: {
           ...currentMode.morningHours,
-          customerPrice: updatedTier.customerPrice,
-          driverPrice: updatedTier.driverPrice,
+          customerPrice: updatedTier.customerPrice ?? currentMode.morningHours?.customerPrice ?? 0,
+          driverPrice: updatedTier.driverPrice ?? currentMode.morningHours?.driverPrice ?? 0,
+          driverPayoutPercentage:
+            updatedTier.driverPayoutPercentage ?? currentMode.morningHours?.driverPayoutPercentage ?? 80,
         },
         nightHours: {
           ...currentMode.nightHours,
-          customerPrice: Math.round(updatedTier.customerPrice * 1.2),
-          driverPrice: Math.round(updatedTier.driverPrice * 1.2),
+          customerPrice: updatedTier.customerPrice ?? currentMode.nightHours?.customerPrice ?? 0,
+          driverPrice: updatedTier.driverPrice ?? currentMode.nightHours?.driverPrice ?? 0,
+          driverPayoutPercentage:
+            updatedTier.driverPayoutPercentage ?? currentMode.nightHours?.driverPayoutPercentage ?? 80,
         },
       },
     };
@@ -2290,6 +2341,7 @@ export default function PricingManagementView() {
                   distanceLimit={localTiers.one_way.morningHours.distanceLimit}
                   customerPrice={localTiers.one_way.morningHours.customerPrice}
                   driverPrice={localTiers.one_way.morningHours.driverPrice}
+                  driverPayoutPercentage={localTiers.one_way.morningHours.driverPayoutPercentage}
                   perSecondChargeEnabled={localTiers.one_way.morningHours.perSecondChargeEnabled}
                   perSecondCharge={localTiers.one_way.morningHours.perSecondCharge}
                   isNight={false}
@@ -2314,6 +2366,7 @@ export default function PricingManagementView() {
                   distanceLimit={localTiers.one_way.nightHours.distanceLimit}
                   customerPrice={localTiers.one_way.nightHours.customerPrice}
                   driverPrice={localTiers.one_way.nightHours.driverPrice}
+                  driverPayoutPercentage={localTiers.one_way.nightHours.driverPayoutPercentage}
                   perSecondChargeEnabled={localTiers.one_way.nightHours.perSecondChargeEnabled}
                   perSecondCharge={localTiers.one_way.nightHours.perSecondCharge}
                   isNight={true}
@@ -2363,6 +2416,7 @@ export default function PricingManagementView() {
                   distanceLimit={localTiers.round_trip.morningHours.distanceLimit}
                   customerPrice={localTiers.round_trip.morningHours.customerPrice}
                   driverPrice={localTiers.round_trip.morningHours.driverPrice}
+                  driverPayoutPercentage={localTiers.round_trip.morningHours.driverPayoutPercentage}
                   perSecondChargeEnabled={localTiers.round_trip.morningHours.perSecondChargeEnabled}
                   perSecondCharge={localTiers.round_trip.morningHours.perSecondCharge}
                   isNight={false}
@@ -2387,6 +2441,7 @@ export default function PricingManagementView() {
                   distanceLimit={localTiers.round_trip.nightHours.distanceLimit}
                   customerPrice={localTiers.round_trip.nightHours.customerPrice}
                   driverPrice={localTiers.round_trip.nightHours.driverPrice}
+                  driverPayoutPercentage={localTiers.round_trip.nightHours.driverPayoutPercentage}
                   perSecondChargeEnabled={localTiers.round_trip.nightHours.perSecondChargeEnabled}
                   perSecondCharge={localTiers.round_trip.nightHours.perSecondCharge}
                   isNight={true}
@@ -2430,6 +2485,7 @@ export default function PricingManagementView() {
                   days={outstationTiers.one_way.day}
                   customerPrice={outstationTiers.one_way.customerPrice}
                   driverPrice={outstationTiers.one_way.driverPrice}
+                  driverPayoutPercentage={outstationTiers.one_way.driverPayoutPercentage}
                   discountPercentage={outstationTiers.one_way.discountPercentage}
                   perSecondChargeEnabled={outstationTiers.one_way.perSecondChargeEnabled}
                   perSecondCharge={outstationTiers.one_way.perSecondCharge}
@@ -2452,6 +2508,7 @@ export default function PricingManagementView() {
                   days={outstationTiers.round_trip.day}
                   customerPrice={outstationTiers.round_trip.customerPrice}
                   driverPrice={outstationTiers.round_trip.driverPrice}
+                  driverPayoutPercentage={outstationTiers.round_trip.driverPayoutPercentage}
                   discountPercentage={outstationTiers.round_trip.discountPercentage}
                   perSecondChargeEnabled={outstationTiers.round_trip.perSecondChargeEnabled}
                   perSecondCharge={outstationTiers.round_trip.perSecondCharge}

@@ -8,6 +8,7 @@ import { verifyDriver } from "@/lib/auth";
 import { dispatchNotification } from "@/lib/notifications";
 import { uploadFile } from "@/lib/uploadFile";
 import { emitTripStatusUpdate } from "@/lib/socket";
+import { settleCompletedBookingToDriverWallet } from "@/lib/driverWallet";
 import mongoose from "mongoose";
 
 const MAX_GPS_ACCURACY_METERS = 150;
@@ -554,6 +555,14 @@ async function handleTripStatusUpdate(request: Request) {
 
       await booking.save();
 
+      // Settle ride earning / commission into Driver Wallet Ledger
+      let walletSettlement: any = null;
+      try {
+        walletSettlement = await settleCompletedBookingToDriverWallet(booking);
+      } catch (walletErr: any) {
+        console.warn("[TripEnd] Driver wallet settlement warning:", walletErr?.message);
+      }
+
       // Emit Socket.io event so customer app & admin panel update in real time
       emitTripStatusUpdate(booking.bookingId || "", String(booking._id), "trip_completed", {
         userId: booking.userId ? String(booking.userId) : null,
@@ -607,6 +616,13 @@ async function handleTripStatusUpdate(request: Request) {
             extraSeconds,
             extraTimeCharge,
             totalAmount: booking.totalAmount,
+            walletSettlement: walletSettlement
+              ? {
+                  scenario: walletSettlement.scenario || null,
+                  balanceAfter: walletSettlement.balanceAfter ?? null,
+                  alreadySettled: Boolean(walletSettlement.alreadySettled),
+                }
+              : null,
           },
         },
         { status: 200 }

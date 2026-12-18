@@ -29,6 +29,7 @@ export interface DriverInterface extends Document {
     isVerified?: boolean;
     isOtpVerified?: boolean;
     isRegistered?: boolean;
+    walletBalance?: number;
     fcmToken?: string;
     rating?: number;
     vehicleType?: string;
@@ -72,6 +73,7 @@ const driverSchema: Schema = new Schema(
         isVerified: { type: Boolean, default: false },
         isOtpVerified: { type: Boolean, default: false },
         isRegistered: { type: Boolean, default: true },
+        walletBalance: { type: Number, default: 0 },
         fcmToken: { type: String },
     },
     {

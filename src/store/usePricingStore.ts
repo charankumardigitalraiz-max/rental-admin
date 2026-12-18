@@ -7,8 +7,9 @@ export type { ValetParkingPricingTier };
 export interface TimePricingTier {
   hours: number;
   timeRange: string;
-  customerPrice: number;
-  driverPrice: number;
+  customerPrice?: number;
+  driverPrice?: number;
+  driverPayoutPercentage?: number;
   chargeType?: string;
   distanceLimit?: number;
   perSecondChargeEnabled?: boolean;
@@ -107,8 +108,9 @@ export interface LocalPricingTiers {
 export interface OutstationPricingTiers {
   one_way: {
     day: number;
-    customerPrice: number;
-    driverPrice: number;
+    customerPrice?: number;
+    driverPrice?: number;
+    driverPayoutPercentage?: number;
     note?: string;
     discountPercentage?: number;
     perSecondChargeEnabled?: boolean;
@@ -119,8 +121,9 @@ export interface OutstationPricingTiers {
   };
   round_trip: {
     day: number;
-    customerPrice: number;
-    driverPrice: number;
+    customerPrice?: number;
+    driverPrice?: number;
+    driverPayoutPercentage?: number;
     note?: string;
     discountPercentage?: number;
     perSecondChargeEnabled?: boolean;
@@ -165,14 +168,12 @@ export const defaultDriverPricingData: DriverPricingData = {
       morningHours: {
         hours: 4,
         timeRange: '06:00-18:00',
-        customerPrice: 400,
-        driverPrice: 320,
+        driverPayoutPercentage: 80,
       },
       nightHours: {
         hours: 4,
         timeRange: '18:00-06:00',
-        customerPrice: 500,
-        driverPrice: 400,
+        driverPayoutPercentage: 80,
       },
       returnVehicles: defaultLocalReturnVehicleList,
     },
@@ -180,51 +181,43 @@ export const defaultDriverPricingData: DriverPricingData = {
       morningHours: {
         hours: 8,
         timeRange: '06:00-18:00',
-        customerPrice: 800,
-        driverPrice: 650,
+        driverPayoutPercentage: 80,
       },
       nightHours: {
         hours: 8,
         timeRange: '18:00-06:00',
-        customerPrice: 950,
-        driverPrice: 780,
+        driverPayoutPercentage: 80,
       },
     },
   },
   outstation: {
     one_way: {
       day: 1,
-      customerPrice: 1500,
-      driverPrice: 1200,
+      driverPayoutPercentage: 80,
       morningHours: {
         hours: 12,
         timeRange: '06:00-18:00',
-        customerPrice: 1500,
-        driverPrice: 1200,
+        driverPayoutPercentage: 80,
       },
       nightHours: {
         hours: 12,
         timeRange: '18:00-06:00',
-        customerPrice: 1800,
-        driverPrice: 1450,
+        driverPayoutPercentage: 80,
       },
       returnVehicles: defaultOutstationReturnVehicleList,
     },
     round_trip: {
       day: 1,
-      customerPrice: 2000,
-      driverPrice: 1600,
+      driverPayoutPercentage: 80,
       morningHours: {
         hours: 12,
         timeRange: '06:00-18:00',
-        customerPrice: 2000,
-        driverPrice: 1600,
+        driverPayoutPercentage: 80,
       },
       nightHours: {
         hours: 12,
         timeRange: '18:00-06:00',
-        customerPrice: 2400,
-        driverPrice: 1950,
+        driverPayoutPercentage: 80,
       },
     },
   },

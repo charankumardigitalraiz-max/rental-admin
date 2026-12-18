@@ -19,28 +19,26 @@ export async function GET() {
             const defaultDoc = await DriverPricing.create({
                 local: {
                     one_way: {
-                        morningHours: { hours: 4, timeRange: "06:00-18:00", customerPrice: 400, driverPrice: 320 },
-                        nightHours: { hours: 4, timeRange: "18:00-06:00", customerPrice: 500, driverPrice: 400 },
+                        morningHours: { hours: 4, timeRange: "06:00-18:00", driverPayoutPercentage: 80 },
+                        nightHours: { hours: 4, timeRange: "18:00-06:00", driverPayoutPercentage: 80 },
                     },
                     round_trip: {
-                        morningHours: { hours: 8, timeRange: "06:00-18:00", customerPrice: 800, driverPrice: 650 },
-                        nightHours: { hours: 8, timeRange: "18:00-06:00", customerPrice: 950, driverPrice: 780 },
+                        morningHours: { hours: 8, timeRange: "06:00-18:00", driverPayoutPercentage: 80 },
+                        nightHours: { hours: 8, timeRange: "18:00-06:00", driverPayoutPercentage: 80 },
                     },
                 },
                 outstation: {
                     one_way: {
                         day: 1,
-                        customerPrice: 1500,
-                        driverPrice: 1200,
-                        morningHours: { hours: 12, timeRange: "06:00-18:00", customerPrice: 1500, driverPrice: 1200 },
-                        nightHours: { hours: 12, timeRange: "18:00-06:00", customerPrice: 1800, driverPrice: 1450 },
+                        driverPayoutPercentage: 80,
+                        morningHours: { hours: 12, timeRange: "06:00-18:00", driverPayoutPercentage: 80 },
+                        nightHours: { hours: 12, timeRange: "18:00-06:00", driverPayoutPercentage: 80 },
                     },
                     round_trip: {
                         day: 1,
-                        customerPrice: 2000,
-                        driverPrice: 1600,
-                        morningHours: { hours: 12, timeRange: "06:00-18:00", customerPrice: 2000, driverPrice: 1600 },
-                        nightHours: { hours: 12, timeRange: "18:00-06:00", customerPrice: 2400, driverPrice: 1950 },
+                        driverPayoutPercentage: 80,
+                        morningHours: { hours: 12, timeRange: "06:00-18:00", driverPayoutPercentage: 80 },
+                        nightHours: { hours: 12, timeRange: "18:00-06:00", driverPayoutPercentage: 80 },
                     },
                 },
                 permanentJobs: [],

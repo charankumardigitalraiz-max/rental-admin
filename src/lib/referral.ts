@@ -23,7 +23,7 @@ export async function applyReferralCode(
   const code = String(referralCode || "").trim().toUpperCase();
   if (!code) return null;
 
-  const Model = refereeType === "user" ? Customer : Driver;
+  const Model: any = refereeType === "user" ? Customer : Driver;
   const codeField = refereeType === "user" ? "custId" : "driverId";
   const referrer: any = await Model.findOne({ [codeField]: code }).lean();
   if (!referrer || String(referrer._id) === String(refereeId)) {

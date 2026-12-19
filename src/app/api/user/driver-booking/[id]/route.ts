@@ -104,7 +104,7 @@ export async function PATCH(
         if (updatedCustomer) {
           const after = updatedCustomer.walletBalance || refundAmt;
           await UserWalletTransaction.create({
-            userId: booking.userId,
+            userId: booking.userId!,
             entryType: "credit",
             transactionType: "cancellation_refund",
             amount: refundAmt,
@@ -172,7 +172,7 @@ export async function PATCH(
         if (updatedCustomer) {
           const after = updatedCustomer.walletBalance || refundAmount;
           await UserWalletTransaction.create({
-            userId: booking.userId,
+            userId: booking.userId!,
             entryType: "credit",
             transactionType: "cancellation_refund",
             amount: refundAmount,

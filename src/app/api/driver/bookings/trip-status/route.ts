@@ -153,6 +153,7 @@ async function handleTripStatusUpdate(request: Request) {
     }
 
     const normalizedAction = action.toString().toLowerCase().trim();
+    let extraTimeCharge = 0;
     const driverObjectId = new mongoose.Types.ObjectId(driverPayload.id);
 
     // Find the booking assigned to this driver

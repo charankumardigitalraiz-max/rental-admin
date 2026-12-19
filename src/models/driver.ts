@@ -51,11 +51,11 @@ const driverSchema: Schema = new Schema(
     {
         firstName: { type: String, default: "" },
         lastName: { type: String, default: "" },
-        email: { type: String, unique: true, sparse: true },
+        email: { type: String },
         phone: { type: String, required: true },
         address: { type: String },
         driverId: { type: String, required: true, unique: true },
-        licenseNumber: { type: String, unique: true, sparse: true },
+        licenseNumber: { type: String },
         pancardNumber: { type: String },
         pancard: { type: String },
         aadhaarNumber: { type: String },
@@ -92,6 +92,15 @@ const driverSchema: Schema = new Schema(
 if (mongoose.models && mongoose.models.Driver) {
     delete (mongoose.models as any).Driver;
 }
+
+driverSchema.index(
+    { email: 1 },
+    { unique: true, partialFilterExpression: { email: { $type: "string" } } }
+);
+driverSchema.index(
+    { licenseNumber: 1 },
+    { unique: true, partialFilterExpression: { licenseNumber: { $type: "string" } } }
+);
 
 const Driver = mongoose.model<DriverInterface>("Driver", driverSchema);
 export default Driver;

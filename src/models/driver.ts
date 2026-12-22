@@ -5,6 +5,7 @@ export interface DriverInterface extends Document {
     lastName?: string;
     email?: string;
     phone: string;
+    dateOfBirth?: string;
     address?: string;
     driverId: string;
     licenseNumber?: string;
@@ -53,6 +54,7 @@ const driverSchema: Schema = new Schema(
         lastName: { type: String, default: "" },
         email: { type: String },
         phone: { type: String, required: true },
+        dateOfBirth: { type: String, default: "" },
         address: { type: String },
         driverId: { type: String, required: true, unique: true },
         licenseNumber: { type: String },

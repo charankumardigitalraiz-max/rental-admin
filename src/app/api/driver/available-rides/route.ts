@@ -110,6 +110,15 @@ export async function GET(request: Request) {
       scheduledStartTime: { $gt: now },
       // Exclude rides where this driver is the source/initiating driver
       sourceDriverId: { $ne: driverObjectId },
+      // Exclude unpaid online bookings until payment is verified
+      $and: [
+        {
+          $or: [
+            { paymentMethod: "cash" },
+            { paymentStatus: { $in: ["paid", "completed"] } },
+          ],
+        },
+      ],
     };
 
     // Filter by ride category (all / user / d2d)

@@ -304,6 +304,12 @@ export async function POST(request: Request) {
       createdAt: newBooking.createdAt,
     }
     console.log("socket payload", SocketPayload)
+    const isCashOrPaid =
+      method === "cash" ||
+      newBooking.paymentStatus === "paid" ||
+      newBooking.paymentStatus === "completed";
+
+    if (isCashOrPaid) {
     // Broadcast in real-time to all connected drivers
     emitNewAvailableRide({
       ...SocketPayload
@@ -347,6 +353,7 @@ export async function POST(request: Request) {
       }
     } catch (subNotifErr: any) {
       console.warn('[DriverBooking] Subscribed driver lookup warning:', subNotifErr?.message);
+    }
     }
 
     dispatchNotification({

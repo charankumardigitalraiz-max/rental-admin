@@ -507,6 +507,31 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
                     html: `<p>Hi ${driverName},</p><p>Congratulations! Your driver account (<strong>${driver.driverId || ""}</strong>) has been verified and approved.</p><p>You can now log in, go online, and start accepting rides.</p><p>Thank you,<br/>Drivonix Team</p>`,
                 }).catch((err: any) => console.warn("[DriverApprove] Email warning:", err?.message));
             }
+        } else if (body.status === "rejected") {
+            const driverName = [driver.firstName, driver.lastName].filter(Boolean).join(" ") || "Driver";
+            const reasonText = body.rejectionReason || body.reason || "Please review your submitted documents and re-apply.";
+            if (driver.fcmToken) {
+                dispatchNotification({
+                    title: "Account Application Rejected",
+                    message: `Hi ${driverName}, your driver verification was not approved. ${reasonText}`,
+                    targetAudience: "Drivers",
+                    targetType: "token",
+                    token: driver.fcmToken,
+                    type: "Alert",
+                    data: {
+                        driverId: String(driver._id),
+                        status: "rejected",
+                    },
+                    sentBy: "Admin Verification",
+                }).catch((err: any) => console.warn("[DriverReject] Push warning:", err?.message));
+            }
+            if (driver.email) {
+                sendEmail({
+                    to: driver.email,
+                    subject: "Driver Account Verification Update - Drivonix",
+                    html: `<p>Hi ${driverName},</p><p>Unfortunately, your driver account (<strong>${driver.driverId || ""}</strong>) verification was rejected.</p><p><strong>Reason:</strong> ${reasonText}</p><p>Please update your documents and try again.</p><p>Thank you,<br/>Drivonix Team</p>`,
+                }).catch((err: any) => console.warn("[DriverReject] Email warning:", err?.message));
+            }
         }
 
         return NextResponse.json({ success: true, data: driver }, { status: 200 });

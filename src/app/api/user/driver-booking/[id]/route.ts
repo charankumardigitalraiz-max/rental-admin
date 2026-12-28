@@ -80,17 +80,22 @@ export async function PATCH(
       return NextResponse.json({ success: false, message: "Booking not found" }, { status: 404 });
     }
 
-    // Auto-cancel if no driver accepted before scheduledStartTime & refund if paid online
+    // Auto-cancel if no driver accepted before cutoff (2h before for local, 24h before for outstation) & refund if paid online
     const now = new Date();
+    const cutoffHours = booking.serviceType === "outstation" ? 24 : 2;
+    const cutoffTime = booking.scheduledStartTime
+      ? new Date(new Date(booking.scheduledStartTime).getTime() - cutoffHours * 60 * 60 * 1000)
+      : null;
+
     if (
       ["pending", "confirmed"].includes(booking.bookingStatus || "") &&
       !booking.driverId &&
-      booking.scheduledStartTime &&
-      new Date(booking.scheduledStartTime) <= now
+      cutoffTime &&
+      now >= cutoffTime
     ) {
       booking.bookingStatus = "cancelled";
       booking.cancelledBy = "system";
-      booking.cancellationReason = "No driver accepted the booking";
+      booking.cancellationReason = "No driver accepted before cutoff time";
       booking.cancelledAt = now;
       await booking.save();
 

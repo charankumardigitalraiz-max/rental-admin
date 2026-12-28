@@ -317,8 +317,8 @@ export async function POST(request: Request) {
     // Trigger Firebase push notification ONLY to subscribed drivers
     try {
       const subscribedDriverIds = await DriverSubscription.find({
-        status: "active",
-        endDate: { $gt: new Date() },
+        subscriptionStatus: "Active",
+        expiryDate: { $gt: new Date() },
       }).distinct("driverId");
 
       if (subscribedDriverIds.length > 0) {

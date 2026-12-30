@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -78,7 +78,7 @@ export default function FAQSection() {
               </div>
               <div className="flex items-center gap-2.5">
                 <ShieldCheck className="size-4 text-[#c5a880] shrink-0" />
-                <span>Verified commercial chauffeurs &amp; ₹10L valet cover</span>
+                <span>Verified commercial chauffeurs & ₹10L valet cover</span>
               </div>
             </div>
 

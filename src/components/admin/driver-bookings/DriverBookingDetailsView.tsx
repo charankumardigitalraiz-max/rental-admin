@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect } from 'react';
 import Link from 'next/link';
@@ -697,7 +697,7 @@ export default function DriverBookingDetailsView({ bookingId }: DriverBookingDet
                     Handover Verification Photo
                   </h4>
                   <p className="text-[11px] text-slate-500 font-medium">
-                    Driver verified with customer &amp; vehicle at trip start
+                    Driver verified with customer & vehicle at trip start
                   </p>
                 </div>
               </div>

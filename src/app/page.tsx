@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Navbar from '@/components/website/ui/Navbar';
 import Hero from '@/components/website/Hero';
 import FareCalculator from '@/components/website/FareCalculator';
@@ -31,6 +31,30 @@ export default function Home() {
     setBookingModalOpen(false);
     setBookingInitialData(null);
   };
+
+  useEffect(() => {
+    const scrollToHash = () => {
+      const hash = window.location.hash;
+      if (!hash) return;
+      const targetId = decodeURIComponent(hash.slice(1));
+      if (!targetId) return;
+
+      const attemptScroll = (attemptsLeft: number) => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else if (attemptsLeft > 0) {
+          window.setTimeout(() => attemptScroll(attemptsLeft - 1), 100);
+        }
+      };
+
+      window.setTimeout(() => attemptScroll(10), 120);
+    };
+
+    scrollToHash();
+    window.addEventListener('hashchange', scrollToHash);
+    return () => window.removeEventListener('hashchange', scrollToHash);
+  }, []);
 
   return (
     <div className="drivonix-luxury min-h-screen flex flex-col bg-[#faf8f5]">

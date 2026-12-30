@@ -261,13 +261,12 @@ export async function generateBookingInvoicePdf(
   }
   const brandX = logo ? 114 : 50;
   drawText('DRIVONIX', brandX, 792, { font: 'F2', size: 19, color: emerald });
-  drawText('DRIVER & VALET SERVICES', brandX, 777, { font: 'F2', size: 8, color: goldText });
-  drawText('11-3-357/16/4/A, Parsigutta, Secunderabad, Hyderabad, Telangana', brandX, 764, {
+  drawText('11-3-357/16/4/A, Parsigutta, Secunderabad, Hyderabad, Telangana', brandX, 772, {
     font: 'F1',
     size: 8.5,
     color: muted,
   });
-  drawText('+91 77996 67934  |  drivonix2@gmail.com', brandX, 752, {
+  drawText('+91 77996 67934  |  drivonix2@gmail.com', brandX, 759, {
     font: 'F1',
     size: 8.5,
     color: muted,
@@ -427,8 +426,8 @@ export async function generateBookingInvoicePdf(
   // 7. Letterhead Footer
   drawLine(50, 74, 545, 74, goldColor, 0.9);
   drawText(
-    'DRIVONIX Driver & Valet Services  |  11-3-357/16/4/A, Parsigutta, Secunderabad, Hyderabad, Telangana, India',
-    68,
+    'DRIVONIX  |  11-3-357/16/4/A, Parsigutta, Secunderabad, Hyderabad, Telangana, India',
+    102,
     56,
     { font: 'F1', size: 8.5, color: muted },
   );

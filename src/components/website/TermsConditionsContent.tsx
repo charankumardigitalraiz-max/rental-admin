@@ -89,7 +89,7 @@ export default function TermsConditionsPage() {
           </h1>
 
           <p className="mt-3 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto font-medium leading-relaxed">
-            Please read these terms carefully before booking acting drivers, outstation chauffeurs, or event valet parking services with DrivePulse.
+            Please read these terms carefully before booking acting drivers, outstation chauffeurs, or event valet parking services with DRIVONIX.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs font-semibold text-slate-600">
@@ -177,7 +177,7 @@ export default function TermsConditionsPage() {
 
               <div className="space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
                 <p>
-                  Welcome to <strong className="text-[#011811]">DrivePulse & Valet Technologies Pvt Ltd</strong> (&quot;DrivePulse&quot;). By creating an account, reserving acting drivers, contracting event valet operations, or subscribing to driver partner passes, you explicitly agree to adhere to these Terms & Conditions (&quot;Terms&quot;).
+                  Welcome to <strong className="text-[#011811]">DRIVONIX</strong> (&quot;DRIVONIX&quot;). By creating an account, reserving acting drivers, contracting event valet operations, or subscribing to driver partner passes, you explicitly agree to adhere to these Terms & Conditions (&quot;Terms&quot;).
                 </p>
                 <p>
                   If you disagree with any portion of these Terms, you must immediately cease using our web application and driver assignment services.
@@ -198,7 +198,7 @@ export default function TermsConditionsPage() {
                   <h2 className="text-xl sm:text-2xl font-bold text-[#011811] tracking-tight">
                     2. Scope of Mobility & Valet Services
                   </h2>
-                  <p className="text-xs text-[#9c7f56] font-semibold">Core service categories provided by DrivePulse</p>
+                  <p className="text-xs text-[#9c7f56] font-semibold">Core service categories provided by DRIVONIX</p>
                 </div>
               </div>
 
@@ -337,7 +337,7 @@ export default function TermsConditionsPage() {
               </div>
 
               <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                DrivePulse conducts rigorous background checks and driving evaluations for all chauffeurs. In valet management operations, DrivePulse maintains designated key security protocols and provides structured insurance reviews for proven physical damages incurred within active valet parking enclosures.
+                DRIVONIX conducts rigorous background checks and driving evaluations for all chauffeurs. In valet management operations, DRIVONIX maintains designated key security protocols and provides structured insurance reviews for proven physical damages incurred within active valet parking enclosures.
               </p>
             </section>
 
@@ -365,7 +365,7 @@ export default function TermsConditionsPage() {
 
                 <div className="mt-4 p-5 rounded-2xl bg-black/20 border border-[#c5a880]/30 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
                   <div>
-                    <p className="font-bold text-[#c5a880] text-sm">DrivePulse Legal Helpdesk</p>
+                    <p className="font-bold text-[#c5a880] text-sm">DRIVONIX Legal Helpdesk</p>
                     <p className="text-slate-300 text-xs mt-0.5">Need legal support or formal notices?</p>
                   </div>
                   <div className="flex items-center gap-3">

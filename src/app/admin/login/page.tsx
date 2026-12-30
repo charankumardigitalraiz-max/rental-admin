@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -305,7 +305,7 @@ export default function AdminLoginPage() {
                 <div>
                   <p className="font-semibold text-[11px] text-slate-900">Enable Push Notifications</p>
                   <p className="text-[11px] text-slate-600 leading-snug">
-                    Allow alerts for new bookings &amp; dispatch updates.
+                    Allow alerts for new bookings & dispatch updates.
                   </p>
                 </div>
               </div>

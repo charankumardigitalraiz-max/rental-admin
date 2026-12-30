@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
 import {
@@ -494,7 +494,7 @@ export default function DriverBannersView() {
                   Drop driver banner image here
                 </h3>
                 <p className="text-xs text-slate-600 font-medium mt-1 mb-4">
-                  or click to configure name, position, screen &amp; upload
+                  or click to configure name, position, screen & upload
                 </p>
 
                 {/* Solid Dark Green Button */}

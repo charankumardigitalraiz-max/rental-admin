@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState } from 'react';
 import Navbar from '@/components/website/ui/Navbar';
@@ -138,7 +138,7 @@ export default function ContactSupportContent() {
         <div className="max-w-7xl mx-auto px-5 sm:px-8 text-center">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-[#023526] text-xs font-semibold tracking-wide uppercase mb-4">
             <Headphones className="w-3.5 h-3.5 text-[#9c7f56]" />
-            <span>24/7 Concierge &amp; Support</span>
+            <span>24/7 Concierge & Support</span>
           </div>
 
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#023526] tracking-[-0.025em] leading-[1.12] mb-3">
@@ -636,7 +636,7 @@ export default function ContactSupportContent() {
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot-pulse" />
                   <span>24/7 Hyderabad Dispatch Live</span>
                 </span>
-                <span className="text-[#e3cca8] font-medium">Chauffeur &amp; Valet Concierge</span>
+                <span className="text-[#e3cca8] font-medium">Chauffeur & Valet Concierge</span>
               </div>
             </div>
           </div>

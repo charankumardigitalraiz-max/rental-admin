@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -385,7 +385,7 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
           <div className="card-white p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
               <h3 className="font-bold text-slate-800 text-[11px] uppercase tracking-wider flex items-center gap-2">
-                <Receipt className="w-3.5 h-3.5 text-primary" /> Transaction Metadata &amp; Context
+                <Receipt className="w-3.5 h-3.5 text-primary" /> Transaction Metadata & Context
               </h3>
               <span
                 className={`text-[10.5px] font-bold px-2.5 py-0.5 rounded-full border ${getServiceBadgeStyle(
@@ -628,7 +628,7 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
           {/* Revenue Breakdown Card */}
           <div className="card-white p-5 space-y-4">
             <h3 className="font-bold text-slate-800 text-[11px] uppercase tracking-wider border-b border-slate-100 pb-2.5 flex items-center gap-2">
-              <DollarSign className="w-3.5 h-3.5 text-primary" /> Revenue &amp; Payout Split
+              <DollarSign className="w-3.5 h-3.5 text-primary" /> Revenue & Payout Split
             </h3>
 
             <div className="space-y-3 text-xs">

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -343,7 +343,7 @@ export default function JobPostingsView() {
             Job Posting Bookings
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            All permanent &amp; monthly driver job postings created by customers.
+            All permanent & monthly driver job postings created by customers.
           </p>
         </div>
 

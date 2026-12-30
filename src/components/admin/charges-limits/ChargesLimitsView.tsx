@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useEffect } from 'react';
 import { useToast } from '@/context/ToastContext';
@@ -351,7 +351,7 @@ export default function ChargesLimitsView() {
             </div>
             <div>
               <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                Driver Rejection &amp; Deductions
+                Driver Rejection & Deductions
               </h3>
             </div>
           </div>
@@ -404,7 +404,7 @@ export default function ChargesLimitsView() {
               </div>
               <div>
                 <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                  Tax &amp; GST Settings
+                  Tax & GST Settings
                 </h3>
               </div>
             </div>

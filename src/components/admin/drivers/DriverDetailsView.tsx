@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
@@ -848,7 +848,7 @@ export default function DriverDetailsView({ driverId }: DriverDetailsViewProps =
           <div className="space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
               <h3 className="font-bold text-slate-800 text-[11px] uppercase tracking-wider flex items-center gap-2">
-                <Landmark className="w-3.5 h-3.5 text-indigo-600" /> Bank &amp; Payout
+                <Landmark className="w-3.5 h-3.5 text-indigo-600" /> Bank & Payout
               </h3>
               <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
                 {driver.bankDetails?.status || 'Active'}

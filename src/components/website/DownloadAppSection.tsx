@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React from 'react';
 import { Car, Check, MapPin, Navigation, ShieldCheck, Smartphone, Star } from 'lucide-react';
@@ -178,7 +178,7 @@ export default function DownloadAppSection() {
                 ))}
               </div>
               <span className="font-semibold text-[#023526]">4.9 Rating</span>
-              <span>· Free on iOS &amp; Android</span>
+              <span>· Free on iOS & Android</span>
             </div>
           </div>
 

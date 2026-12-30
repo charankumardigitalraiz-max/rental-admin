@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -571,7 +571,7 @@ export default function FareCalculator({ onOpenBooking }: FareCalculatorProps) {
                       </div>
                     )}
                     <div className="flex justify-between">
-                      <span className="text-[#f7f4ee]/75">Meals &amp; night stay</span>
+                      <span className="text-[#f7f4ee]/75">Meals & night stay</span>
                       <span className="font-semibold tabular-nums">
                         ₹{(outstationFare.foodAllowance + outstationFare.nightAllowance).toLocaleString('en-IN')}
                       </span>

@@ -147,7 +147,7 @@ export const customerReviews: Review[] = [
     avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
     rating: 5,
     serviceUsed: 'Luxury Event Valet',
-    comment: 'We contracted 10 valet staff from DrivePulse for a grand wedding reception with 500+ guests. Parking execution was flawless with zero delays. Highly recommended!',
+    comment: 'We contracted 10 valet staff from DRIVONIX for a grand wedding reception with 500+ guests. Parking execution was flawless with zero delays. Highly recommended!',
     date: '1 week ago',
   },
 ];
@@ -170,7 +170,7 @@ export const faqsList = [
     answer: 'Absolutely! Our Valet Management service supplies trained, uniformed valets with an on-site supervisor, key-tag tracking system, and full insurance coverage. You can request a custom quote or calculate pricing instantly on our site.',
   },
   {
-    question: 'How do drivers join the DrivePulse platform?',
+    question: 'How do drivers join the DRIVONIX platform?',
     answer: 'Drivers can sign up through our Driver Onboarding portal, submit required ID & DL documents, choose a zero-commission subscription pass (e.g. ₹999/mo), and get approved by our admin team within 24 hours.',
   },
 ];

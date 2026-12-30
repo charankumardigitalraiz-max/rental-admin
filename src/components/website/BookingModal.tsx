@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React from 'react';
 import { Car, Crown, Smartphone, Phone, X } from 'lucide-react';
@@ -108,7 +108,7 @@ export default function BookingModal({
                 User App
               </h4>
               <p className="text-xs text-slate-600 font-medium mt-1 leading-relaxed">
-                For customers booking hourly, outstation &amp; event valet drivers.
+                For customers booking hourly, outstation & event valet drivers.
               </p>
             </div>
 
@@ -155,7 +155,7 @@ export default function BookingModal({
                 Driver App
               </h4>
               <p className="text-xs text-slate-600 font-medium  mt-1 leading-relaxed">
-                For verified drivers accepting rides, managing schedules &amp; earnings.
+                For verified drivers accepting rides, managing schedules & earnings.
               </p>
             </div>
 

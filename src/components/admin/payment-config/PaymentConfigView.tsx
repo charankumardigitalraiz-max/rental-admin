@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useState } from 'react';
 import {
@@ -111,7 +111,7 @@ export default function PaymentConfigView() {
               {form.isEnabled ? (
                 <>
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span className="text-emerald-700">Active &amp; Enabled</span>
+                  <span className="text-emerald-700">Active & Enabled</span>
                 </>
               ) : (
                 <>
@@ -180,7 +180,7 @@ export default function PaymentConfigView() {
             <div>
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">Razorpay Gateway Credentials</h3>
               <p className="text-xs text-slate-600 font-medium mt-0.5">
-                Configure API keys and webhook secrets for customer &amp; driver payments
+                Configure API keys and webhook secrets for customer & driver payments
               </p>
             </div>
           </div>
@@ -233,7 +233,7 @@ export default function PaymentConfigView() {
           <div className="pt-4 border-t border-slate-100 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                <KeyRound className="w-3.5 h-3.5 text-slate-600" /> Razorpay API Keys &amp; Secrets
+                <KeyRound className="w-3.5 h-3.5 text-slate-600" /> Razorpay API Keys & Secrets
               </div>
               <button
                 type="button"

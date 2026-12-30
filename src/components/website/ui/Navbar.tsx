@@ -37,11 +37,10 @@ export default function Navbar({ onOpenBooking: _onOpenBooking, alwaysSolid }: N
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-40 border-b transition-all duration-300 ${
-        useSolidNavbar
+      className={`fixed inset-x-0 top-0 z-40 border-b transition-all duration-300 ${useSolidNavbar
           ? 'border-[#c5a880]/20 bg-[#023526]/95 py-2.5 shadow-elegant backdrop-blur-md'
           : 'border-transparent bg-transparent py-4'
-      }`}
+        }`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
         <a href={isHomePage ? '#top' : '/'} className="flex min-w-0 items-center gap-3">
@@ -55,9 +54,6 @@ export default function Navbar({ onOpenBooking: _onOpenBooking, alwaysSolid }: N
           <span className="min-w-0 leading-none">
             <span className="block text-[15px] font-semibold tracking-[0.22em] text-[#f7f4ee]">
               DRIVONIX
-            </span>
-            <span className="mt-1.5 block text-[10px] font-semibold tracking-[0.2em] text-[#c5a880] uppercase">
-              Driver &amp; Valet
             </span>
           </span>
         </a>
@@ -127,7 +123,7 @@ export default function Navbar({ onOpenBooking: _onOpenBooking, alwaysSolid }: N
             onClick={() => setMobileMenuOpen(false)}
             className="block border-b border-white/10 py-3 text-base font-semibold text-[#e3cca8]"
           >
-            Contact &amp; Support
+            Contact & Support
           </Link>
           <div className="pt-3 flex flex-col gap-2.5">
             <a

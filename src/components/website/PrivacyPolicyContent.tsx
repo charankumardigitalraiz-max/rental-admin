@@ -90,7 +90,7 @@ export default function PrivacyPolicyPage() {
           </h1>
 
           <p className="mt-3 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto font-medium leading-relaxed">
-            Your trust is our cornerstone. Learn how DrivePulse & Valet protects, manages, and respects your privacy and personal information.
+            Your trust is our cornerstone. Learn how DRIVONIX protects, manages, and respects your privacy and personal information.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs font-semibold text-slate-600">
@@ -178,7 +178,7 @@ export default function PrivacyPolicyPage() {
 
               <div className="space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
                 <p>
-                  At <strong className="text-[#011811]">DrivePulse & Valet Technologies Pvt Ltd</strong> (&quot;DrivePulse&quot;, &quot;we&quot;, &quot;our&quot;, or &quot;us&quot;), protecting your privacy is integral to how we design, deliver, and manage our acting driver assignments, outstation chauffeurs, and luxury event valet parking solutions.
+                  At <strong className="text-[#011811]">DRIVONIX</strong> (&quot;DRIVONIX&quot;, &quot;we&quot;, &quot;our&quot;, or &quot;us&quot;), protecting your privacy is integral to how we design, deliver, and manage our acting driver assignments, outstation chauffeurs, and luxury event valet parking solutions.
                 </p>
                 <p>
                   This Privacy Policy details the policies governing the collection, utilization, processing, storage, and protection of your personal information. It applies across our digital platforms, mobile interfaces, booking web apps, and offline event services in compliance with the <span className="text-[#023526] font-bold">Digital Personal Data Protection (DPDP) Act, 2023</span> and the <span className="text-[#023526] font-bold">Information Technology Act, 2000</span>.
@@ -314,7 +314,7 @@ export default function PrivacyPolicyPage() {
               </div>
 
               <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-900 text-xs mb-4 leading-relaxed font-medium">
-                <strong className="text-amber-950 font-bold">Zero Data Monetization Guarantee:</strong> DrivePulse does NOT sell, monetize, or trade your personal contact or location data with third-party advertisers or marketing agencies.
+                <strong className="text-amber-950 font-bold">Zero Data Monetization Guarantee:</strong> DRIVONIX does NOT sell, monetize, or trade your personal contact or location data with third-party advertisers or marketing agencies.
               </div>
 
               <div className="space-y-3 text-xs sm:text-sm text-slate-700">

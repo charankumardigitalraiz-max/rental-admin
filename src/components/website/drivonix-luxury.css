@@ -10,6 +10,10 @@
   color: #0f172a;
 }
 
+.drivonix-luxury section[id] {
+  scroll-margin-top: 84px;
+}
+
 .drivonix-luxury ::selection {
   background-color: #e3cca8;
   color: #023526;

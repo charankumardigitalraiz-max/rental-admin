@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
   Calculator,
   Car,
@@ -33,6 +34,10 @@ const NAV_LINKS = [
 ];
 
 export default function Footer({ onOpenBooking: _onOpenBooking }: FooterProps) {
+  const pathname = usePathname();
+  const isHomePage = pathname === '/';
+  const resolveHref = (hash: string) => (isHomePage ? hash : `/${hash}`);
+
   return (
     <footer className="relative overflow-hidden bg-gradient-to-b from-[#023526] via-[#022a1e] to-[#011a12] text-[#f7f4ee]">
       {/* Architectural Background Effects */}
@@ -89,7 +94,7 @@ export default function Footer({ onOpenBooking: _onOpenBooking }: FooterProps) {
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <a
-              href="#download-app"
+              href={resolveHref('#download-app')}
               className="group inline-flex items-center gap-2 rounded-full bg-[#e3cca8] hover:bg-[#c5a880] text-[#023526] font-semibold text-xs px-5 py-2.5 shadow-sm transition-all cursor-pointer active:scale-95"
             >
               <Download className="size-3.5" aria-hidden />
@@ -109,7 +114,7 @@ export default function Footer({ onOpenBooking: _onOpenBooking }: FooterProps) {
         <div className="grid gap-8 py-8 sm:grid-cols-2 lg:grid-cols-12 items-start">
           {/* Brand */}
           <div className="lg:col-span-4">
-            <a href="#top" className="inline-flex items-center gap-3">
+            <a href={isHomePage ? '#top' : '/'} className="inline-flex items-center gap-3">
               <img
                 src="/logo.png"
                 alt="DRIVONIX"
@@ -120,9 +125,6 @@ export default function Footer({ onOpenBooking: _onOpenBooking }: FooterProps) {
               <span className="leading-none">
                 <span className="block text-sm font-semibold tracking-[0.22em] text-[#f7f4ee]">
                   DRIVONIX
-                </span>
-                <span className="mt-1 block text-[9.5px] font-semibold tracking-[0.2em] text-[#c5a880] uppercase">
-                  Driver &amp; Valet
                 </span>
               </span>
             </a>
@@ -144,7 +146,7 @@ export default function Footer({ onOpenBooking: _onOpenBooking }: FooterProps) {
                 return (
                   <li key={link.href}>
                     <a
-                      href={link.href}
+                      href={resolveHref(link.href)}
                       className="group inline-flex items-center gap-2 text-[#f7f4ee] transition-colors hover:text-[#e3cca8]"
                     >
                       <Icon className="size-3.5 shrink-0 text-[#e3cca8] transition-transform duration-200 group-hover:scale-110" />
@@ -220,7 +222,7 @@ export default function Footer({ onOpenBooking: _onOpenBooking }: FooterProps) {
 
         <div className="h-px w-full bg-gradient-to-r from-transparent via-[#c5a880]/30 to-transparent" aria-hidden />
         <div className="flex flex-wrap items-center justify-between gap-2 py-4 text-[11px] text-[#f7f4ee]/70">
-          <p>© 2027 DRIVONIX Driver &amp; Valet Services. All rights reserved.</p>
+          <p>© 2027 DRIVONIX. All rights reserved.</p>
           <p>
             Designed by{' '}
             <span className="text-[#e3cca8] font-medium">

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -98,7 +98,7 @@ export default function DriverPartnerSection() {
           <div>
             <p className="eyebrow-label text-[#9c7f56]">Driver Partner Program</p>
             <h2 className="mt-2.5 text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-[-0.025em] text-[#023526] leading-[1.12]">
-              Drive with Us &amp; Keep{' '}
+              Drive with Us & Keep{' '}
               <span className="bg-gradient-to-r from-[#023526] via-[#8c6d43] to-[#c5a880] bg-clip-text text-transparent">
                 100% of Your Earnings
               </span>

@@ -127,7 +127,7 @@ export function renderDrivonixEmailTemplate(options: DrivonixEmailOptions = {}):
 
                 <!-- Minimal White Footer -->
                 <div style="padding-top:20px;border-top:1px solid #e2e8f0;font-size:12px;line-height:1.6;color:#64748b;">
-                  <div style="font-weight:700;color:#0f172a;">DRIVONIX Driver &amp; Valet Services</div>
+                  <div style="font-weight:700;color:#0f172a;">DRIVONIX</div>
                   <div>11-3-357/16/4/A, Parsigutta, Secunderabad, Hyderabad, Telangana, India</div>
                   <div style="margin-top:4px;">
                     <a href="tel:+917799667934" style="color:#023526;text-decoration:none;font-weight:600;">+91 77996 67934</a>

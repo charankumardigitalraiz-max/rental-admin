@@ -1,0 +1,139 @@
+====================================================================
+1. VERIFY USER DRIVER-BOOKING PAYMENT
+====================================================================
+Endpoint: POST /api/user/driver-booking/verify-payment
+
+curl -X POST "http://localhost:3000/api/user/driver-booking/verify-payment" \
+  -H "Authorization: Bearer YOUR_USER_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "bookingId": "BKG-123456",
+    "razorpayOrderId": "order_XXXXXXXXXXXXXX",
+    "razorpayPaymentId": "pay_XXXXXXXXXXXXXX",
+    "razorpaySignature": "SIGNATURE_HEX"
+  }'
+
+--- Success Response (200 OK) ---
+{
+  "success": true,
+  "message": "Payment verified successfully.",
+  "data": {
+    "bookingId": "BKG-123456",
+    "bookingMongoId": "6b33527ad243e39d674f0119",
+    "paymentStatus": "paid",
+    "paymentId": "pay_XXXXXXXXXXXXXX"
+  }
+}
+
+--- Already Paid Response (200 OK) ---
+{
+  "success": true,
+  "alreadyPaid": true,
+  "message": "Payment is already verified",
+  "data": {
+    "bookingId": "BKG-123456",
+    "bookingMongoId": "6b33527ad243e39d674f0119",
+    "paymentStatus": "paid",
+    "paymentId": "pay_XXXXXXXXXXXXXX"
+  }
+}
+
+--- Invalid Signature Response (400 Bad Request) ---
+{
+  "success": false,
+  "message": "Invalid payment signature"
+}
+
+
+====================================================================
+2. VERIFY USER JOB PAYMENT
+====================================================================
+Endpoint: POST /api/user/jobs/verify-payment
+
+curl -X POST "http://localhost:3000/api/user/jobs/verify-payment" \
+  -H "Authorization: Bearer YOUR_USER_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jobId": "JOB-123456",
+    "razorpayOrderId": "order_XXXXXXXXXXXXXX",
+    "razorpayPaymentId": "pay_XXXXXXXXXXXXXX",
+    "razorpaySignature": "SIGNATURE_HEX"
+  }'
+
+--- Success Response (200 OK) ---
+{
+  "success": true,
+  "message": "Payment verified successfully.",
+  "data": {
+    "jobId": "JOB-123456",
+    "jobMongoId": "6b33527ad243e39d674f0120",
+    "paymentStatus": "paid",
+    "razorpayPaymentId": "pay_XXXXXXXXXXXXXX"
+  }
+}
+
+--- Already Paid Response (200 OK) ---
+{
+  "success": true,
+  "alreadyPaid": true,
+  "message": "Payment is already verified",
+  "data": {
+    "jobId": "JOB-123456",
+    "jobMongoId": "6b33527ad243e39d674f0120",
+    "paymentStatus": "paid",
+    "razorpayPaymentId": "pay_XXXXXXXXXXXXXX"
+  }
+}
+
+--- Invalid Signature Response (400 Bad Request) ---
+{
+  "success": false,
+  "message": "Invalid payment signature"
+}
+
+
+====================================================================
+3. VERIFY USER VALET BOOKING PAYMENT
+====================================================================
+Endpoint: POST /api/user/valet-booking/verify-payment
+
+curl -X POST "http://localhost:3000/api/user/valet-booking/verify-payment" \
+  -H "Authorization: Bearer YOUR_USER_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "bookingId": "VAL-123456",
+    "razorpayOrderId": "order_XXXXXXXXXXXXXX",
+    "razorpayPaymentId": "pay_XXXXXXXXXXXXXX",
+    "razorpaySignature": "SIGNATURE_HEX"
+  }'
+
+--- Success Response (200 OK) ---
+{
+  "success": true,
+  "message": "Payment verified successfully.",
+  "data": {
+    "bookingId": "VAL-123456",
+    "bookingMongoId": "6b33527ad243e39d674f0121",
+    "paymentStatus": "paid",
+    "razorpayPaymentId": "pay_XXXXXXXXXXXXXX"
+  }
+}
+
+--- Already Paid Response (200 OK) ---
+{
+  "success": true,
+  "alreadyPaid": true,
+  "message": "Payment is already verified",
+  "data": {
+    "bookingId": "VAL-123456",
+    "bookingMongoId": "6b33527ad243e39d674f0121",
+    "paymentStatus": "paid",
+    "razorpayPaymentId": "pay_XXXXXXXXXXXXXX"
+  }
+}
+
+--- Invalid Signature Response (400 Bad Request) ---
+{
+  "success": false,
+  "message": "Invalid payment signature"
+}

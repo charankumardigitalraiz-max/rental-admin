@@ -156,8 +156,13 @@ export async function POST(request: Request) {
       console.warn("User job transaction log notice:", txnErr?.message);
     }
 
-    // Broadcast new available job to all drivers via socket
-    emitNewAvailableJob({
+    const isCashOrPaid =
+      String(newJob.paymentMethod || "").toLowerCase() === "cash" ||
+      newJob.paymentStatus === "paid";
+
+    if (isCashOrPaid) {
+      // Broadcast new available job to all drivers via socket
+      emitNewAvailableJob({
       _id: newJob._id,
       jobId: newJob.jobId,
       title: newJob.title,
@@ -207,6 +212,7 @@ export async function POST(request: Request) {
       },
       sentBy: "User Job Portal",
     }).catch((pushErr) => console.warn("[UserJob] Push notification warning (Admin):", pushErr?.message));
+    }
 
     // Send confirmation & alert emails to both Customer and Admin
     const customerFullName = [customer?.firstName, customer?.lastName].filter(Boolean).join(" ") || "Customer";

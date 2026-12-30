@@ -118,8 +118,14 @@ export async function POST(request: Request) {
       .select("firstName lastName phone email driverId avatar")
       .lean();
 
-    // Broadcast in real-time to all connected drivers
-    emitNewAvailableRide({
+    const isCashOrPaid =
+      String(newBooking.paymentMethod || "cash").toLowerCase() === "cash" ||
+      newBooking.paymentStatus === "paid" ||
+      newBooking.paymentStatus === "completed";
+
+    if (isCashOrPaid) {
+      // Broadcast in real-time to all connected drivers
+      emitNewAvailableRide({
       _id: newBooking._id,
       bookingId: newBooking.bookingId,
       sourceDriverId: newBooking.sourceDriverId,
@@ -169,6 +175,7 @@ export async function POST(request: Request) {
       },
       sentBy: 'Driver Peer Booking Engine',
     }).catch((err) => console.warn('[DriverBooking:D2D] Firebase push warning:', err?.message));
+    }
 
     return NextResponse.json(
       {

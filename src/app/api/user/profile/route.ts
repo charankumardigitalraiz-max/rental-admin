@@ -30,15 +30,23 @@ export async function GET(request: NextRequest) {
 
     await connectToDatabase();
     
-    const customer = await Customer.findById(id).select("-__v");
+    const customer: any = await Customer.findById(id).select("-__v");
     if (!customer) {
       return NextResponse.json({ success: false, message: "User not found" }, { status: 404 });
     }
 
+    const userObj = customer.toObject ? customer.toObject() : customer;
+
     return NextResponse.json({
       success: true,
       message: "Profile fetched successfully",
-      user: customer,
+      user: {
+        ...userObj,
+        walletBalance: userObj.walletBalance ?? 0,
+        referralCount: userObj.referralCount ?? 0,
+        referralEarnings: userObj.referralEarnings ?? 0,
+        referredBy: userObj.referredBy ?? null,
+      },
     });
   } catch (error) {
     console.error("User profile fetch error:", error);

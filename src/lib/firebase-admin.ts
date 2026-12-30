@@ -84,7 +84,7 @@ export function getFirebaseMessaging(): admin.messaging.Messaging | null {
 export const FIREBASE_VAPID_KEY =
   process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY ||
   process.env.FIREBASE_VAPID_KEY ||
-  'BGmb_sg2JVJn9RIKu0jzCSIKNMehMVlC_sO_wolSaEduaUqImA-A8AAL9wyPHufBV2qUNzeTiRh4EzSIQA_KjBI';
+  'BIFt7k3_ioE00lA56RAlplMyqMlXPZqbwZ9nXvNE1pdtQy5AdEhvtnhDTw6WGixmAr3FTMkpjdLNiu_Z6vjlIC8';
 
 export function getFirebaseStatus(): {
   configured: boolean;

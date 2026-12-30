@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import connectToDatabase from "@/lib/mongodb";
 import DriverBooking from "@/models/driverBooking";
+import DriverPricing from "@/models/driverPricing";
 import CancellationPolicy from "@/models/cancellationPolicy";
 import Customer from "@/models/customer";
 import { verifyDriver } from "@/lib/auth";
@@ -302,10 +303,67 @@ export async function PATCH(
       }
 
       booking.bookingStatus = "trip_completed";
-      booking.tripCompletedAt = new Date();
+      const endTime = new Date();
+      booking.tripCompletedAt = endTime;
 
       if (actualDistance !== undefined && actualDistance !== null) {
         booking.actualDistance = Number(actualDistance) || 0;
+      }
+
+      // Calculate elapsed time & overtime (using tripStartedAt, or driverArrivedAt fallback)
+      const refStart = booking.tripStartedAt || booking.driverArrivedAt || endTime;
+      const totalSeconds = Math.max(
+        0,
+        Math.floor((endTime.getTime() - new Date(refStart).getTime()) / 1000)
+      );
+      const actualHours = Number((totalSeconds / 3600).toFixed(2));
+      const allowedHours = Number(booking.durationHours) > 0 ? Number(booking.durationHours) : 1;
+      const allowedSeconds = allowedHours * 3600;
+      let extraSeconds = 0;
+      let extraTimeCharge = 0;
+
+      if (totalSeconds > allowedSeconds) {
+        extraSeconds = totalSeconds - allowedSeconds;
+        try {
+          const pricing: any = booking.pricingId
+            ? await DriverPricing.findById(booking.pricingId).lean()
+            : await DriverPricing.findOne().sort({ createdAt: -1 }).lean();
+
+          let tier: any = null;
+          if (pricing) {
+            if (booking.serviceType === "local") {
+              const localGroup = pricing.local?.[booking.tripType || "one_way"];
+              tier = localGroup?.morningHours?.perSecondChargeEnabled
+                ? localGroup.morningHours
+                : localGroup?.nightHours?.perSecondChargeEnabled
+                ? localGroup.nightHours
+                : localGroup?.morningHours || localGroup?.nightHours;
+            } else if (booking.serviceType === "outstation") {
+              tier = pricing.outstation?.[booking.tripType || "one_way"];
+            }
+          }
+
+          if (tier?.perSecondChargeEnabled && Number(tier?.perSecondCharge) > 0) {
+            extraTimeCharge = Math.round(extraSeconds * Number(tier.perSecondCharge) * 100) / 100;
+          } else {
+            const baseAmt = Number(booking.baseAmount || booking.totalAmount || 0);
+            extraTimeCharge = Math.round((baseAmt / allowedHours) * (extraSeconds / 3600));
+          }
+
+          if (extraTimeCharge > 0) {
+            booking.totalAmount = Math.round((Number(booking.totalAmount) || 0) + extraTimeCharge);
+            const baseAmt = Number(booking.baseAmount || 0);
+            const driverRatio =
+              baseAmt > 0 && Number(booking.driverFee) > 0
+                ? Number(booking.driverFee) / baseAmt
+                : 0.8;
+            booking.driverFee = Math.round(
+              (Number(booking.driverFee) || 0) + extraTimeCharge * driverRatio
+            );
+          }
+        } catch (err: any) {
+          console.warn("Could not calculate overtime in bookings/[id]:", err?.message);
+        }
       }
 
       await booking.save();
@@ -340,6 +398,10 @@ export async function PATCH(
             tripStartedAt: booking.tripStartedAt,
             tripCompletedAt: booking.tripCompletedAt,
             actualDistance: booking.actualDistance,
+            totalSeconds,
+            actualHours,
+            extraSeconds,
+            extraTimeCharge,
             totalAmount: booking.totalAmount,
           },
         },

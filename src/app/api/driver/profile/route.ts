@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import fs from "fs";
+import path from "path";
 import mongoose from "mongoose";
 import connectToDatabase from "@/lib/mongodb";
 import Driver from "@/models/driver";
@@ -139,6 +141,11 @@ export async function GET(req: NextRequest) {
                 data: {
                     ...driverObj,
                     id: driverObj._id?.toString(),
+                    dateOfBirth: driverObj.dateOfBirth || "",
+                    walletBalance: driverObj.walletBalance ?? 0,
+                    referralCount: driverObj.referralCount ?? 0,
+                    referralEarnings: driverObj.referralEarnings ?? 0,
+                    referredBy: driverObj.referredBy ?? null,
                     documents,
                     hasSubscription,
                     activeSubscription,
@@ -168,7 +175,31 @@ export async function PUT(req: NextRequest) {
         await connectToDatabase();
 
         const driverPayload: any = verifyDriver(req);
-        const body = await req.json().catch(() => ({}));
+        const contentType = req.headers.get("content-type") || "";
+        let body: Record<string, any> = {};
+
+        if (contentType.includes("multipart/form-data")) {
+            const formData = await req.formData();
+            const uploadsDir = path.resolve(process.cwd(), "public", "uploads");
+            if (!fs.existsSync(uploadsDir)) {
+                fs.mkdirSync(uploadsDir, { recursive: true });
+            }
+
+            for (const [key, value] of formData.entries()) {
+                if (typeof File !== "undefined" && value instanceof File && value.size > 0) {
+                    const buffer = Buffer.from(await value.arrayBuffer());
+                    const safeName = value.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+                    const fileName = `${Date.now()}-${safeName}`;
+                    fs.writeFileSync(path.join(uploadsDir, fileName), buffer);
+                    body[key] = `/api/uploads/${fileName}`;
+                } else if (typeof value === "string") {
+                    body[key] = value;
+                }
+            }
+        } else {
+            body = await req.json().catch(() => ({}));
+        }
+
         const targetId = driverPayload?.id || body.driverId || body.id;
 
         if (!targetId) {
@@ -204,6 +235,7 @@ export async function PUT(req: NextRequest) {
         // Allowed update fields
         const allowedUpdates = [
             "firstName",
+            "dateOfBirth",
             "lastName",
             "address",
             "selfie",
@@ -271,6 +303,7 @@ export async function PUT(req: NextRequest) {
                 data: {
                     ...driverObj,
                     id: driverObj._id?.toString(),
+                    dateOfBirth: driverObj.dateOfBirth || "",
                     hasSubscription: !!activeSubscription,
                     activeSubscription,
                 },

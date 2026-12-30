@@ -5,6 +5,7 @@ export interface DriverInterface extends Document {
     lastName?: string;
     email?: string;
     phone: string;
+    dateOfBirth?: string;
     address?: string;
     driverId: string;
     licenseNumber?: string;
@@ -31,6 +32,9 @@ export interface DriverInterface extends Document {
     isRegistered?: boolean;
     walletBalance?: number;
     fcmToken?: string;
+    referredBy?: mongoose.Types.ObjectId | null;
+    referralCount?: number;
+    referralEarnings?: number;
     rating?: number;
     vehicleType?: string;
     vehiclePlate?: string;
@@ -48,11 +52,12 @@ const driverSchema: Schema = new Schema(
     {
         firstName: { type: String, default: "" },
         lastName: { type: String, default: "" },
-        email: { type: String, unique: true, sparse: true },
+        email: { type: String },
         phone: { type: String, required: true },
+        dateOfBirth: { type: String, default: "" },
         address: { type: String },
         driverId: { type: String, required: true, unique: true },
-        licenseNumber: { type: String, unique: true, sparse: true },
+        licenseNumber: { type: String },
         pancardNumber: { type: String },
         pancard: { type: String },
         aadhaarNumber: { type: String },
@@ -75,6 +80,9 @@ const driverSchema: Schema = new Schema(
         isRegistered: { type: Boolean, default: true },
         walletBalance: { type: Number, default: 0 },
         fcmToken: { type: String },
+        referredBy: { type: mongoose.Schema.Types.ObjectId, ref: "Driver", default: null },
+        referralCount: { type: Number, default: 0 },
+        referralEarnings: { type: Number, default: 0 },
     },
     {
         timestamps: true,
@@ -86,6 +94,15 @@ const driverSchema: Schema = new Schema(
 if (mongoose.models && mongoose.models.Driver) {
     delete (mongoose.models as any).Driver;
 }
+
+driverSchema.index(
+    { email: 1 },
+    { unique: true, partialFilterExpression: { email: { $type: "string" } } }
+);
+driverSchema.index(
+    { licenseNumber: 1 },
+    { unique: true, partialFilterExpression: { licenseNumber: { $type: "string" } } }
+);
 
 const Driver = mongoose.model<DriverInterface>("Driver", driverSchema);
 export default Driver;

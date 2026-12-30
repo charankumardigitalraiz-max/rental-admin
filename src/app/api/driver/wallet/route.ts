@@ -95,12 +95,42 @@ export async function GET(request: Request) {
       }
     }
 
+    const startOfDay = new Date();
+    startOfDay.setHours(0, 0, 0, 0);
+    const endOfDay = new Date();
+    endOfDay.setHours(23, 59, 59, 999);
+
+    const [todayTripsAgg] = await DriverWalletTransaction.aggregate([
+      {
+        $match: {
+          driverId: driverObjectId,
+          entryType: "credit",
+          createdAt: { $gte: startOfDay, $lte: endOfDay },
+        },
+      },
+      { $group: { _id: null, total: { $sum: "$amount" } } },
+    ]);
+
+    const todayTrips = Math.round((todayTripsAgg?.total || 0) * 100) / 100;
+    const totalWithdrawn = breakdown.withdrawal?.totalAmount || 0;
+
+    const bank = (driver as any).bankDetails || {};
+    const accNum = String(bank.accountNumber || "");
+    const payoutAccount = {
+      bankName: bank.bankName || "",
+      maskedAccountNumber: accNum.length >= 4 ? `••${accNum.slice(-4)}` : accNum,
+      isLinked: Boolean(accNum && bank.ifscCode),
+    };
+
     return NextResponse.json(
       {
         success: true,
         data: {
           driverId: (driver as any).driverId || String((driver as any)._id),
           walletBalance: Math.round((Number((driver as any).walletBalance) || 0) * 100) / 100,
+          todayTrips,
+          totalWithdrawn,
+          payoutAccount,
           breakdown,
           transactions,
           withdrawals,

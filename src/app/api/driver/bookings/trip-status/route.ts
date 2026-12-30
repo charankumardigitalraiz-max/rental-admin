@@ -3,9 +3,11 @@ import connectToDatabase from "@/lib/mongodb";
 import DriverBooking from "@/models/driverBooking";
 import DriverPricing from "@/models/driverPricing";
 import CancellationPolicy from "@/models/cancellationPolicy";
+import PaymentConfig from "@/models/paymentConfig";
 import Customer from "@/models/customer";
 import { verifyDriver } from "@/lib/auth";
 import { dispatchNotification } from "@/lib/notifications";
+import { processReferralReward } from "@/lib/referral";
 import { uploadFile } from "@/lib/uploadFile";
 import { emitTripStatusUpdate } from "@/lib/socket";
 import { settleCompletedBookingToDriverWallet } from "@/lib/driverWallet";
@@ -151,6 +153,7 @@ async function handleTripStatusUpdate(request: Request) {
     }
 
     const normalizedAction = action.toString().toLowerCase().trim();
+    let extraTimeCharge = 0;
     const driverObjectId = new mongoose.Types.ObjectId(driverPayload.id);
 
     // Find the booking assigned to this driver
@@ -283,6 +286,79 @@ async function handleTripStatusUpdate(request: Request) {
       booking.bookingStatus = "driver_arrived";
       booking.driverArrivedAt = new Date();
       await booking.save();
+
+      // Determine payableAmount & generate Razorpay QR if cash/unpaid or online overtime
+      const payableAmount =
+        booking.paymentStatus !== "paid"
+          ? Math.round(Number(booking.totalAmount) || 0)
+          : extraTimeCharge > 0
+          ? Math.round(extraTimeCharge)
+          : 0;
+
+      const showQrCode = payableAmount > 0;
+      if (!showQrCode) {
+        booking.bookingStatus = "trip_completed";
+        await booking.save();
+      } else {
+        // Keep ride open until QR/cash payment is confirmed
+        booking.bookingStatus = "trip_started";
+        await booking.save();
+      }
+      let qrCodeId: string | null = null;
+      let qrCodeUrl: string | null = null;
+
+      if (showQrCode) {
+        try {
+          const paymentConfig: any = await PaymentConfig.findOne().sort({ updatedAt: -1 }).lean();
+          const keyId = paymentConfig?.keyId || process.env.RAZORPAY_KEY_ID;
+          const keySecret = paymentConfig?.keySecret || process.env.RAZORPAY_KEY_SECRET;
+
+          if (keyId && keySecret && paymentConfig?.isEnabled !== false) {
+            const authHeader = "Basic " + Buffer.from(`${keyId}:${keySecret}`).toString("base64");
+            const qrRes = await fetch("https://api.razorpay.com/v1/payments/qr_codes", {
+              method: "POST",
+              headers: {
+                Authorization: authHeader,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                type: "upi_qr",
+                name: `Ride ${booking.bookingId}`,
+                usage: "single_use",
+                fixed_amount: true,
+                payment_amount: payableAmount * 100,
+                close_by: Math.floor(Date.now() / 1000) + 7200,
+                description: `Payment for booking ${booking.bookingId}`,
+                notes: {
+                  bookingId: String(booking.bookingId),
+                },
+              }),
+            });
+            const qrJson = await qrRes.json().catch(() => null);
+            if (qrRes.ok && qrJson?.id) {
+              qrCodeId = qrJson.id;
+              qrCodeUrl = qrJson.image_url || null;
+            } else {
+              console.warn("Razorpay QR API error:", qrRes.status, JSON.stringify(qrJson));
+            }
+          }
+        } catch (qrErr: any) {
+          console.warn("Could not generate Razorpay QR code:", qrErr?.message);
+        }
+
+        // Fallback to direct UPI QR string if Razorpay QR API was unavailable
+        if (!qrCodeUrl) {
+          const merchantUpiId = process.env.MERCHANT_UPI_ID || "drivonix@upi";
+          const merchantName = encodeURIComponent("Drivonix");
+          const txnId = `RIDE_${booking.bookingId}_${Date.now().toString().slice(-4)}`;
+          qrCodeId = txnId;
+          qrCodeUrl = `upi://pay?pa=${merchantUpiId}&pn=${merchantName}&tr=${txnId}&am=${payableAmount.toFixed(2)}&cu=INR`;
+        }
+      }
+
+      // Process referral rewards if user or driver reached requiredBookings / requiredTrips
+      processReferralReward(booking.userId, "user").catch(() => {});
+      processReferralReward(booking.driverId, "driver").catch(() => {});
  
       emitTripStatusUpdate(booking.bookingId || "", String(booking._id), "driver_arrived", {
         userId: booking.userId ? String(booking.userId) : null,
@@ -426,6 +502,79 @@ async function handleTripStatusUpdate(request: Request) {
 
       await booking.save();
 
+      // Determine payableAmount & generate Razorpay QR if cash/unpaid or online overtime
+      const payableAmount =
+        booking.paymentStatus !== "paid"
+          ? Math.round(Number(booking.totalAmount) || 0)
+          : extraTimeCharge > 0
+          ? Math.round(extraTimeCharge)
+          : 0;
+
+      const showQrCode = payableAmount > 0;
+      if (!showQrCode) {
+        booking.bookingStatus = "trip_completed";
+        await booking.save();
+      } else {
+        // Keep ride open until QR/cash payment is confirmed
+        booking.bookingStatus = "trip_started";
+        await booking.save();
+      }
+      let qrCodeId: string | null = null;
+      let qrCodeUrl: string | null = null;
+
+      if (showQrCode) {
+        try {
+          const paymentConfig: any = await PaymentConfig.findOne().sort({ updatedAt: -1 }).lean();
+          const keyId = paymentConfig?.keyId || process.env.RAZORPAY_KEY_ID;
+          const keySecret = paymentConfig?.keySecret || process.env.RAZORPAY_KEY_SECRET;
+
+          if (keyId && keySecret && paymentConfig?.isEnabled !== false) {
+            const authHeader = "Basic " + Buffer.from(`${keyId}:${keySecret}`).toString("base64");
+            const qrRes = await fetch("https://api.razorpay.com/v1/payments/qr_codes", {
+              method: "POST",
+              headers: {
+                Authorization: authHeader,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                type: "upi_qr",
+                name: `Ride ${booking.bookingId}`,
+                usage: "single_use",
+                fixed_amount: true,
+                payment_amount: payableAmount * 100,
+                close_by: Math.floor(Date.now() / 1000) + 7200,
+                description: `Payment for booking ${booking.bookingId}`,
+                notes: {
+                  bookingId: String(booking.bookingId),
+                },
+              }),
+            });
+            const qrJson = await qrRes.json().catch(() => null);
+            if (qrRes.ok && qrJson?.id) {
+              qrCodeId = qrJson.id;
+              qrCodeUrl = qrJson.image_url || null;
+            } else {
+              console.warn("Razorpay QR API error:", qrRes.status, JSON.stringify(qrJson));
+            }
+          }
+        } catch (qrErr: any) {
+          console.warn("Could not generate Razorpay QR code:", qrErr?.message);
+        }
+
+        // Fallback to direct UPI QR string if Razorpay QR API was unavailable
+        if (!qrCodeUrl) {
+          const merchantUpiId = process.env.MERCHANT_UPI_ID || "drivonix@upi";
+          const merchantName = encodeURIComponent("Drivonix");
+          const txnId = `RIDE_${booking.bookingId}_${Date.now().toString().slice(-4)}`;
+          qrCodeId = txnId;
+          qrCodeUrl = `upi://pay?pa=${merchantUpiId}&pn=${merchantName}&tr=${txnId}&am=${payableAmount.toFixed(2)}&cu=INR`;
+        }
+      }
+
+      // Process referral rewards if user or driver reached requiredBookings / requiredTrips
+      processReferralReward(booking.userId, "user").catch(() => {});
+      processReferralReward(booking.driverId, "driver").catch(() => {});
+
       emitTripStatusUpdate(booking.bookingId || "", String(booking._id), "trip_started", {
         userId: booking.userId ? String(booking.userId) : null,
         driverId: booking.driverId ? String(booking.driverId) : null,
@@ -545,7 +694,23 @@ async function handleTripStatusUpdate(request: Request) {
 
             if (tier?.perSecondChargeEnabled && Number(tier?.perSecondCharge) > 0) {
               extraTimeCharge = Math.round(extraSeconds * Number(tier.perSecondCharge) * 100) / 100;
+            } else {
+              // Pro-rata fallback based on booked hourly rate
+              const baseAmt = Number(booking.baseAmount || booking.totalAmount || 0);
+              const hourlyRate = baseAmt / allowedHours;
+              extraTimeCharge = Math.round(hourlyRate * (extraSeconds / 3600));
+            }
+
+            if (extraTimeCharge > 0) {
               booking.totalAmount = Math.round((Number(booking.totalAmount) || 0) + extraTimeCharge);
+              const baseAmt = Number(booking.baseAmount || 0);
+              const driverRatio =
+                baseAmt > 0 && Number(booking.driverFee) > 0
+                  ? Number(booking.driverFee) / baseAmt
+                  : 0.8;
+              booking.driverFee = Math.round(
+                (Number(booking.driverFee) || 0) + extraTimeCharge * driverRatio
+              );
             }
           }
         } catch (pricingErr: any) {
@@ -554,6 +719,79 @@ async function handleTripStatusUpdate(request: Request) {
       }
 
       await booking.save();
+
+      // Determine payableAmount & generate Razorpay QR if cash/unpaid or online overtime
+      const payableAmount =
+        booking.paymentStatus !== "paid"
+          ? Math.round(Number(booking.totalAmount) || 0)
+          : extraTimeCharge > 0
+          ? Math.round(extraTimeCharge)
+          : 0;
+
+      const showQrCode = payableAmount > 0;
+      if (!showQrCode) {
+        booking.bookingStatus = "trip_completed";
+        await booking.save();
+      } else {
+        // Keep ride open until QR/cash payment is confirmed
+        booking.bookingStatus = "trip_started";
+        await booking.save();
+      }
+      let qrCodeId: string | null = null;
+      let qrCodeUrl: string | null = null;
+
+      if (showQrCode) {
+        try {
+          const paymentConfig: any = await PaymentConfig.findOne().sort({ updatedAt: -1 }).lean();
+          const keyId = paymentConfig?.keyId || process.env.RAZORPAY_KEY_ID;
+          const keySecret = paymentConfig?.keySecret || process.env.RAZORPAY_KEY_SECRET;
+
+          if (keyId && keySecret && paymentConfig?.isEnabled !== false) {
+            const authHeader = "Basic " + Buffer.from(`${keyId}:${keySecret}`).toString("base64");
+            const qrRes = await fetch("https://api.razorpay.com/v1/payments/qr_codes", {
+              method: "POST",
+              headers: {
+                Authorization: authHeader,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                type: "upi_qr",
+                name: `Ride ${booking.bookingId}`,
+                usage: "single_use",
+                fixed_amount: true,
+                payment_amount: payableAmount * 100,
+                close_by: Math.floor(Date.now() / 1000) + 7200,
+                description: `Payment for booking ${booking.bookingId}`,
+                notes: {
+                  bookingId: String(booking.bookingId),
+                },
+              }),
+            });
+            const qrJson = await qrRes.json().catch(() => null);
+            if (qrRes.ok && qrJson?.id) {
+              qrCodeId = qrJson.id;
+              qrCodeUrl = qrJson.image_url || null;
+            } else {
+              console.warn("Razorpay QR API error:", qrRes.status, JSON.stringify(qrJson));
+            }
+          }
+        } catch (qrErr: any) {
+          console.warn("Could not generate Razorpay QR code:", qrErr?.message);
+        }
+
+        // Fallback to direct UPI QR string if Razorpay QR API was unavailable
+        if (!qrCodeUrl) {
+          const merchantUpiId = process.env.MERCHANT_UPI_ID || "drivonix@upi";
+          const merchantName = encodeURIComponent("Drivonix");
+          const txnId = `RIDE_${booking.bookingId}_${Date.now().toString().slice(-4)}`;
+          qrCodeId = txnId;
+          qrCodeUrl = `upi://pay?pa=${merchantUpiId}&pn=${merchantName}&tr=${txnId}&am=${payableAmount.toFixed(2)}&cu=INR`;
+        }
+      }
+
+      // Process referral rewards if user or driver reached requiredBookings / requiredTrips
+      processReferralReward(booking.userId, "user").catch(() => {});
+      processReferralReward(booking.driverId, "driver").catch(() => {});
 
       // Settle ride earning / commission into Driver Wallet Ledger
       let walletSettlement: any = null;
@@ -577,6 +815,10 @@ async function handleTripStatusUpdate(request: Request) {
         extraSeconds,
         extraTimeCharge,
         totalAmount: booking.totalAmount,
+        showQrCode,
+        payableAmount,
+        qrCodeId,
+        qrCodeUrl,
       });
 
       // Notify customer that trip has completed

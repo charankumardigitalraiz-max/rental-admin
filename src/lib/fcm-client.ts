@@ -2,7 +2,7 @@
 
 export const DEFAULT_FIREBASE_VAPID_KEY =
   process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY ||
-  'BGmb_sg2JVJn9RIKu0jzCSIKNMehMVlC_sO_wolSaEduaUqImA-A8AAL9wyPHufBV2qUNzeTiRh4EzSIQA_KjBI';
+  'BIFt7k3_ioE00lA56RAlplMyqMlXPZqbwZ9nXvNE1pdtQy5AdEhvtnhDTw6WGixmAr3FTMkpjdLNiu_Z6vjlIC8';
 
 /**
  * Converts a base64url encoded VAPID key to a Uint8Array required by pushManager.subscribe

@@ -48,7 +48,33 @@ export async function GET(request: Request) {
     // 4. In pending or confirmed bookingStatus
     // 5. scheduledStartTime has not expired
     const now = new Date();
+    const localCutoff = new Date(now.getTime() + 2 * 60 * 60 * 1000); // 2 hours before start
+    const outstationCutoff = new Date(now.getTime() + 24 * 60 * 60 * 1000); // 1 day before start
     const driverObjectId = new mongoose.Types.ObjectId(driverPayload.id);
+
+    // Auto-cancel unaccepted bookings past their cutoff (2h before for local, 24h before for outstation)
+    await DriverBooking.updateMany(
+      {
+        bookingStatus: { $in: ["pending", "confirmed"] },
+        $or: [{ driverId: null }, { driverId: { $exists: false } }],
+        $and: [
+          {
+            $or: [
+              { serviceType: "local", scheduledStartTime: { $lte: localCutoff } },
+              { serviceType: "outstation", scheduledStartTime: { $lte: outstationCutoff } },
+            ],
+          },
+        ],
+      },
+      {
+        $set: {
+          bookingStatus: "cancelled",
+          cancelledBy: "system",
+          cancellationReason: "No driver accepted before cutoff time",
+          cancelledAt: now,
+        },
+      }
+    );
 
     // Only subscribed drivers with an active subscription can view/receive available rides
     const activeSubscription = await DriverSubscription.findOne({
@@ -110,6 +136,15 @@ export async function GET(request: Request) {
       scheduledStartTime: { $gt: now },
       // Exclude rides where this driver is the source/initiating driver
       sourceDriverId: { $ne: driverObjectId },
+      // Exclude unpaid online bookings until payment is verified
+      $and: [
+        {
+          $or: [
+            { paymentMethod: "cash" },
+            { paymentStatus: { $in: ["paid", "completed"] } },
+          ],
+        },
+      ],
     };
 
     // Filter by ride category (all / user / d2d)

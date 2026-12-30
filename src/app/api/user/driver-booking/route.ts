@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import connectToDatabase from "@/lib/mongodb";
 import DriverBooking from "@/models/driverBooking";
+import mongoose from "mongoose";
 import DriverPricing from "@/models/driverPricing";
+import DriverSubscription from "@/models/driverSubscription";
+import Driver from "@/models/driver";
 import PaymentConfig from "@/models/paymentConfig";
 import ChargesLimits from "@/models/chargesLimits";
 import Customer from "@/models/customer";
@@ -126,19 +129,17 @@ export async function POST(request: Request) {
           ? (pricingTier as any).driverPayoutPercentage
           : 80;
 
-      if (requestedHours <= baseTierHours) {
-        // Within base package hours
+      if (requestedHours === baseTierHours) {
+        // Exact base package hours
         baseAmount = tierCustomerPrice;
         driverFee =
           typeof (pricingTier as any).driverPayoutPercentage === "number" || tierCustomerPrice > 0
             ? Math.round((baseAmount * payoutPct) / 100)
             : Number((pricingTier as any).driverPrice || 0);
       } else {
-        // Base package + pro-rata rate for extra hours
-        const extraHours = requestedHours - baseTierHours;
-        const extraRateCustomer = tierCustomerPrice / baseTierHours;
-
-        baseAmount = Math.round(tierCustomerPrice + extraHours * extraRateCustomer);
+        // Pro-rata rate for fewer or extra hours
+        const hourlyRateCustomer = tierCustomerPrice / baseTierHours;
+        baseAmount = Math.round(hourlyRateCustomer * requestedHours);
         driverFee = Math.round((baseAmount * payoutPct) / 100);
       }
 
@@ -303,24 +304,57 @@ export async function POST(request: Request) {
       createdAt: newBooking.createdAt,
     }
     console.log("socket payload", SocketPayload)
+    const isCashOrPaid =
+      method === "cash" ||
+      newBooking.paymentStatus === "paid" ||
+      newBooking.paymentStatus === "completed";
+
+    if (isCashOrPaid) {
     // Broadcast in real-time to all connected drivers
     emitNewAvailableRide({
       ...SocketPayload
     });
-    // Trigger Firebase push notification to drivers and admin
-    dispatchNotification({
-      title: `New Booking Request #${newBooking.bookingId || 'New'}`,
-      message: `${serviceType.toUpperCase()} trip requested for ${new Date(scheduledStartTime).toLocaleString()}. Tap to view details.`,
-      targetAudience: 'Drivers',
-      type: 'Booking',
-      data: {
-        bookingId: String(newBooking._id),
-        serviceType: String(serviceType),
-        tripType: String(tripType),
-        packageNote: String(newBooking.packageNote || ""),
-      },
-      sentBy: 'System Booking Engine',
-    }).catch((err) => console.warn('[DriverBooking] Firebase push warning (Drivers):', err?.message));
+    // Trigger Firebase push notification ONLY to subscribed drivers
+    try {
+      const subscribedDriverIds = await DriverSubscription.find({
+        subscriptionStatus: "Active",
+        expiryDate: { $gt: new Date() },
+      }).distinct("driverId");
+
+      if (subscribedDriverIds.length > 0) {
+        const subscribedDrivers = await Driver.find({
+          _id: { $in: subscribedDriverIds },
+          fcmToken: { $exists: true, $ne: "" },
+        })
+          .select("fcmToken")
+          .lean();
+
+        const subscribedTokens = subscribedDrivers
+          .map((d: any) => d.fcmToken)
+          .filter(Boolean) as string[];
+
+        if (subscribedTokens.length > 0) {
+          dispatchNotification({
+            title: `New Booking Request #${newBooking.bookingId || 'New'}`,
+            message: `${serviceType.toUpperCase()} trip requested for ${new Date(scheduledStartTime).toLocaleString()}. Tap to view details.`,
+            targetAudience: 'Drivers',
+            targetType: 'token',
+            tokens: subscribedTokens,
+            type: 'Booking',
+            data: {
+              bookingId: String(newBooking._id),
+              serviceType: String(serviceType),
+              tripType: String(tripType),
+              packageNote: String(newBooking.packageNote || ""),
+            },
+            sentBy: 'System Booking Engine',
+          }).catch((err) => console.warn('[DriverBooking] Firebase push warning (Drivers):', err?.message));
+        }
+      }
+    } catch (subNotifErr: any) {
+      console.warn('[DriverBooking] Subscribed driver lookup warning:', subNotifErr?.message);
+    }
+    }
 
     dispatchNotification({
       title: `New Booking Confirmed #${newBooking.bookingId || 'New'}`,
@@ -452,7 +486,6 @@ export async function GET(request: Request) {
 
     // Build Query
     // Aggregation pipelines do not auto-cast strings to ObjectIds, so we must manually cast it
-    const mongoose = require("mongoose");
     const query: any = {
       userId: mongoose.Types.ObjectId.isValid(userPayload.id)
         ? new mongoose.Types.ObjectId(userPayload.id)

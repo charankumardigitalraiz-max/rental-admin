@@ -445,7 +445,7 @@ const driverBookingSchema: Schema = new Schema(
 
         paymentStatus: {
             type: String,
-            enum: ["pending", "completed", "failed", "refunded", "partially_refunded"],
+            enum: ["pending", "paid", "completed", "failed", "refunded", "partially_refunded"],
             default: "pending",
             index: true
         },

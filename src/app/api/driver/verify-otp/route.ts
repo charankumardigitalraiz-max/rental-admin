@@ -49,7 +49,7 @@ export async function POST(request: Request) {
 
       driver = await Driver.create({
         phone,
-        firstName: resolvedFirstName,
+        firstName: resolvedFirstName || "Driver",
         lastName: resolvedLastName,
         driverId: `DRV-${Date.now()}`,
         status: "pending",

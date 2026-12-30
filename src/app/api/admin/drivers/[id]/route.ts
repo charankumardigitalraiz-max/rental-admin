@@ -6,6 +6,8 @@ import DriverBooking from "@/models/driverBooking";
 import DriverSubscription from "@/models/driverSubscription";
 import Customer from "@/models/customer";
 import { verifyAdmin } from "@/lib/auth";
+import { dispatchNotification } from "@/lib/notifications";
+import { sendEmail } from "@/lib/mailer";
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
@@ -478,6 +480,58 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 
         if (!driver) {
             return NextResponse.json({ success: false, error: "Driver not found" }, { status: 404 });
+        }
+
+        // Send push notification & email when driver is approved/verified
+        if (body.status === "verified" || body.isVerified === true) {
+            const driverName = [driver.firstName, driver.lastName].filter(Boolean).join(" ") || "Driver";
+            if (driver.fcmToken) {
+                dispatchNotification({
+                    title: "Account Approved! 🎉",
+                    message: `Hi ${driverName}, your driver account has been verified and approved. You can now go online and accept rides.`,
+                    targetAudience: "Drivers",
+                    targetType: "token",
+                    token: driver.fcmToken,
+                    type: "General",
+                    data: {
+                        driverId: String(driver._id),
+                        status: "verified",
+                    },
+                    sentBy: "Admin Verification",
+                }).catch((err: any) => console.warn("[DriverApprove] Push warning:", err?.message));
+            }
+            if (driver.email) {
+                sendEmail({
+                    to: driver.email,
+                    subject: "Driver Account Approved - Drivonix",
+                    html: `<p>Hi ${driverName},</p><p>Congratulations! Your driver account (<strong>${driver.driverId || ""}</strong>) has been verified and approved.</p><p>You can now log in, go online, and start accepting rides.</p><p>Thank you,<br/>Drivonix Team</p>`,
+                }).catch((err: any) => console.warn("[DriverApprove] Email warning:", err?.message));
+            }
+        } else if (body.status === "rejected") {
+            const driverName = [driver.firstName, driver.lastName].filter(Boolean).join(" ") || "Driver";
+            const reasonText = body.rejectionReason || body.reason || "Please review your submitted documents and re-apply.";
+            if (driver.fcmToken) {
+                dispatchNotification({
+                    title: "Account Application Rejected",
+                    message: `Hi ${driverName}, your driver verification was not approved. ${reasonText}`,
+                    targetAudience: "Drivers",
+                    targetType: "token",
+                    token: driver.fcmToken,
+                    type: "Alert",
+                    data: {
+                        driverId: String(driver._id),
+                        status: "rejected",
+                    },
+                    sentBy: "Admin Verification",
+                }).catch((err: any) => console.warn("[DriverReject] Push warning:", err?.message));
+            }
+            if (driver.email) {
+                sendEmail({
+                    to: driver.email,
+                    subject: "Driver Account Verification Update - Drivonix",
+                    html: `<p>Hi ${driverName},</p><p>Unfortunately, your driver account (<strong>${driver.driverId || ""}</strong>) verification was rejected.</p><p><strong>Reason:</strong> ${reasonText}</p><p>Please update your documents and try again.</p><p>Thank you,<br/>Drivonix Team</p>`,
+                }).catch((err: any) => console.warn("[DriverReject] Email warning:", err?.message));
+            }
         }
 
         return NextResponse.json({ success: true, data: driver }, { status: 200 });

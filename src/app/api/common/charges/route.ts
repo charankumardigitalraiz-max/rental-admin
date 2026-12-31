@@ -54,10 +54,29 @@ export async function GET() {
 
         const chargesLimits = await ChargesLimits.findOne().sort({ updatedAt: -1 }).lean();
         const cancellationPolicy = await CancellationPolicy.findOne().sort({ updatedAt: -1 }).lean();
-        const paymentConfig = await PaymentConfig.findOne()
+        const rawPaymentConfig: any = await PaymentConfig.findOne()
             .sort({ updatedAt: -1 })
-            .select("provider mode keyId currency isEnabled cashfreeEnabled cashfreeMode cashfreeAppId")
+            .select("provider mode keyId testKeyId liveKeyId currency isEnabled cashfreeEnabled cashfreeMode cashfreeAppId cashfreeTestAppId cashfreeLiveAppId")
             .lean();
+
+        const paymentConfig = rawPaymentConfig
+            ? {
+                  provider: rawPaymentConfig.provider || "razorpay",
+                  mode: rawPaymentConfig.mode === "live" ? "live" : "test",
+                  keyId:
+                      rawPaymentConfig.mode === "live"
+                          ? rawPaymentConfig.liveKeyId || rawPaymentConfig.keyId || ""
+                          : rawPaymentConfig.testKeyId || rawPaymentConfig.keyId || "",
+                  currency: rawPaymentConfig.currency || "INR",
+                  isEnabled: rawPaymentConfig.isEnabled !== false,
+                  cashfreeEnabled: Boolean(rawPaymentConfig.cashfreeEnabled),
+                  cashfreeMode: rawPaymentConfig.cashfreeMode === "live" ? "live" : "test",
+                  cashfreeAppId:
+                      rawPaymentConfig.cashfreeMode === "live"
+                          ? rawPaymentConfig.cashfreeLiveAppId || rawPaymentConfig.cashfreeAppId || ""
+                          : rawPaymentConfig.cashfreeTestAppId || rawPaymentConfig.cashfreeAppId || "",
+              }
+            : null;
         const emailSetting: any = await EmailSetting.findOne()
             .sort({ updatedAt: -1 })
             .select("googleMapKey")

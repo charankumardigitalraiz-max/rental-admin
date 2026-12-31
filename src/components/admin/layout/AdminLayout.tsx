@@ -155,7 +155,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {/* Right Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         <Header />
-        <main className="flex-1 p-6 overflow-y-auto bg-gray-100">{children}</main>
+        <main className="flex-1 min-w-0 p-4 sm:p-6 overflow-y-auto bg-gray-100">{children}</main>
       </div>
     </div>
   );

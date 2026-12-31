@@ -18,7 +18,7 @@ function loadServiceAccount(): admin.ServiceAccount | null {
   // 2. Try configured path from environment variable
   const possiblePaths: string[] = [];
   if (process.env.FIREBASE_SERVICE_ACCOUNT_PATH) {
-    possiblePaths.push(path.resolve(process.cwd(), process.env.FIREBASE_SERVICE_ACCOUNT_PATH));
+    possiblePaths.push(path.resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.FIREBASE_SERVICE_ACCOUNT_PATH));
   }
 
   // 3. Try standard secure config directory

@@ -54,18 +54,42 @@ export async function POST(request: NextRequest) {
     const body = await request.json().catch(() => ({}));
     await connectToDatabase();
 
+    const mode = body.mode === "live" ? "live" : "test";
+    const testKeyId = String(body.testKeyId ?? (mode === "test" ? body.keyId : "") ?? "").trim();
+    const testKeySecret = String(body.testKeySecret ?? (mode === "test" ? body.keySecret : "") ?? "").trim();
+    const testWebhookSecret = String(body.testWebhookSecret ?? (mode === "test" ? body.webhookSecret : "") ?? "").trim();
+    const liveKeyId = String(body.liveKeyId ?? (mode === "live" ? body.keyId : "") ?? "").trim();
+    const liveKeySecret = String(body.liveKeySecret ?? (mode === "live" ? body.keySecret : "") ?? "").trim();
+    const liveWebhookSecret = String(body.liveWebhookSecret ?? (mode === "live" ? body.webhookSecret : "") ?? "").trim();
+
+    const cashfreeMode = body.cashfreeMode === "live" ? "live" : "test";
+    const cashfreeTestAppId = String(body.cashfreeTestAppId ?? (cashfreeMode === "test" ? body.cashfreeAppId : "") ?? "").trim();
+    const cashfreeTestSecretKey = String(body.cashfreeTestSecretKey ?? (cashfreeMode === "test" ? body.cashfreeSecretKey : "") ?? "").trim();
+    const cashfreeLiveAppId = String(body.cashfreeLiveAppId ?? (cashfreeMode === "live" ? body.cashfreeAppId : "") ?? "").trim();
+    const cashfreeLiveSecretKey = String(body.cashfreeLiveSecretKey ?? (cashfreeMode === "live" ? body.cashfreeSecretKey : "") ?? "").trim();
+
     const updateData = {
       provider: body.provider || "razorpay",
-      mode: body.mode === "live" ? "live" : "test",
-      keyId: String(body.keyId ?? "").trim(),
-      keySecret: String(body.keySecret ?? "").trim(),
-      webhookSecret: String(body.webhookSecret ?? "").trim(),
+      mode,
+      testKeyId,
+      testKeySecret,
+      testWebhookSecret,
+      liveKeyId,
+      liveKeySecret,
+      liveWebhookSecret,
+      keyId: mode === "live" ? liveKeyId : testKeyId,
+      keySecret: mode === "live" ? liveKeySecret : testKeySecret,
+      webhookSecret: mode === "live" ? liveWebhookSecret : testWebhookSecret,
       currency: String(body.currency || "INR").trim().toUpperCase(),
       isEnabled: body.isEnabled !== undefined ? Boolean(body.isEnabled) : true,
       cashfreeEnabled: body.cashfreeEnabled !== undefined ? Boolean(body.cashfreeEnabled) : false,
-      cashfreeMode: body.cashfreeMode === "live" ? "live" : "test",
-      cashfreeAppId: String(body.cashfreeAppId ?? "").trim(),
-      cashfreeSecretKey: String(body.cashfreeSecretKey ?? "").trim(),
+      cashfreeMode,
+      cashfreeTestAppId,
+      cashfreeTestSecretKey,
+      cashfreeLiveAppId,
+      cashfreeLiveSecretKey,
+      cashfreeAppId: cashfreeMode === "live" ? cashfreeLiveAppId : cashfreeTestAppId,
+      cashfreeSecretKey: cashfreeMode === "live" ? cashfreeLiveSecretKey : cashfreeTestSecretKey,
       updatedBy: admin.id ? String(admin.id) : "",
     };
 

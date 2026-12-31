@@ -64,6 +64,14 @@ export async function POST(request: NextRequest) {
       fromEmail: String(body.fromEmail ?? "").trim(),
       googleMapKey: String(body.googleMapKey ?? "").trim(),
       isEnabled: body.isEnabled !== undefined ? Boolean(body.isEnabled) : true,
+      emailOtpEnabled: body.emailOtpEnabled !== undefined ? Boolean(body.emailOtpEnabled) : false,
+      smsEnabled: body.smsEnabled !== undefined ? Boolean(body.smsEnabled) : true,
+      otpGenerate: body.otpGenerate !== undefined ? Boolean(body.otpGenerate) : true,
+      dummyOtp: String(body.dummyOtp || "1234").trim(),
+      smsUsername: String(body.smsUsername ?? "DRIVONIX").trim(),
+      smsApiKey: String(body.smsApiKey ?? "a367d2ed8da1cd7b054e").trim(),
+      smsSenderId: String(body.smsSenderId ?? "DRIVNX").trim(),
+      smsTemplateId: String(body.smsTemplateId ?? "1777179863227996046").trim(),
       updatedBy: admin.id ? String(admin.id) : "",
     };
 

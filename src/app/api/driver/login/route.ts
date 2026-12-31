@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import connectToDatabase from "@/lib/mongodb";
 import Otp from "@/models/otp";
 import Driver from "@/models/driver";
+import { sendOtpSms } from "@/lib/sms";
 
 export async function POST(request: Request) {
   try {
@@ -59,7 +60,10 @@ export async function POST(request: Request) {
       ? Math.floor(1000 + Math.random() * 9000).toString()
       : process.env.DUMMY_OTP || "1234";
 
-    // In a real application, you would send this OTP via SMS here.
+    // Send OTP via SMS
+    sendOtpSms(phone, otp).catch((err) =>
+      console.warn("[DriverLogin] SMS send warning:", err?.message)
+    );
 
     // Upsert the OTP to ensure only the latest OTP exists per phone number
     await Otp.findOneAndUpdate(

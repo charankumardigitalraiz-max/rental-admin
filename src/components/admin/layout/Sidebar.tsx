@@ -257,6 +257,7 @@ export default function Sidebar() {
     {
       groupTitle: 'ENGAGEMENT & SUPPORT',
       items: [
+        { href: '/admin/support', label: 'Support Desk', icon: LifeBuoy },
         // {
         //   href: '/admin/disputes',
         //   label: 'Support & Disputes',
@@ -279,15 +280,15 @@ export default function Sidebar() {
     },
   ];
 
-  const groupTitleClass = 'text-[10px] font-bold tracking-wider text-slate-500 uppercase truncate';
-  const navItemActiveClass = 'bg-[#023526]/90 text-white shadow-2xs';
-  const navItemSubActiveClass = 'bg-[#023526]/10 text-[#023526] border border-[#023526]/20 shadow-2xs';
-  const navItemInactiveClass = 'text-slate-700 hover:text-slate-900 hover:bg-slate-100';
-  const navIconActiveClass = 'text-[#c5a880]';
+  const groupTitleClass = 'text-[11px] font-semibold uppercase tracking-widest text-[#6b7280] truncate';
+  const navItemActiveClass = 'bg-[#023526]/[0.08] text-[#023526]';
+  const navItemSubActiveClass = 'bg-[#023526]/[0.08] text-[#023526]';
+  const navItemInactiveClass = 'text-[#374151] hover:bg-[#f3f4f6] hover:text-[#111827]';
+  const navIconActiveClass = 'text-[#023526]';
   const navIconSubActiveClass = 'text-[#023526]';
-  const navIconInactiveClass = 'text-slate-500 group-hover:text-slate-800';
-  const subItemActiveClass = 'bg-[#023526] text-white font-semibold shadow-xs';
-  const subItemInactiveClass = 'text-slate-700 hover:text-slate-900 hover:bg-slate-100 font-medium';
+  const navIconInactiveClass = 'text-[#6b7280] group-hover:text-[#111827]';
+  const subItemActiveClass = 'text-[#023526] bg-[#023526]/[0.06] font-semibold';
+  const subItemInactiveClass = 'text-[#6b7280] hover:text-[#111827] hover:bg-[#f3f4f6] font-medium';
 
   return (
     <>
@@ -302,17 +303,17 @@ export default function Sidebar() {
 
       {/* Main Sidebar Aside */}
       <aside
-        className={`fixed lg:sticky top-0 z-40 h-screen bg-white border-r border-stone-200/80 flex flex-col select-none shadow-xs transition-all duration-300 ease-in-out shrink-0 ${isCollapsed ? 'w-20' : 'w-64'
+        className={`fixed lg:sticky top-0 z-40 h-screen bg-white border-r border-[#e5e7eb] flex flex-col select-none transition-all duration-200 ease-in-out shrink-0 ${isCollapsed ? 'w-20' : 'w-64'
           } ${isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
       >
         {/* Brand Header */}
-        <div className="h-16 border-b border-stone-200/80 flex items-center justify-between px-3 bg-white">
+        <div className="h-[68px] border-b border-[#e5e7eb] flex items-center justify-between px-4 bg-white">
           <div className={`flex items-center gap-3 min-w-0 ${isCollapsed ? 'mx-auto' : ''}`}>
             <button
               onClick={() => {
                 if (isCollapsed) toggleCollapse();
               }}
-              className={`w-9 h-9 rounded-full overflow-hidden flex items-center justify-center shadow-2xs border border-slate-200/90 shrink-0 bg-slate-50 ${isCollapsed ? 'cursor-pointer hover:scale-105 transition-transform' : ''
+              className={`w-9 h-9 rounded-full overflow-hidden flex items-center justify-center border border-[#e5e7eb] shrink-0 bg-[#f9fafb] ${isCollapsed ? 'cursor-pointer hover:scale-105 transition-transform' : ''
                 }`}
               title={isCollapsed ? 'Click to open sidebar' : 'DRIVONIX Admin'}
             >
@@ -321,10 +322,10 @@ export default function Sidebar() {
 
             {!isCollapsed && (
               <div className="min-w-0 truncate">
-                <h1 className="font-extrabold text-slate-900 text-sm leading-tight tracking-tight truncate">
+                <h1 className="font-semibold text-[#111827] text-sm leading-tight tracking-tight truncate">
                   DRIVONIX
                 </h1>
-                <p className="text-[10px] font-semibold text-slate-600 truncate">
+                <p className="text-[11px] font-medium text-[#6b7280] truncate">
                   Admin Control Portal
                 </p>
               </div>
@@ -408,20 +409,20 @@ export default function Sidebar() {
                         <Link
                           href="/admin/drivers"
                           onClick={() => setIsDriversExpanded(true)}
-                          className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-[13px] font-semibold transition-all group ${isDriversGroupActive ? (isDriverSubActive ? navItemSubActiveClass : navItemActiveClass) : navItemInactiveClass}`}
+                          className={`w-full flex items-center justify-between px-3 py-[7px] rounded-md text-[13px] font-medium transition-colors duration-150 group ${isDriversGroupActive ? (isDriverSubActive ? navItemSubActiveClass : navItemActiveClass) : navItemInactiveClass}`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <Icon
                               className={`w-4 h-4 transition-transform group-hover:scale-105 shrink-0 ${isDriversGroupActive ? (isDriverSubActive ? navIconSubActiveClass : navIconActiveClass) : navIconInactiveClass}`}
                             />
-                            <span className="tracking-tight truncate">{item.label}</span>
+                            <span className="truncate">{item.label}</span>
                           </div>
                           <div className="flex items-center gap-1.5 shrink-0">
                             {pendingDriversCount > 0 && !isDriversExpanded && (
                               <span
-                                className={`px-1.5 py-0.5 text-[10px] font-semibold rounded-md ${isDriversGroupActive
-                                  ? 'bg-[#c5a880] text-slate-900 shadow-2xs'
-                                  : 'bg-amber-100 text-amber-900 border border-amber-200'
+                                className={`px-1.5 py-0.5 text-[11px] font-semibold rounded-md ${isDriversGroupActive
+                                  ? 'bg-[#023526]/10 text-[#023526]'
+                                  : 'bg-amber-50 text-amber-700 border border-amber-200'
                                   }`}
                               >
                                 {pendingDriversCount}
@@ -439,12 +440,12 @@ export default function Sidebar() {
                             >
                               {isDriversExpanded ? (
                                 <ChevronDown
-                                  className={`w-3.5 h-3.5 ${isDriversGroupActive ? (isDriverSubActive ? 'text-[#023526]' : 'text-[#c5a880]') : 'text-slate-600'
+                                  className={`w-3.5 h-3.5 ${isDriversGroupActive ? 'text-[#023526]' : 'text-[#6b7280]'
                                     }`}
                                 />
                               ) : (
                                 <ChevronRight
-                                  className={`w-3.5 h-3.5 ${isDriversGroupActive ? (isDriverSubActive ? 'text-[#023526]' : 'text-[#c5a880]') : 'text-slate-600'
+                                  className={`w-3.5 h-3.5 ${isDriversGroupActive ? 'text-[#023526]' : 'text-[#6b7280]'
                                     }`}
                                 />
                               )}
@@ -453,7 +454,7 @@ export default function Sidebar() {
                         </Link>
 
                         {isDriversExpanded && (
-                          <div className="pl-2.5 py-0.5 space-y-0.5 border-l-2 border-slate-200 ml-5 my-1">
+                          <div className="pl-3 py-0.5 space-y-0.5 border-l border-[#e5e7eb] ml-[22px] my-1">
                             {driverSubItems.map((sub) => {
                               const isSubActive = pathname === sub.href;
                               return (
@@ -461,20 +462,20 @@ export default function Sidebar() {
                                   key={sub.href}
                                   href={sub.href}
                                   onClick={() => setMobileOpen(false)}
-                                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs transition-all group ${isSubActive ? subItemActiveClass : subItemInactiveClass}`}
+                                  className={`w-full flex items-center justify-between px-2.5 py-[6px] rounded-md text-xs transition-colors duration-150 group ${isSubActive ? subItemActiveClass : subItemInactiveClass}`}
                                 >
                                   <span className="flex items-center gap-2 truncate">
                                     <span
-                                      className={`w-1.5 h-1.5 rounded-full shrink-0 transition-colors ${isSubActive ? 'bg-[#c5a880]' : 'bg-slate-500 group-hover:bg-slate-800'
+                                      className={`w-1.5 h-1.5 rounded-full shrink-0 transition-colors ${isSubActive ? 'bg-[#023526]' : 'bg-[#9ca3af] group-hover:bg-[#374151]'
                                         }`}
                                     />
                                     <span className="truncate">{sub.label}</span>
                                   </span>
                                   {sub.count > 0 && (
                                     <span
-                                      className={`px-1.5 py-0.2 text-[9.5px] font-bold rounded shrink-0 ${isSubActive
-                                        ? 'bg-[#c5a880] text-slate-950'
-                                        : sub.badgeColor || 'bg-slate-200/80 text-slate-800 border border-slate-300/80'
+                                      className={`px-1.5 py-0.5 text-[10px] font-semibold rounded-md shrink-0 ${isSubActive
+                                        ? 'bg-[#023526]/10 text-[#023526]'
+                                        : sub.badgeColor || 'bg-[#f3f4f6] text-[#374151]'
                                         }`}
                                     >
                                       {sub.count}
@@ -523,13 +524,13 @@ export default function Sidebar() {
                         <Link
                           href="/admin/pricing"
                           onClick={() => setIsSettingsExpanded(true)}
-                          className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-[13px] font-semibold transition-all group ${isSettingsGroupActive ? (isSettingsSubActive ? navItemSubActiveClass : navItemActiveClass) : navItemInactiveClass}`}
+                          className={`w-full flex items-center justify-between px-3 py-[7px] rounded-md text-[13px] font-medium transition-colors duration-150 group ${isSettingsGroupActive ? (isSettingsSubActive ? navItemSubActiveClass : navItemActiveClass) : navItemInactiveClass}`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <Icon
                               className={`w-4 h-4 transition-transform group-hover:scale-105 shrink-0 ${isSettingsGroupActive ? (isSettingsSubActive ? navIconSubActiveClass : navIconActiveClass) : navIconInactiveClass}`}
                             />
-                            <span className="tracking-tight truncate">{item.label}</span>
+                            <span className="truncate">{item.label}</span>
                           </div>
                           <div className="flex items-center gap-1.5 shrink-0">
                             <span
@@ -542,12 +543,12 @@ export default function Sidebar() {
                             >
                               {isSettingsExpanded ? (
                                 <ChevronDown
-                                  className={`w-3.5 h-3.5 ${isSettingsGroupActive ? (isSettingsSubActive ? 'text-[#023526]' : 'text-[#c5a880]') : 'text-slate-600'
+                                  className={`w-3.5 h-3.5 ${isSettingsGroupActive ? 'text-[#023526]' : 'text-[#6b7280]'
                                     }`}
                                 />
                               ) : (
                                 <ChevronRight
-                                  className={`w-3.5 h-3.5 ${isSettingsGroupActive ? (isSettingsSubActive ? 'text-[#023526]' : 'text-[#c5a880]') : 'text-slate-600'
+                                  className={`w-3.5 h-3.5 ${isSettingsGroupActive ? 'text-[#023526]' : 'text-[#6b7280]'
                                     }`}
                                 />
                               )}
@@ -556,7 +557,7 @@ export default function Sidebar() {
                         </Link>
 
                         {isSettingsExpanded && (
-                          <div className="pl-2.5 py-0.5 space-y-0.5 border-l-2 border-slate-200 ml-5 my-1">
+                          <div className="pl-3 py-0.5 space-y-0.5 border-l border-[#e5e7eb] ml-[22px] my-1">
                             {settingsSubItems.map((sub) => {
                               const SubIcon = sub.icon;
                               const isSubActive = pathname === sub.href;
@@ -565,20 +566,20 @@ export default function Sidebar() {
                                   key={sub.href}
                                   href={sub.href}
                                   onClick={() => setMobileOpen(false)}
-                                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs transition-all group ${isSubActive ? subItemActiveClass : subItemInactiveClass}`}
+                                  className={`w-full flex items-center justify-between px-2.5 py-[6px] rounded-md text-xs transition-colors duration-150 group ${isSubActive ? subItemActiveClass : subItemInactiveClass}`}
                                 >
                                   <span className="flex items-center gap-2 truncate">
                                     <SubIcon
-                                      className={`w-3.5 h-3.5 shrink-0 transition-colors ${isSubActive ? 'text-[#c5a880]' : 'text-slate-600 group-hover:text-slate-900'
+                                      className={`w-3.5 h-3.5 shrink-0 transition-colors ${isSubActive ? 'text-[#023526]' : 'text-[#6b7280] group-hover:text-[#111827]'
                                         }`}
                                     />
                                     <span className="truncate">{sub.label}</span>
                                   </span>
                                   {sub.badge !== undefined && (
                                     <span
-                                      className={`px-1.5 py-0.2 text-[9.5px] font-bold rounded shrink-0 ${isSubActive
-                                        ? 'bg-[#c5a880] text-slate-950'
-                                        : sub.badgeColor || 'bg-slate-200/80 text-slate-800 border border-slate-300/80'
+                                      className={`px-1.5 py-0.5 text-[10px] font-semibold rounded-md shrink-0 ${isSubActive
+                                        ? 'bg-[#023526]/10 text-[#023526]'
+                                        : sub.badgeColor || 'bg-[#f3f4f6] text-[#374151]'
                                         }`}
                                     >
                                       {sub.badge}
@@ -621,19 +622,19 @@ export default function Sidebar() {
                       key={item.href}
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-[13px] font-semibold transition-all group ${isActive ? navItemActiveClass : navItemInactiveClass}`}
+                      className={`w-full flex items-center justify-between px-3 py-[7px] rounded-md text-[13px] font-medium transition-colors duration-150 group ${isActive ? navItemActiveClass : navItemInactiveClass}`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <Icon
                           className={`w-4 h-4 transition-transform group-hover:scale-105 shrink-0 ${isActive ? navIconActiveClass : navIconInactiveClass}`}
                         />
-                        <span className="tracking-tight truncate">{item.label}</span>
+                        <span className="truncate">{item.label}</span>
                       </div>
                       {item.badge !== undefined && (
                         <span
-                          className={`px-1.5 py-0.5 text-[10px] font-semibold rounded-md shrink-0 ${isActive
-                            ? 'bg-[#c5a880] text-slate-900 shadow-2xs'
-                            : 'bg-orange-100 text-orange-900 border border-orange-200'
+                          className={`px-1.5 py-0.5 text-[11px] font-semibold rounded-md shrink-0 ${isActive
+                            ? 'bg-[#023526]/10 text-[#023526]'
+                            : 'bg-[#f3f4f6] text-[#374151]'
                             }`}
                         >
                           {item.badge}
@@ -648,16 +649,16 @@ export default function Sidebar() {
         </div>
 
         {/* Footer System Status & Collapse Toggle */}
-        <div className="p-2.5 border-t border-stone-200/70 bg-slate-50/50 text-xs">
+        <div className="p-2.5 border-t border-[#e5e7eb] bg-[#f9fafb]/60 text-xs">
           {!isCollapsed ? (
             <div className="flex items-center justify-between px-2 py-0.5">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                <span className="text-[11px] font-semibold text-slate-700">Portal Active</span>
+                <span className="w-2 h-2 rounded-full bg-[#10b981]" />
+                <span className="text-[11px] font-medium text-[#374151]">Portal Active</span>
               </div>
               <button
                 onClick={toggleCollapse}
-                className="hidden lg:flex items-center gap-1.5 px-2 py-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 rounded-lg transition-colors cursor-pointer"
+                className="hidden lg:flex items-center gap-1.5 px-2 py-1 text-[11px] font-medium text-[#6b7280] hover:text-[#111827] hover:bg-[#f3f4f6] rounded-lg transition-colors cursor-pointer"
                 title="Collapse Sidebar"
               >
                 <PanelLeftClose className="w-3.5 h-3.5" />
@@ -667,7 +668,7 @@ export default function Sidebar() {
           ) : (
             <button
               onClick={toggleCollapse}
-              className="w-full flex items-center justify-center p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 rounded-lg transition-colors cursor-pointer"
+              className="w-full flex items-center justify-center p-2 text-[#6b7280] hover:text-[#111827] hover:bg-[#f3f4f6] rounded-lg transition-colors cursor-pointer"
               title="Open / Expand Sidebar"
             >
               <PanelLeftOpen className="w-4 h-4" />

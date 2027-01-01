@@ -125,7 +125,7 @@ export default function PaymentConfigView() {
               </div>
               <div>
                 <h2 className="text-base font-medium text-slate-800">Razorpay</h2>
-                <p className="text-xs text-slate-500">Primary UPI, Card &amp; QR Payment Gateway</p>
+                <p className="text-xs text-slate-500">Primary UPI, Card & QR Payment Gateway</p>
               </div>
             </div>
 

@@ -1,5 +1,12 @@
 import mongoose, { Schema, Document } from "mongoose";
 
+export interface SupportMessageInterface {
+    sender: "customer" | "admin";
+    senderName: string;
+    text: string;
+    createdAt: Date;
+}
+
 export interface SupportQueryInterface extends Document {
     ticketId: string;
     name: string;
@@ -11,9 +18,20 @@ export interface SupportQueryInterface extends Document {
     bookingId?: string;
     priority: string;
     status: string;
+    messages?: SupportMessageInterface[];
     createdAt: Date;
     updatedAt: Date;
 }
+
+const supportMessageSchema = new Schema(
+    {
+        sender: { type: String, enum: ["customer", "admin"], required: true },
+        senderName: { type: String, default: "Support Team", trim: true },
+        text: { type: String, required: true, trim: true },
+        createdAt: { type: Date, default: Date.now },
+    },
+    { _id: true }
+);
 
 const supportQuerySchema: Schema = new Schema(
     {
@@ -27,6 +45,7 @@ const supportQuerySchema: Schema = new Schema(
         bookingId: { type: String, default: "" },
         priority: { type: String, default: "Normal", enum: ["Normal", "High", "Urgent"] },
         status: { type: String, default: "Open", enum: ["Open", "In Review", "Resolved", "Closed"] },
+        messages: { type: [supportMessageSchema], default: [] },
     },
     {
         timestamps: true,

@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
 import {
@@ -329,30 +329,30 @@ export default function DriverBannersView() {
   return (
     <div className="space-y-4 pb-10">
       {/* SINGLE UNIFIED CARD FOR ENTIRE SCREEN */}
-      <div className="card-white overflow-hidden">
+      <div className="overflow-hidden rounded-xl border border-[#e5e7eb] bg-white shadow-[0_1px_3px_0_rgb(0_0_0/0.05),0_1px_2px_-1px_rgb(0_0_0/0.05)]">
         {/* 1. CARD HEADER: SEGMENTED TABS */}
-        <div className="p-4 sm:p-5 border-b border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-3.5 bg-white">
+        <div className="p-4 sm:p-5 border-b border-[#e5e7eb] flex flex-col md:flex-row md:items-center justify-between gap-3.5 bg-white">
           <div className="flex items-center gap-3 flex-wrap">
             {/* Section Segmented Tabs */}
-            <div className="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 gap-1">
+            <div className="inline-flex items-center bg-[#f3f4f6] p-1 rounded-lg border border-[#e5e7eb] gap-1">
               {/* Tab 1: Intro Screen Banners */}
               <button
                 type="button"
                 onClick={() => setActiveMainTab('intro')}
-                className={`group flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all duration-200 cursor-pointer ${activeMainTab === 'intro'
-                  ? 'bg-white text-slate-900 shadow-xs ring-1 ring-black/[0.05]'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
+                className={`group flex items-center gap-2 px-3.5 py-2 rounded-md text-xs font-medium transition-colors cursor-pointer ${activeMainTab === 'intro'
+                  ? 'bg-white text-[#111827] shadow-[0_1px_2px_0_rgb(0_0_0/0.05)]'
+                  : 'text-[#6b7280] hover:text-[#111827]'
                   }`}
               >
                 <Smartphone
-                  className={`w-4 h-4 transition-colors ${activeMainTab === 'intro' ? 'text-primary' : 'text-slate-500 group-hover:text-slate-700'
+                  className={`w-4 h-4 transition-colors ${activeMainTab === 'intro' ? 'text-[#023526]' : 'text-[#6b7280] group-hover:text-[#111827]'
                     }`}
                 />
                 <span>Intro Banner</span>
                 <span
-                  className={`px-2 py-0.5 text-[10.5px] font-bold rounded-full font-mono transition-colors ${activeMainTab === 'intro'
-                    ? 'bg-primary text-white'
-                    : 'bg-slate-200 text-slate-700'
+                  className={`px-2 py-0.5 text-[11px] font-semibold rounded-full font-mono transition-colors ${activeMainTab === 'intro'
+                    ? 'bg-[#023526]/10 text-[#023526]'
+                    : 'bg-[#e5e7eb]/70 text-[#374151]'
                     }`}
                 >
                   {introBanners.length < 10 ? `0${introBanners.length}` : introBanners.length}
@@ -363,20 +363,20 @@ export default function DriverBannersView() {
               <button
                 type="button"
                 onClick={() => setActiveMainTab('home')}
-                className={`group flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all duration-200 cursor-pointer ${activeMainTab === 'home'
-                  ? 'bg-white text-slate-900 shadow-xs ring-1 ring-black/[0.05]'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
+                className={`group flex items-center gap-2 px-3.5 py-2 rounded-md text-xs font-medium transition-colors cursor-pointer ${activeMainTab === 'home'
+                  ? 'bg-white text-[#111827] shadow-[0_1px_2px_0_rgb(0_0_0/0.05)]'
+                  : 'text-[#6b7280] hover:text-[#111827]'
                   }`}
               >
                 <LayoutGrid
-                  className={`w-4 h-4 transition-colors ${activeMainTab === 'home' ? 'text-primary' : 'text-slate-500 group-hover:text-slate-700'
+                  className={`w-4 h-4 transition-colors ${activeMainTab === 'home' ? 'text-[#023526]' : 'text-[#6b7280] group-hover:text-[#111827]'
                     }`}
                 />
                 <span>Home Banners</span>
                 <span
-                  className={`px-2 py-0.5 text-[10.5px] font-bold rounded-full font-mono transition-colors ${activeMainTab === 'home'
-                    ? 'bg-primary text-white'
-                    : 'bg-slate-200 text-slate-700'
+                  className={`px-2 py-0.5 text-[11px] font-semibold rounded-full font-mono transition-colors ${activeMainTab === 'home'
+                    ? 'bg-[#023526]/10 text-[#023526]'
+                    : 'bg-[#e5e7eb]/70 text-[#374151]'
                     }`}
                 >
                   {heroBanners.length + middleBanners.length < 10
@@ -390,19 +390,19 @@ export default function DriverBannersView() {
           {/* Action Controls & Sub-tabs */}
           <div className="flex items-center gap-2.5 flex-wrap">
             {activeMainTab === 'home' && (
-              <div className="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-semibold gap-1 animate-in fade-in duration-200">
+              <div className="inline-flex items-center bg-[#f3f4f6] p-1 rounded-lg border border-[#e5e7eb] text-xs font-medium gap-1 animate-in fade-in duration-200">
                 <button
                   type="button"
                   onClick={() => setHomeSubTab('home_hero')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all duration-150 cursor-pointer ${homeSubTab === 'home_hero'
-                    ? 'bg-primary text-white font-bold shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-colors cursor-pointer ${homeSubTab === 'home_hero'
+                    ? 'bg-[#023526] text-white font-medium'
+                    : 'text-[#6b7280] hover:text-[#111827]'
                     }`}
                 >
-                  <Layers className="w-3.5 h-3.5 opacity-80" />
+                  <Layers className="w-3.5 h-3.5 opacity-85" />
                   <span>Top Hero</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono font-bold ${homeSubTab === 'home_hero' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
+                    className={`text-[10.5px] px-1.5 py-0.5 rounded-full font-mono font-semibold ${homeSubTab === 'home_hero' ? 'bg-white/20 text-white' : 'bg-[#e5e7eb]/70 text-[#374151]'
                       }`}
                   >
                     {heroBanners.length}
@@ -411,15 +411,15 @@ export default function DriverBannersView() {
                 <button
                   type="button"
                   onClick={() => setHomeSubTab('home_middle')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all duration-150 cursor-pointer ${homeSubTab === 'home_middle'
-                    ? 'bg-primary text-white font-bold shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-colors cursor-pointer ${homeSubTab === 'home_middle'
+                    ? 'bg-[#023526] text-white font-medium'
+                    : 'text-[#6b7280] hover:text-[#111827]'
                     }`}
                 >
-                  <Sparkles className="w-3.5 h-3.5 opacity-80" />
+                  <Sparkles className="w-3.5 h-3.5 opacity-85" />
                   <span>Middle Feed</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono font-bold ${homeSubTab === 'home_middle' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
+                    className={`text-[10.5px] px-1.5 py-0.5 rounded-full font-mono font-semibold ${homeSubTab === 'home_middle' ? 'bg-white/20 text-white' : 'bg-[#e5e7eb]/70 text-[#374151]'
                       }`}
                   >
                     {middleBanners.length}
@@ -431,7 +431,7 @@ export default function DriverBannersView() {
             <button
               type="button"
               onClick={() => openCreateModal()}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-[#023526] hover:bg-[#034834] text-white text-xs font-bold rounded-lg shadow-2xs transition-all cursor-pointer active:scale-95"
+              className="flex h-9 items-center gap-1.5 px-3.5 bg-[#023526] hover:bg-[#034834] text-white text-xs font-medium rounded-lg transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Driver Banner</span>
@@ -440,10 +440,10 @@ export default function DriverBannersView() {
             <button
               type="button"
               onClick={() => fetchBanners('driver')}
-              className="p-2 text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg transition-colors cursor-pointer shadow-2xs"
+              className="flex h-9 w-9 items-center justify-center text-[#6b7280] hover:text-[#111827] bg-white hover:bg-[#f3f4f6] border border-[#e5e7eb] rounded-lg transition-colors cursor-pointer"
               title="Refresh / Sync Driver Banners"
             >
-              <RotateCcw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-primary' : ''}`} />
+              <RotateCcw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-[#023526]' : ''}`} />
             </button>
           </div>
         </div>
@@ -472,32 +472,32 @@ export default function DriverBannersView() {
                 onDragLeave={() => setIsDragOver(false)}
                 onDrop={handleDrop}
                 onClick={() => openCreateModal()}
-                className={`border-2 border-dashed rounded-2xl p-8 sm:p-12 text-center cursor-pointer transition-all my-2 flex flex-col items-center justify-center ${isDragOver
-                  ? 'border-amber-600 bg-amber-50/50 scale-[1.01]'
-                  : 'border-slate-300 bg-slate-50/50 hover:bg-amber-50/20 hover:border-amber-700/60'
+                className={`border-2 border-dashed rounded-xl p-8 sm:p-12 text-center cursor-pointer transition-colors my-2 flex flex-col items-center justify-center ${isDragOver
+                  ? 'border-[#023526] bg-[#023526]/[0.05]'
+                  : 'border-[#e5e7eb] bg-[#f9fafb] hover:bg-[#023526]/[0.03] hover:border-[#023526]/40'
                   }`}
               >
                 {/* Cloud Upload Icon Circle */}
-                <div className="w-14 h-14 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-800 shadow-2xs mb-3">
-                  <UploadCloud className="w-6 h-6 text-slate-700 stroke-[1.5]" />
+                <div className="w-14 h-14 rounded-full bg-white border border-[#e5e7eb] flex items-center justify-center text-[#023526] mb-3">
+                  <UploadCloud className="w-6 h-6 stroke-[1.5]" />
                 </div>
 
                 {/* Required Size Pill */}
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold mb-3 shadow-2xs">
-                  <Ruler className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f59e0b]/10 text-[#f59e0b] text-xs font-medium mb-3">
+                  <Ruler className="w-3.5 h-3.5 shrink-0" />
                   <span>
-                    Required Size: <strong className="font-mono text-amber-950">{sectionMeta.sizeSpec}</strong>
+                    Required Size: <strong className="font-mono font-semibold">{sectionMeta.sizeSpec}</strong>
                   </span>
                 </div>
 
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-semibold text-[#111827]">
                   Drop driver banner image here
                 </h3>
-                <p className="text-xs text-slate-600 font-medium mt-1 mb-4">
+                <p className="text-xs text-[#6b7280] mt-1 mb-4">
                   or click to configure name, position, screen & upload
                 </p>
 
-                {/* Solid Dark Green Button */}
+                {/* Primary Button */}
                 <button
                   type="button"
                   onClick={(e) => {
@@ -505,17 +505,17 @@ export default function DriverBannersView() {
                     openCreateModal();
                   }}
                   disabled={isUploading}
-                  className="bg-[#023526] hover:bg-[#034834] text-white text-xs font-bold px-6 py-2.5 rounded-lg shadow-xs transition-all cursor-pointer flex items-center gap-2 disabled:opacity-60 active:scale-95"
+                  className="bg-[#023526] hover:bg-[#034834] text-white text-xs font-medium px-5 h-9 rounded-lg transition-colors cursor-pointer flex items-center gap-2 disabled:opacity-60"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Add Driver Banner</span>
                 </button>
 
                 <div className="mt-4 flex flex-col items-center gap-1">
-                  <span className="text-xs font-bold text-slate-800 font-mono">
+                  <span className="text-xs font-medium text-[#374151] font-mono">
                     {sectionMeta.sizeSpec}
                   </span>
-                  <span className="text-[11px] text-slate-600 font-mono font-medium">
+                  <span className="text-[11px] text-[#6b7280] font-mono">
                     JPG · PNG · WEBP · GIF · Max 10 MB
                   </span>
                 </div>
@@ -524,26 +524,24 @@ export default function DriverBannersView() {
           </div>
 
           {/* RIGHT COLUMN: QUEUE LIST (5 Cols) */}
-          <div className="lg:col-span-5 flex flex-col border-t lg:border-t-0 lg:border-l border-slate-100 pt-5 lg:pt-0 lg:pl-6">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+          <div className="lg:col-span-5 flex flex-col border-t lg:border-t-0 lg:border-l border-[#e5e7eb] pt-5 lg:pt-0 lg:pl-6">
+            <div className="flex items-center justify-between pb-3 border-b border-[#e5e7eb] mb-4">
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#6b7280] flex items-center gap-2">
                 <span>Driver Queue</span>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 font-mono">
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#f3f4f6] text-[#374151] font-mono">
                   {currentSectionBanners.length}
                 </span>
               </h3>
-              <span className="text-xs font-medium text-slate-600">Live on Driver App</span>
+              <span className="text-xs text-[#6b7280]">Live on Driver App</span>
             </div>
 
-            {/* Queue Items List (Max 3 visible at once, rest scrollable) */}
-            <div className="space-y-3 overflow-y-auto max-h-[348px] pr-1.5 flex-1 [scrollbar-width:thin]">
+            {/* Queue Items List */}
+            <div className="space-y-3 overflow-y-auto max-h-[360px] pr-1.5 flex-1 [scrollbar-width:thin]">
               {currentSectionBanners.length === 0 ? (
-                <div className="py-12 text-center text-xs text-slate-500 flex flex-col items-center justify-center">
-                  <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 mb-2">
-                    <UploadCloud className="w-5 h-5" />
-                  </div>
-                  <span className="font-semibold text-slate-700">No driver banner images in queue for this section.</span>
-                  <span className="text-[11px] text-slate-500 mt-0.5">Use the upload box on the left to add slides.</span>
+                <div className="py-12 text-center text-xs text-[#6b7280] flex flex-col items-center justify-center">
+                  <UploadCloud className="w-8 h-8 text-[#6b7280]/40 mb-2" />
+                  <span className="font-medium text-[#111827]">No driver banner images in queue for this section.</span>
+                  <span className="text-[11px] text-[#6b7280] mt-0.5">Use the upload box on the left to add slides.</span>
                 </div>
               ) : (
                 currentSectionBanners.map((banner) => {
@@ -553,49 +551,45 @@ export default function DriverBannersView() {
                   return (
                     <div
                       key={banner.id || banner._id}
-                      className="bg-white rounded-xl p-3 border border-slate-200 hover:border-slate-300 transition-all flex items-center gap-3.5 relative shadow-2xs group"
+                      className="bg-white rounded-xl p-3 border border-[#e5e7eb] hover:bg-[#f9fafb] transition-colors flex items-center gap-3.5 relative group"
                     >
                       {/* Thumbnail */}
                       <img
                         src={banner.imageUrl}
                         alt={banner.title || filename}
-                        className="w-28 sm:w-32 h-18 rounded-lg object-cover border border-slate-200 shrink-0 bg-slate-900"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src =
-                            'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=400&q=80';
-                        }}
+                        className="w-28 sm:w-32 h-18 rounded-lg object-cover border border-[#e5e7eb] shrink-0 bg-[#f3f4f6]"
                       />
 
                       {/* Metadata */}
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-[10.5px] font-bold px-1.5 py-0.5 bg-amber-50 text-amber-900 rounded font-mono border border-amber-200">
+                          <span className="text-[11px] font-semibold px-1.5 py-0.5 bg-[#f59e0b]/10 text-[#f59e0b] rounded font-mono">
                             #{banner.order}
                           </span>
-                          <h4 className="text-[13px] font-bold text-slate-900 truncate">
+                          <h4 className="text-sm font-medium text-[#111827] truncate">
                             {banner.title || `Driver Slide #${banner.order}`}
                           </h4>
                         </div>
-                        <p className="text-[11px] text-slate-600 font-medium mt-0.5 truncate font-mono">
+                        <p className="text-xs text-[#6b7280] mt-0.5 truncate font-mono">
                           {banner.actionUrl ? `Action: ${banner.actionUrl}` : filename}
                         </p>
 
                         {/* Ready / Live Badge */}
                         <div className="mt-1.5 flex items-center gap-1.5">
                           <span
-                            className={`inline-flex items-center gap-1 text-[10.5px] font-bold px-2 py-0.5 rounded-full border ${banner.isActive
-                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                              : 'bg-slate-100 text-slate-600 border-slate-200'
+                            className={`inline-flex items-center gap-1 text-xs font-medium px-2.5 py-0.5 rounded-full ${banner.isActive
+                              ? 'bg-[#10b981]/10 text-[#10b981]'
+                              : 'bg-[#f3f4f6] text-[#6b7280]'
                               }`}
                           >
                             {banner.isActive ? (
                               <>
-                                <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                                <CheckCircle2 className="w-3 h-3" />
                                 <span>Ready</span>
                               </>
                             ) : (
                               <>
-                                <XCircle className="w-3 h-3 text-slate-500" />
+                                <XCircle className="w-3 h-3" />
                                 <span>Hidden</span>
                               </>
                             )}
@@ -608,10 +602,10 @@ export default function DriverBannersView() {
                         <button
                           type="button"
                           onClick={() => openEditModal(banner)}
-                          className="p-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white border border-indigo-200 hover:border-indigo-600 rounded-lg transition-all cursor-pointer shadow-2xs active:scale-95"
+                          className="flex h-8 w-8 items-center justify-center rounded-md bg-[#3b82f6]/10 text-[#2563eb] hover:bg-[#3b82f6]/20 transition-colors cursor-pointer"
                           title="Edit banner"
                         >
-                          <Edit3 className="w-3.5 h-3.5" />
+                          <Edit3 className="w-4 h-4" />
                         </button>
                         <button
                           type="button"
@@ -619,10 +613,10 @@ export default function DriverBannersView() {
                             e.stopPropagation();
                             setBannerToDelete(banner);
                           }}
-                          className="p-1.5 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 rounded-lg transition-all cursor-pointer shadow-2xs active:scale-95"
+                          className="flex h-8 w-8 items-center justify-center rounded-md bg-[#ef4444]/10 text-[#dc2626] hover:bg-[#ef4444]/20 transition-colors cursor-pointer"
                           title="Delete image"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     </div>

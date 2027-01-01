@@ -6,6 +6,7 @@ import { Eye, UserX, UserCheck, Users, UserPlus, RefreshCw, Filter, Phone, Mail 
 import Link from 'next/link';
 import DataTable, { Column } from '@/components/ui/DataTable';
 import MetricCard, { MetricCardProps } from '@/components/ui/MetricCard';
+import SmartAvatar from '@/components/ui/SmartAvatar';
 import Modal from '@/components/ui/Modal';
 import { Customer } from '@/types';
 import { useToast } from '@/context/ToastContext';
@@ -62,11 +63,11 @@ export default function CustomersView() {
     {
       key: 'id',
       header: 'Customer ID',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[120px] whitespace-nowrap',
       render: (c) => (
         <Link
           href={`/admin/customers/${c.mongoId || c.id}`}
-          className="font-mono font-bold text-slate-900 hover:text-emerald-700 hover:underline text-[13px] inline-block whitespace-nowrap transition-colors"
+          className="font-semibold text-[#111827] hover:text-[#6366f1] transition-colors whitespace-nowrap"
         >
           {c.custId || c.id}
         </Link>
@@ -75,31 +76,26 @@ export default function CustomersView() {
     {
       key: 'name',
       header: 'Customer',
-      className: 'whitespace-nowrap',
+      className: 'min-w-[200px] whitespace-nowrap',
       render: (c) => (
         <div className="flex items-center gap-2.5">
-          <img
-            src={c.avatar}
-            alt={c.name}
-            className="w-9 h-9 rounded-full object-cover shrink-0 ring-2 ring-slate-200"
-          />
-          <div>
+          <SmartAvatar name={c.name} src={c.avatar} gradient="sky" fallback="C" />
+          <div className="min-w-0">
             <Link
               href={`/admin/customers/${c.mongoId || c.id}`}
-              className="font-bold text-slate-900 hover:text-emerald-700 hover:underline block text-[13px] leading-tight transition-colors"
+              className="truncate font-medium text-[#111827] hover:text-[#6366f1] block transition-colors"
             >
               {c.name}
             </Link>
             {c.phone ? (
               <a
                 href={`tel:${c.phone}`}
-                className="text-xs text-slate-800 hover:text-emerald-700 hover:underline font-semibold flex items-center gap-1 mt-0.5 transition-colors"
+                className="truncate block text-xs text-[#6b7280] hover:text-[#6366f1] tabular-nums transition-colors"
               >
-                <Phone className="w-3 h-3 text-slate-600 shrink-0" />
-                <span>{c.phone}</span>
+                {c.phone}
               </a>
             ) : (
-              <span className="text-xs text-slate-500 font-medium block mt-0.5">No phone</span>
+              <span className="text-xs text-[#6b7280]/70 block">No phone</span>
             )}
           </div>
         </div>
@@ -107,27 +103,26 @@ export default function CustomersView() {
     },
     {
       key: 'email',
-      header: 'Email Address',
-      className: 'whitespace-nowrap',
+      header: 'Email',
+      className: 'min-w-[200px] whitespace-nowrap',
       render: (c) =>
         c.email ? (
           <a
             href={`mailto:${c.email}`}
-            className="text-[13px] text-slate-700 hover:text-emerald-700 hover:underline font-semibold inline-flex items-center gap-1.5 transition-colors"
+            className="text-sm text-[#374151] hover:text-[#6366f1] transition-colors"
           >
-            <Mail className="w-3.5 h-3.5 text-slate-600 shrink-0" />
-            <span>{c.email}</span>
+            {c.email}
           </a>
         ) : (
-          <span className="text-xs text-slate-500 font-medium">—</span>
+          <span className="text-xs text-[#6b7280]">—</span>
         ),
     },
     {
       key: 'joinedDate',
-      header: 'Joined On',
-      className: 'w-px whitespace-nowrap',
+      header: 'Joined',
+      className: 'min-w-[115px] whitespace-nowrap',
       render: (c) => (
-        <span className="text-slate-900 text-xs font-semibold whitespace-nowrap">
+        <span className="text-xs text-[#6b7280] whitespace-nowrap">
           {c.joinedDate || 'N/A'}
         </span>
       ),
@@ -135,8 +130,9 @@ export default function CustomersView() {
     {
       key: 'address',
       header: 'Address',
+      className: 'min-w-[180px]',
       render: (c) => (
-        <span className="text-slate-800 text-xs font-semibold max-w-[200px] truncate block" title={c.address}>
+        <span className="text-xs text-[#6b7280] max-w-[220px] truncate block" title={c.address}>
           {c.address || '—'}
         </span>
       ),
@@ -145,12 +141,12 @@ export default function CustomersView() {
       key: 'status',
       header: 'Status',
       align: 'center',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[110px] whitespace-nowrap',
       render: (c) => (
         <span
-          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${c.status === 'Active'
-            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-            : 'bg-rose-50 text-rose-800 border-rose-200'
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${c.status === 'Active'
+            ? 'bg-[#10b981]/10 text-[#10b981]'
+            : 'bg-[#ef4444]/10 text-[#ef4444]'
             }`}
         >
           {c.status}
@@ -160,23 +156,24 @@ export default function CustomersView() {
     {
       key: 'actions',
       header: 'Actions',
-      align: 'center',
-      className: 'w-px whitespace-nowrap',
+      align: 'right',
+      className: 'whitespace-nowrap',
       render: (c) => (
-        <div className="flex items-center justify-center gap-1.5 whitespace-nowrap">
+        <div className="flex items-center justify-end gap-1 whitespace-nowrap">
           <Link
             href={`/admin/customers/${c.mongoId || c.id}`}
-            className="p-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white rounded-md border border-indigo-200 hover:border-indigo-600 transition-all inline-flex items-center justify-center shadow-2xs active:scale-95 cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-md bg-[#023526]/10 text-[#023526] transition-colors hover:bg-[#023526]/20 cursor-pointer"
             title="View Customer Profile and History"
+            aria-label="View customer"
           >
-            <Eye className="w-4 h-4" />
+            <Eye className="h-4 w-4" />
           </Link>
           <button
             type="button"
             onClick={() => setStatusConfirmCustomer(c)}
-            className={`px-2.5 py-1 text-[11px] font-bold rounded-md text-white shadow-2xs transition-all cursor-pointer active:scale-95 ${c.status === 'Active'
-              ? 'bg-rose-600 hover:bg-rose-700'
-              : 'bg-emerald-600 hover:bg-emerald-700'
+            className={`ml-1 px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${c.status === 'Active'
+              ? 'bg-[#ef4444]/10 text-[#ef4444] hover:bg-[#ef4444]/20'
+              : 'bg-[#10b981]/10 text-[#10b981] hover:bg-[#10b981]/20'
               }`}
           >
             {c.status === 'Active' ? 'Suspend' : 'Activate'}
@@ -191,8 +188,8 @@ export default function CustomersView() {
       label: 'Total Customers',
       value: totalCustomers,
       icon: Users,
-      accentColor: 'emerald',
-      valueColor: 'text-slate-900',
+      accentColor: 'indigo',
+      valueColor: 'text-[#111827]',
       active: statusFilter === 'all',
       onClick: () => handleStatusFilter('all'),
     },
@@ -201,7 +198,7 @@ export default function CustomersView() {
       value: activeCustomersCount,
       icon: UserCheck,
       accentColor: 'emerald',
-      valueColor: 'text-emerald-700',
+      valueColor: 'text-[#111827]',
       active: statusFilter === 'true',
       onClick: () => handleStatusFilter('true'),
     },
@@ -210,7 +207,7 @@ export default function CustomersView() {
       value: inactiveCustomersCount,
       icon: UserX,
       accentColor: 'rose',
-      valueColor: 'text-rose-700',
+      valueColor: 'text-[#111827]',
       active: statusFilter === 'false',
       onClick: () => handleStatusFilter('false'),
     },
@@ -218,8 +215,8 @@ export default function CustomersView() {
       label: 'New This Month',
       value: newThisMonth,
       icon: UserPlus,
-      accentColor: 'sky',
-      valueColor: 'text-sky-700',
+      accentColor: 'blue',
+      valueColor: 'text-[#111827]',
     },
   ];
 
@@ -270,19 +267,19 @@ export default function CustomersView() {
                 });
               }}
               disabled={isLoading}
-              className="p-2 border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all disabled:opacity-50 cursor-pointer"
+              className="h-9 px-3 border border-[#e5e7eb] text-[#374151] hover:text-[#111827] hover:bg-[#f3f4f6] rounded-lg text-sm font-medium flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
               title="Refresh Customers"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-primary' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-[#6366f1]' : ''}`} />
               <span className="hidden sm:inline">Refresh</span>
             </button>
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+            <div className="flex items-center gap-1.5 text-xs font-medium text-[#6b7280]">
               <Filter className="w-3.5 h-3.5" /> Status:
             </div>
             <select
               value={statusFilter}
               onChange={(e) => handleStatusFilter(e.target.value as 'all' | 'true' | 'false')}
-              className="text-xs bg-white border border-slate-200 rounded-lg px-3 py-2 font-medium text-slate-800 focus:outline-none focus:border-slate-300 cursor-pointer shadow-2xs"
+              className="h-9 text-sm bg-white border border-[#e5e7eb] rounded-lg px-3 font-medium text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#6366f1] cursor-pointer"
             >
               <option value="all">All Customers</option>
               <option value="true">Active Only</option>

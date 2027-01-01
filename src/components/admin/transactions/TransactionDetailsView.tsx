@@ -1,35 +1,24 @@
-﻿'use client';
+'use client';
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useRentalStore } from '@/store/useRentalStore';
 import { useTransactionStore } from '@/store/useTransactionStore';
 import { useToast } from '@/context/ToastContext';
+import { SmartAvatar } from '@/components/ui/SmartAvatar';
 import {
   ArrowLeft,
-  Receipt,
   CheckCircle2,
   AlertCircle,
   Clock,
-  User,
-  CreditCard,
-  Building2,
-  CalendarCheck,
-  ShieldCheck,
   RotateCcw,
-  DollarSign,
   FileText,
   ExternalLink,
-  Eye,
   RefreshCw,
   Copy,
   Check,
   Phone,
   Mail,
-  Car,
-  Award,
-  ChevronRight,
   X,
   AlertTriangle,
 } from 'lucide-react';
@@ -39,8 +28,38 @@ interface TransactionDetailsViewProps {
   transactionId?: string;
 }
 
+const getStatusBadgeClasses = (status: string) => {
+  switch (status) {
+    case 'Success':
+      return 'bg-[#10b981]/10 text-[#059669]';
+    case 'Pending':
+      return 'bg-[#f59e0b]/10 text-[#d97706]';
+    case 'Failed':
+      return 'bg-[#ef4444]/10 text-[#dc2626]';
+    case 'Refunded':
+      return 'bg-[#8b5cf6]/10 text-[#7c3aed]';
+    default:
+      return 'bg-[#f3f4f6] text-[#4b5563]';
+  }
+};
+
+const getServiceBadgeClasses = (service: string) => {
+  switch (service) {
+    case 'Driver Local':
+      return 'bg-[#3b82f6]/10 text-[#2563eb]';
+    case 'Driver Outstation':
+      return 'bg-[#6366f1]/10 text-[#4f46e5]';
+    case 'Valet Staff':
+      return 'bg-[#10b981]/10 text-[#059669]';
+    case 'Subscription':
+    case 'Driver Subscription':
+      return 'bg-[#8b5cf6]/10 text-[#7c3aed]';
+    default:
+      return 'bg-[#f3f4f6] text-[#4b5563]';
+  }
+};
+
 export default function TransactionDetailsView({ transactionId }: TransactionDetailsViewProps = {}) {
-  const router = useRouter();
   const { toast } = useToast();
   const { customers, driverBookings } = useRentalStore();
   const {
@@ -57,7 +76,6 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
   const [refundReason, setRefundReason] = useState('Customer Request / Dispute');
   const [refundAmountInput, setRefundAmountInput] = useState<string>('');
 
-  // Fetch transaction details on mount / ID change
   useEffect(() => {
     if (transactionId) {
       loadData(transactionId);
@@ -129,56 +147,25 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
     }
   };
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'Success':
-        return 'bg-emerald-50 text-emerald-800 border-emerald-200';
-      case 'Pending':
-        return 'bg-amber-50 text-amber-800 border-amber-200';
-      case 'Failed':
-        return 'bg-rose-50 text-rose-800 border-rose-200';
-      case 'Refunded':
-        return 'bg-purple-50 text-purple-800 border-purple-200';
-      default:
-        return 'bg-slate-100 text-slate-700 border-slate-200';
-    }
-  };
-
-  const getServiceBadgeStyle = (service: string) => {
-    switch (service) {
-      case 'Driver Local':
-        return 'bg-blue-50 text-blue-800 border-blue-200';
-      case 'Driver Outstation':
-        return 'bg-indigo-50 text-indigo-800 border-indigo-200';
-      case 'Valet Staff':
-        return 'bg-emerald-50 text-emerald-800 border-emerald-200';
-      case 'Subscription':
-      case 'Driver Subscription':
-        return 'bg-purple-50 text-purple-800 border-purple-200';
-      default:
-        return 'bg-slate-100 text-slate-800 border-slate-200';
-    }
-  };
-
-  // Loading skeleton view
+  // Loading skeleton
   if (isDetailLoading && !currentTransaction) {
     return (
-      <div className="space-y-6 pb-10 max-w-6xl mx-auto animate-pulse">
-        {/* Navigation Card placeholder */}
-        <div className="h-14 bg-slate-200 rounded-xl" />
-
-        {/* Hero Card placeholder */}
-        <div className="h-36 bg-slate-200 rounded-xl" />
-
-        {/* Grid placeholder */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="md:col-span-2 space-y-6">
-            <div className="h-56 bg-slate-200 rounded-xl" />
-            <div className="h-40 bg-slate-200 rounded-xl" />
+      <div className="space-y-6 pb-10 animate-pulse">
+        <div className="flex items-center gap-3">
+          <div className="h-9 w-9 rounded-lg bg-[#e5e7eb]" />
+          <div className="space-y-2">
+            <div className="h-5 w-52 rounded bg-[#e5e7eb]" />
+            <div className="h-3 w-72 rounded bg-[#e5e7eb]" />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-6">
+            <div className="h-64 bg-white rounded-xl border border-[#e5e7eb]" />
+            <div className="h-40 bg-white rounded-xl border border-[#e5e7eb]" />
           </div>
           <div className="space-y-6">
-            <div className="h-64 bg-slate-200 rounded-xl" />
-            <div className="h-40 bg-slate-200 rounded-xl" />
+            <div className="h-48 bg-white rounded-xl border border-[#e5e7eb]" />
+            <div className="h-44 bg-white rounded-xl border border-[#e5e7eb]" />
           </div>
         </div>
       </div>
@@ -188,27 +175,30 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
   // Error / Not found state
   if (loadError || !currentTransaction) {
     return (
-      <div className="max-w-2xl mx-auto py-16 text-center">
+      <div className="max-w-lg mx-auto py-16 text-center">
         <div className="card-white p-8 space-y-4">
-          <div className="w-14 h-14 mx-auto rounded-full bg-rose-50 text-rose-500 flex items-center justify-center">
-            <AlertCircle className="w-7 h-7" />
+          <div className="w-12 h-12 mx-auto rounded-full bg-[#ef4444]/10 text-[#dc2626] flex items-center justify-center">
+            <AlertCircle className="w-6 h-6" />
           </div>
-          <h2 className="text-xl font-bold text-slate-900">Transaction Not Found</h2>
-          <p className="text-xs text-slate-500 max-w-md mx-auto">
-            {loadError || `Could not find any financial record matching ID "${transactionId}". It may have been archived or removed.`}
+          <h2 className="text-base font-semibold text-[#111827]">Transaction Not Found</h2>
+          <p className="text-sm text-[#6b7280]">
+            {loadError ||
+              `Could not find any financial record matching ID "${transactionId}". It may have been archived or removed.`}
           </p>
-          <div className="flex items-center justify-center gap-3 pt-2">
+          <div className="flex items-center justify-center gap-2.5 pt-2">
             <button
               onClick={() => transactionId && loadData(transactionId)}
-              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 bg-white hover:bg-[#f9fafb] border border-[#e5e7eb] text-[#374151] text-sm font-medium rounded-lg transition-colors inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <RefreshCw className="w-3.5 h-3.5" /> Try Again
+              <RefreshCw className="w-4 h-4" />
+              <span>Try Again</span>
             </button>
             <Link
               href="/admin/transactions"
-              className="px-4 py-2 bg-primary hover:bg-primary-dark text-white text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 bg-[#023526] hover:bg-[#034834] text-white text-sm font-medium rounded-lg transition-colors inline-flex items-center gap-1.5"
             >
-              <ArrowLeft className="w-3.5 h-3.5" /> Back to Transactions
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back to Transactions</span>
             </Link>
           </div>
         </div>
@@ -218,7 +208,6 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
 
   const transaction = currentTransaction;
 
-  // Fallback linked customer from client store if not returned in API payload
   const relatedCustomer =
     transaction.customer ||
     customers.find(
@@ -227,7 +216,6 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
         c.id === (transaction as any).customerId
     );
 
-  // Fallback linked booking from client store if not returned in API payload
   const relatedBooking =
     transaction.booking ||
     driverBookings.find(
@@ -236,83 +224,117 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
 
   const displayDate = transaction.date || (transaction as any).paymentDate || 'Just now';
 
-  const auditTimeline = [
-    {
-      label: 'Payment Initiated',
-      desc: 'Customer checked out and initiated gateway session',
-      date: displayDate,
-      completed: true,
-    },
-    {
-      label: 'Payment Gateway Authorized',
-      desc: `Authorized via ${transaction.method || 'Online Channel'}`,
-      date: displayDate,
-      completed: transaction.status !== 'Failed',
-    },
-    {
-      label: 'Merchant Settlement Completed',
-      desc: transaction.status === 'Success' ? 'Funds confirmed & settled' : 'Awaiting settlement reconciliation',
-      date: transaction.status === 'Success' || transaction.status === 'Refunded' ? displayDate : 'Pending',
-      completed: transaction.status === 'Success' || transaction.status === 'Refunded',
-    },
-    {
-      label: transaction.status === 'Refunded' ? 'Refund Disbursed' : 'Tax Invoice & Receipt Generated',
-      desc: transaction.status === 'Refunded' ? `Full refund of ₹${transaction.refundAmount || transaction.amount} completed` : 'Electronic receipt available',
-      date: transaction.status === 'Success' || transaction.status === 'Refunded' ? displayDate : 'Pending',
-      completed: transaction.status === 'Success' || transaction.status === 'Refunded',
-    },
-  ];
-
   const totalAmount = transaction.amount || 0;
   const payoutAmount = transaction.payoutAmount || 0;
   const commissionAmount = transaction.platformCommission || 0;
   const payoutRatio = totalAmount > 0 ? Math.round((payoutAmount / totalAmount) * 100) : 0;
   const commissionRatio = totalAmount > 0 ? Math.round((commissionAmount / totalAmount) * 100) : 0;
 
+  const auditTimeline = [
+    {
+      label: 'Payment Initiated',
+      desc: 'Customer initiated payment session',
+      date: displayDate,
+      completed: true,
+    },
+    {
+      label: 'Gateway Authorized',
+      desc: `Authorized via ${transaction.method || 'Online Channel'}`,
+      date: displayDate,
+      completed: transaction.status !== 'Failed',
+    },
+    {
+      label: 'Settlement Completed',
+      desc:
+        transaction.status === 'Success'
+          ? 'Funds confirmed and settled'
+          : 'Awaiting settlement reconciliation',
+      date:
+        transaction.status === 'Success' || transaction.status === 'Refunded'
+          ? displayDate
+          : 'Pending',
+      completed: transaction.status === 'Success' || transaction.status === 'Refunded',
+    },
+    {
+      label: transaction.status === 'Refunded' ? 'Refund Disbursed' : 'Receipt Generated',
+      desc:
+        transaction.status === 'Refunded'
+          ? `Refund of ₹${(transaction.refundAmount || transaction.amount).toLocaleString('en-IN')} completed`
+          : 'Electronic receipt available',
+      date:
+        transaction.status === 'Success' || transaction.status === 'Refunded'
+          ? displayDate
+          : 'Pending',
+      completed: transaction.status === 'Success' || transaction.status === 'Refunded',
+    },
+  ];
+
   return (
     <div className="space-y-6 pb-12">
-      {/* Breadcrumb Navigation & Top Action Card */}
-      <div className="card-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-2 text-xs">
+      {/* Unboxed Page Header */}
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex items-start gap-3">
           <Link
             href="/admin/transactions"
-            className="text-xs font-bold text-slate-700 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+            className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#e5e7eb] bg-white text-[#4b5563] hover:bg-[#f9fafb] hover:text-[#111827] transition-colors"
+            title="Back to Transactions"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-slate-500" /> Back
+            <ArrowLeft className="h-4 w-4" />
           </Link>
-          {/* <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-          <span className="font-mono font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded text-[11px]">
-            {transaction.transactionId}
-          </span> */}
+          <div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-lg font-medium tracking-tight text-[#111827]">
+                Transaction #{transaction.transactionId}
+              </h1>
+              <span
+                className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${getStatusBadgeClasses(
+                  transaction.status
+                )}`}
+              >
+                {transaction.status}
+              </span>
+            </div>
+            <p className="mt-0.5 text-xs text-[#6b7280]">
+              {transaction.serviceType} · {transaction.method || 'Online'} · {displayDate}
+            </p>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* Quick Refresh Button */}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => handleCopy(transaction.transactionId)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#e5e7eb] bg-white px-3 py-2 text-xs font-medium text-[#374151] hover:bg-[#f9fafb] transition-colors cursor-pointer"
+          >
+            {copiedId ? (
+              <Check className="w-3.5 h-3.5 text-[#10b981]" />
+            ) : (
+              <Copy className="w-3.5 h-3.5 text-[#6b7280]" />
+            )}
+            <span>{copiedId ? 'Copied' : 'Copy ID'}</span>
+          </button>
+
           <button
             type="button"
             onClick={() => transactionId && loadData(transactionId)}
             disabled={isDetailLoading}
-            className="px-3 py-1.5 text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="inline-flex h-8.5 w-8.5 items-center justify-center rounded-lg border border-[#e5e7eb] bg-white text-[#4b5563] hover:bg-[#f9fafb] transition-colors cursor-pointer disabled:opacity-50"
             title="Refresh Details"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isDetailLoading ? 'animate-spin text-primary' : ''}`} />
-            <span className="hidden sm:inline">Refresh</span>
+            <RefreshCw className={`w-3.5 h-3.5 ${isDetailLoading ? 'animate-spin text-[#023526]' : ''}`} />
           </button>
 
-          {/* Print / Export Receipt */}
           <button
             type="button"
             onClick={() => window.print()}
-            className="px-3 py-1.5 text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
-            title="Print Receipt"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#e5e7eb] bg-white px-3 py-2 text-xs font-medium text-[#374151] hover:bg-[#f9fafb] transition-colors cursor-pointer"
           >
-            <FileText className="w-3.5 h-3.5 text-slate-500" />
+            <FileText className="w-3.5 h-3.5 text-[#6b7280]" />
             <span className="hidden sm:inline">Print Receipt</span>
           </button>
 
-          {/* Status Quick Changer Dropdown */}
-          <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-lg px-2 py-1 shadow-2xs">
-            <span className="text-[11px] font-semibold text-slate-500 ml-1">Status:</span>
+          <div className="flex items-center gap-1.5 rounded-lg border border-[#e5e7eb] bg-white px-2.5 py-1.5">
+            <span className="text-xs text-[#6b7280]">Status:</span>
             <select
               value={transaction.status}
               disabled={isUpdating}
@@ -325,7 +347,7 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
                   handleStatusChange(newStatus);
                 }
               }}
-              className="text-xs bg-transparent font-bold text-slate-800 focus:outline-none cursor-pointer py-0.5"
+              className="text-xs bg-transparent font-medium text-[#111827] focus:outline-none cursor-pointer"
             >
               <option value="Success">Success</option>
               <option value="Pending">Pending</option>
@@ -336,59 +358,16 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
         </div>
       </div>
 
-      {/* Main Highlights Hero Banner */}
-      <div className="p-6 bg-primary rounded-md text-white shadow-xs relative overflow-hidden">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-[1]">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] font-bold text-white/80 uppercase tracking-wider block">
-                Payment Transaction Overview
-              </span>
-              <span className="text-white/40">•</span>
+      {/* Main 3-Column Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left 2 Columns */}
+        <div className="lg:col-span-2 space-y-6">
+          {/* Payment Summary & Revenue Split Card */}
+          <div className="card-white">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#e5e7eb] bg-white rounded-t-xl">
+              <h2 className="text-base font-semibold text-[#111827]">Payment Summary</h2>
               <span
-                className={`text-[10.5px] font-bold px-2 py-0.5 rounded border ${getStatusBadge(
-                  transaction.status
-                )}`}
-              >
-                {transaction.status}
-              </span>
-            </div>
-
-            <h2 className="text-3xl font-black text-white tracking-tight flex items-center gap-3">
-              ₹{totalAmount.toLocaleString('en-IN')}
-              <span className="text-xs font-bold text-emerald-900 bg-emerald-300 px-2.5 py-0.5 rounded-full">
-                {transaction.status === 'Success' ? 'Fully Paid' : transaction.status}
-              </span>
-            </h2>
-          </div>
-
-          <div className="flex flex-col items-start md:items-end gap-2">
-            <button
-              onClick={() => handleCopy(transaction.transactionId)}
-              className="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white font-bold text-xs rounded-lg border border-white/20 transition-all flex items-center gap-1.5 cursor-pointer backdrop-blur-xs"
-            >
-              {copiedId ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copiedId ? 'Copied ID' : 'Copy Transaction ID'}</span>
-            </button>
-            <p className="text-xs text-white/80 font-medium md:text-right">
-              Processed via {transaction.method || 'Online Gateway'} • {displayDate}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Grid: Details & Breakdown */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Left Column (2/3): Core Details & Context */}
-        <div className="md:col-span-2 space-y-6">
-          {/* Transaction Metadata Card */}
-          <div className="card-white p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-              <h3 className="font-bold text-slate-800 text-[11px] uppercase tracking-wider flex items-center gap-2">
-                <Receipt className="w-3.5 h-3.5 text-primary" /> Transaction Metadata & Context
-              </h3>
-              <span
-                className={`text-[10.5px] font-bold px-2.5 py-0.5 rounded-full border ${getServiceBadgeStyle(
+                className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${getServiceBadgeClasses(
                   transaction.serviceType
                 )}`}
               >
@@ -396,141 +375,209 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
               </span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
-              <div className='space-y-2'>
-                <span className="text-slate-600 text-[9.5px] font-bold uppercase tracking-wider block">Reference ID :</span>
-                <span className="font-mono font-bold text-slate-900 text-[13px] flex items-center gap-1 mt-1">
+            {/* 4-column summary strip */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#e5e7eb] border-b border-[#e5e7eb]">
+              <div className="px-5 py-3.5">
+                <p className="text-xs text-[#6b7280]">Reference ID</p>
+                <p className="mt-1 text-sm font-semibold text-[#111827] truncate" title={transaction.transactionId}>
                   {transaction.transactionId}
-                </span>
+                </p>
               </div>
-
-              <div className='space-y-2'>
-                <span className="text-slate-600 text-[9.5px] font-bold uppercase tracking-wider block">Service Category :</span>
-                <span className="font-bold text-slate-900 text-[13px] block mt-1">{transaction.serviceType}</span>
+              <div className="px-5 py-3.5">
+                <p className="text-xs text-[#6b7280]">Payment Method</p>
+                <p className="mt-1 text-sm font-semibold text-[#111827]">
+                  {transaction.method || 'UPI'}
+                </p>
               </div>
-
-              <div className='space-y-2'>
-                <span className="text-slate-600 text-[9.5px] font-bold uppercase tracking-wider block">Payment Method :</span>
-                <span className="font-bold text-slate-900 text-[13px] block mt-1">{transaction.method || 'UPI'}</span>
-              </div>
-
-              <div className='space-y-2'>
-                <span className="text-slate-600 text-[9.5px] font-bold uppercase tracking-wider block">Booking Reference :</span>
-                <span className="font-mono font-bold text-slate-900 text-[13px] block mt-1">
-                  {transaction.bookingId || 'N/A'}
-                </span>
-              </div>
-
-              <div>
-                <span className="text-slate-600 text-[9.5px] font-bold uppercase tracking-wider block">Timestamp :</span>
-                <span className="font-semibold text-slate-900 text-[13px] block mt-1">{displayDate}</span>
-              </div>
-
-              <div>
-                <span className="text-slate-600 text-[9.5px] font-bold uppercase tracking-wider block">Settlement Status :</span>
-                <span
-                  className={`font-bold text-[13px] block mt-1 ${transaction.status === 'Success'
-                    ? 'text-emerald-700'
-                    : transaction.status === 'Pending'
-                      ? 'text-amber-700'
-                      : 'text-rose-700'
-                    }`}
+              <div className="relative group px-5 py-3.5">
+                <p className="text-xs text-[#6b7280]">Booking Ref</p>
+                <p
+                  className="mt-1 text-sm font-semibold text-[#111827] truncate cursor-default"
+                  title={transaction.bookingId || undefined}
                 >
-                  {transaction.status === 'Success' ? 'Settled to Account' : `${transaction.status} Record`}
+                  {transaction.bookingId || 'N/A'}
+                </p>
+                {transaction.bookingId && (
+                  <div className="pointer-events-none invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-opacity duration-150 absolute left-5 bottom-full mb-2 z-30 whitespace-nowrap rounded-lg bg-[#111827] px-2.5 py-1.5 text-xs font-medium text-white shadow-lg">
+                    {transaction.bookingId}
+                    <span className="absolute left-4 top-full -mt-1 h-2 w-2 rotate-45 bg-[#111827]" />
+                  </div>
+                )}
+              </div>
+              <div className="px-5 py-3.5">
+                <p className="text-xs text-[#6b7280]">Settlement</p>
+                <p
+                  className={`mt-1 text-sm font-semibold ${
+                    transaction.status === 'Success'
+                      ? 'text-[#059669]'
+                      : transaction.status === 'Pending'
+                        ? 'text-[#d97706]'
+                        : transaction.status === 'Refunded'
+                          ? 'text-[#7c3aed]'
+                          : 'text-[#dc2626]'
+                  }`}
+                >
+                  {transaction.status === 'Success' ? 'Settled' : transaction.status}
+                </p>
+              </div>
+            </div>
+
+            {/* Highlighted Total Bar */}
+            <div className="mx-5 my-4 rounded-xl bg-[#023526] px-4 py-3.5 flex items-center justify-between text-white">
+              <div>
+                <p className="text-xs text-white/75">Gross Customer Paid</p>
+                <p className="text-[11px] text-white/60">
+                  {displayDate} · {transaction.method || 'Online Gateway'}
+                </p>
+              </div>
+              <span className="text-xl font-semibold">
+                ₹{totalAmount.toLocaleString('en-IN')}
+              </span>
+            </div>
+
+            {/* Split Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 px-5 pb-4">
+              <div className="rounded-xl bg-[#10b981]/10 px-4 py-3 flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-medium text-[#065f46]">Driver / Provider Payout</p>
+                  <p className="text-[11px] text-[#047857]/80">{payoutRatio}% share</p>
+                </div>
+                <span className="text-base font-semibold text-[#065f46]">
+                  ₹{payoutAmount.toLocaleString('en-IN')}
+                </span>
+              </div>
+              <div className="rounded-xl bg-[#f3f4f6] px-4 py-3 flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-medium text-[#374151]">Platform Commission</p>
+                  <p className="text-[11px] text-[#6b7280]">{commissionRatio}% retained</p>
+                </div>
+                <span className="text-base font-semibold text-[#111827]">
+                  ₹{commissionAmount.toLocaleString('en-IN')}
                 </span>
               </div>
             </div>
+
+            {/* Slim split ratio bar + optional refund row */}
+            <div className="px-5 pb-5 space-y-3">
+              <div className="w-full h-2 bg-[#f3f4f6] rounded-full overflow-hidden flex">
+                <div
+                  style={{ width: `${payoutRatio}%` }}
+                  className="bg-[#10b981] h-full"
+                  title={`Payout: ${payoutRatio}%`}
+                />
+                <div
+                  style={{ width: `${commissionRatio}%` }}
+                  className="bg-[#023526] h-full"
+                  title={`Commission: ${commissionRatio}%`}
+                />
+              </div>
+
+              {transaction.refundAmount > 0 && (
+                <div className="flex justify-between items-center pt-2 border-t border-[#f3f4f6] text-sm">
+                  <span className="text-[#dc2626] font-medium">Refund Disbursed</span>
+                  <span className="font-semibold text-[#dc2626]">
+                    -₹{transaction.refundAmount.toLocaleString('en-IN')}
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
 
-          {/* Payer / Account Details Card */}
-          <div className="card-white p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-              <h3 className="font-bold text-slate-800 text-[11px] uppercase tracking-wider flex items-center gap-2">
-                <User className="w-3.5 h-3.5 text-primary" /> Payer / Account Information
-              </h3>
+          {/* Payer / Account Card */}
+          <div className="card-white overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#e5e7eb] bg-white">
+              <h2 className="text-base font-semibold text-[#111827]">Payer / Account</h2>
               {relatedCustomer?.id && (
                 <Link
                   href={`/admin/customers/${relatedCustomer.id}`}
-                  className="text-xs font-bold text-primary hover:underline flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-medium text-[#023526] hover:underline inline-flex items-center gap-1"
                 >
-                  View Customer Profile <ExternalLink className="w-3 h-3" />
+                  <span>Customer Profile</span>
+                  <ExternalLink className="w-3 h-3" />
                 </Link>
               )}
             </div>
 
-            <div className="flex items-start gap-4 text-xs">
-              <div className="w-12 h-12 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 font-bold text-base shrink-0 overflow-hidden">
-                {relatedCustomer?.avatar ? (
-                  <img src={relatedCustomer.avatar} alt="Payer" className="w-full h-full object-cover" />
-                ) : (
-                  transaction.customerOrDriverName.charAt(0).toUpperCase()
-                )}
-              </div>
-
-              <div className="flex-1 space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h4 className="font-bold text-slate-900 text-sm">{transaction.customerOrDriverName}</h4>
-                  <span className="text-[10.5px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full">
-                    Account Payer
-                  </span>
+            <div className="p-5 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <SmartAvatar
+                  name={transaction.customerOrDriverName}
+                  src={relatedCustomer?.avatar}
+                  gradient="sky"
+                  size="md"
+                  className="h-11 w-11"
+                />
+                <div className="min-w-0 space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-sm font-semibold text-[#111827] truncate">
+                      {transaction.customerOrDriverName}
+                    </p>
+                    <span className="inline-flex items-center rounded-full bg-[#f3f4f6] px-2 py-0.5 text-[11px] font-medium text-[#4b5563]">
+                      Account Payer
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#6b7280]">
+                    {relatedCustomer?.phone && (
+                      <a
+                        href={`tel:${relatedCustomer.phone}`}
+                        className="hover:text-[#023526] inline-flex items-center gap-1"
+                      >
+                        <Phone className="w-3.5 h-3.5 text-[#9ca3af]" />
+                        <span>{relatedCustomer.phone}</span>
+                      </a>
+                    )}
+                    {relatedCustomer?.email && (
+                      <a
+                        href={`mailto:${relatedCustomer.email}`}
+                        className="hover:text-[#023526] inline-flex items-center gap-1"
+                      >
+                        <Mail className="w-3.5 h-3.5 text-[#9ca3af]" />
+                        <span>{relatedCustomer.email}</span>
+                      </a>
+                    )}
+                  </div>
                 </div>
-
-                {relatedCustomer?.phone && (
-                  <a
-                    href={`tel:${relatedCustomer.phone}`}
-                    className="text-slate-800 hover:text-emerald-700 hover:underline font-semibold flex items-center gap-1.5 w-fit transition-colors"
-                  >
-                    <Phone className="w-3.5 h-3.5 text-slate-500" /> {relatedCustomer.phone}
-                  </a>
-                )}
-
-                {relatedCustomer?.email && (
-                  <a
-                    href={`mailto:${relatedCustomer.email}`}
-                    className="text-slate-800 hover:text-emerald-700 hover:underline font-semibold flex items-center gap-1.5 w-fit transition-colors"
-                  >
-                    <Mail className="w-3.5 h-3.5 text-slate-500" /> {relatedCustomer.email}
-                  </a>
-                )}
               </div>
             </div>
           </div>
 
-          {/* Linked Driver Account Card (if present) */}
+          {/* Linked Driver Card (if present) */}
           {transaction.driver && (
-            <div className="card-white p-5 space-y-3">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                <h3 className="font-bold text-slate-800 text-[11px] uppercase tracking-wider flex items-center gap-2">
-                  <Car className="w-3.5 h-3.5 text-primary" /> Assigned Driver Partner
-                </h3>
+            <div className="card-white overflow-hidden">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-[#e5e7eb] bg-white">
+                <h2 className="text-base font-semibold text-[#111827]">Assigned Driver Partner</h2>
                 {transaction.driver.id && (
                   <Link
                     href={`/admin/drivers/${transaction.driver.id}`}
-                    className="text-xs font-bold text-primary hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-medium text-[#023526] hover:underline inline-flex items-center gap-1"
                   >
-                    View Driver Profile <ExternalLink className="w-3 h-3" />
+                    <span>Driver Profile</span>
+                    <ExternalLink className="w-3 h-3" />
                   </Link>
                 )}
               </div>
 
-              <div className="flex items-center gap-3.5 text-xs">
-                <div className="w-10 h-10 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 font-bold shrink-0 overflow-hidden">
-                  {transaction.driver.avatar ? (
-                    <img src={transaction.driver.avatar} alt="Driver" className="w-full h-full object-cover" />
-                  ) : (
-                    transaction.driver.name.charAt(0).toUpperCase()
-                  )}
-                </div>
-                <div>
-                  <h4 className="font-bold text-slate-900 text-sm">{transaction.driver.name}</h4>
-                  <div className="flex items-center gap-2 text-slate-700 text-xs mt-0.5">
-                    <span className="font-mono font-semibold text-slate-600">{transaction.driver.driverId}</span>
+              <div className="p-5 flex items-center gap-3.5">
+                <SmartAvatar
+                  name={transaction.driver.name}
+                  src={transaction.driver.avatar}
+                  gradient="emerald"
+                  size="md"
+                  fallback="D"
+                  className="h-11 w-11"
+                />
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-[#111827] truncate">
+                    {transaction.driver.name}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#6b7280] mt-0.5">
+                    <span>{transaction.driver.driverId}</span>
                     {transaction.driver.phone && (
                       <>
-                        <span className="text-slate-400">•</span>
+                        <span>·</span>
                         <a
                           href={`tel:${transaction.driver.phone}`}
-                          className="font-semibold text-slate-800 hover:text-emerald-700 hover:underline transition-colors"
+                          className="hover:text-[#023526]"
                         >
                           {transaction.driver.phone}
                         </a>
@@ -542,192 +589,96 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
             </div>
           )}
 
-          {/* Linked Booking Context Card (if present) */}
+          {/* Linked Booking Card (if present) */}
           {relatedBooking && (
-            <div className="card-white p-5 space-y-3">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                <h3 className="font-bold text-slate-800 text-[11px] uppercase tracking-wider flex items-center gap-2">
-                  <CalendarCheck className="w-3.5 h-3.5 text-emerald-600" /> Linked Booking Details
-                </h3>
+            <div className="card-white overflow-hidden">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-[#e5e7eb] bg-white">
+                <h2 className="text-base font-semibold text-[#111827]">Linked Booking</h2>
                 {relatedBooking.id && (
                   <Link
                     href={`/admin/driver-bookings/${relatedBooking.id}`}
-                    className="text-xs font-bold text-primary hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-medium text-[#023526] hover:underline inline-flex items-center gap-1"
                   >
-                    View Booking Record <ExternalLink className="w-3 h-3" />
+                    <span>View Booking</span>
+                    <ExternalLink className="w-3 h-3" />
                   </Link>
                 )}
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
-                <div>
-                  <span className="text-slate-600 text-[10.5px] font-bold uppercase tracking-wider block">Booking ID</span>
-                  <span className="font-mono font-bold text-slate-900 text-[13px] mt-1 block">
+              <div className="grid grid-cols-2 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#e5e7eb]">
+                <div className="px-5 py-3.5">
+                  <p className="text-xs text-[#6b7280]">Booking ID</p>
+                  <p className="mt-1 text-sm font-semibold text-[#111827]">
                     {relatedBooking.bookingNumber}
-                  </span>
+                  </p>
                 </div>
-                <div>
-                  <span className="text-slate-600 text-[10.5px] font-bold uppercase tracking-wider block">Trip Type</span>
-                  <span className="font-bold text-slate-900 text-[13px] mt-1 block">
+                <div className="px-5 py-3.5">
+                  <p className="text-xs text-[#6b7280]">Trip Type</p>
+                  <p className="mt-1 text-sm font-semibold text-[#111827]">
                     {(relatedBooking as any).tripType || (relatedBooking as any).bookingType || 'Local'}
-                  </span>
+                  </p>
                 </div>
-                <div>
-                  <span className="text-slate-600 text-[10.5px] font-bold uppercase tracking-wider block">Booking Status</span>
-                  <span className="font-bold text-emerald-700 text-[13px] mt-1 block">{relatedBooking.status || 'Completed'}</span>
+                <div className="px-5 py-3.5">
+                  <p className="text-xs text-[#6b7280]">Booking Status</p>
+                  <p className="mt-1 text-sm font-semibold text-[#059669]">
+                    {relatedBooking.status || 'Completed'}
+                  </p>
                 </div>
-                {relatedBooking.pickupLocation && (
-                  <div className="col-span-2 sm:col-span-3">
-                    <span className="text-slate-600 text-[10.5px] font-bold uppercase tracking-wider block">Route</span>
-                    <span className="font-semibold text-slate-900 text-xs mt-1 block truncate">
-                      {relatedBooking.pickupLocation}{' '}
-                      {(relatedBooking as any).dropLocation || (relatedBooking as any).destinationLocation
-                        ? `➔ ${(relatedBooking as any).dropLocation || (relatedBooking as any).destinationLocation}`
-                        : ''}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Gateway Verification & Audit Trail Card */}
-          {/* <div className="card-white p-5 space-y-4">
-            <h3 className="font-bold text-slate-900 text-sm border-b border-slate-100 pb-3 flex items-center gap-2">
-              <ShieldCheck className="w-4.5 h-4.5 text-emerald-600" /> Gateway Audit & Verification Logs
-            </h3>
-
-            <div className="space-y-3 text-xs">
-              {auditTimeline.map((step, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100"
-                >
-                  <div className="flex items-center gap-3">
-                    <CheckCircle2
-                      className={`w-4 h-4 shrink-0 ${
-                        step.completed ? 'text-emerald-600' : 'text-slate-300'
-                      }`}
-                    />
-                    <div>
-                      <span className={`font-bold block ${step.completed ? 'text-slate-800' : 'text-slate-400'}`}>
-                        {step.label}
-                      </span>
-                      <span className="text-[10.5px] text-slate-400">{step.desc}</span>
-                    </div>
-                  </div>
-                  <span className="text-[11px] font-mono text-slate-500 shrink-0">{step.date}</span>
-                </div>
-              ))}
-            </div>
-          </div> */}
-        </div>
-
-        {/* Right Column (1/3): Financial Breakdown & Actions */}
-        <div className="space-y-6">
-          {/* Revenue Breakdown Card */}
-          <div className="card-white p-5 space-y-4">
-            <h3 className="font-bold text-slate-800 text-[11px] uppercase tracking-wider border-b border-slate-100 pb-2.5 flex items-center gap-2">
-              <DollarSign className="w-3.5 h-3.5 text-primary" /> Revenue & Payout Split
-            </h3>
-
-            <div className="space-y-3 text-xs">
-              <div className="flex justify-between items-center">
-                <span className="text-slate-600 font-semibold">Gross Customer Paid:</span>
-                <span className="font-bold text-slate-900 text-[13px]">₹{totalAmount.toLocaleString('en-IN')}</span>
               </div>
 
-              <div className="flex justify-between items-center text-emerald-700">
-                <span className="flex items-center gap-1.5 font-semibold">
-                  <span>Driver / Provider Payout:</span>
-                  <span className="text-[10.5px] bg-emerald-50 text-emerald-800 border border-emerald-200 px-1.5 py-0.5 rounded font-bold">
-                    {payoutRatio}%
+              {relatedBooking.pickupLocation && (
+                <div className="px-5 py-3.5 border-t border-[#e5e7eb] text-xs text-[#4b5563]">
+                  <span className="text-[#6b7280] mr-1.5">Route:</span>
+                  <span className="font-medium text-[#111827]">
+                    {relatedBooking.pickupLocation}
+                    {(relatedBooking as any).dropLocation || (relatedBooking as any).destinationLocation
+                      ? ` → ${(relatedBooking as any).dropLocation || (relatedBooking as any).destinationLocation}`
+                      : ''}
                   </span>
-                </span>
-                <span className="font-bold text-[13px]">₹{payoutAmount.toLocaleString('en-IN')}</span>
-              </div>
-
-              <div className="flex justify-between items-center text-indigo-700">
-                <span className="flex items-center gap-1.5 font-semibold">
-                  <span>Platform Commission:</span>
-                  <span className="text-[10.5px] bg-indigo-50 text-indigo-800 border border-indigo-200 px-1.5 py-0.5 rounded font-bold">
-                    {commissionRatio}%
-                  </span>
-                </span>
-                <span className="font-bold text-[13px]">₹{commissionAmount.toLocaleString('en-IN')}</span>
-              </div>
-
-              {transaction.refundAmount > 0 && (
-                <div className="flex justify-between items-center text-rose-700 font-bold border-t border-slate-100 pt-2.5">
-                  <span>Refund Disbursed:</span>
-                  <span className="text-[13px]">-₹{transaction.refundAmount.toLocaleString('en-IN')}</span>
                 </div>
               )}
+            </div>
+          )}
+        </div>
 
-              {/* Visual Split Ratio Progress Bar */}
-              <div className="pt-2">
-                <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden flex">
-                  <div
-                    style={{ width: `${payoutRatio}%` }}
-                    className="bg-emerald-500 h-full"
-                    title={`Payout: ${payoutRatio}%`}
-                  />
-                  <div
-                    style={{ width: `${commissionRatio}%` }}
-                    className="bg-indigo-600 h-full"
-                    title={`Commission: ${commissionRatio}%`}
-                  />
-                </div>
-                <div className="flex justify-between text-[11px] mt-1.5 font-bold">
-                  <span className="text-emerald-700">Payout ({payoutRatio}%)</span>
-                  <span className="text-indigo-700">Commission ({commissionRatio}%)</span>
-                </div>
+        {/* Right Sidebar */}
+        <div className="space-y-6">
+          {/* Gateway Channel Card */}
+          <div className="card-white overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#e5e7eb] bg-white">
+              <h2 className="text-base font-semibold text-[#111827]">Gateway Channel</h2>
+            </div>
+            <div className="divide-y divide-[#f3f4f6] text-sm">
+              <div className="px-5 py-3 flex justify-between items-center">
+                <span className="text-[#6b7280]">Payment Gateway</span>
+                <span className="font-medium text-[#111827]">Razorpay / Bank API</span>
               </div>
-
-              <div className="border-t border-slate-200 pt-3 flex justify-between items-center text-xs sm:text-sm font-bold text-slate-900">
-                <span>Net Platform Retained:</span>
-                <span className="text-primary font-bold">₹{commissionAmount.toLocaleString('en-IN')}</span>
+              <div className="px-5 py-3 flex justify-between items-center">
+                <span className="text-[#6b7280]">Method Type</span>
+                <span className="font-medium text-[#111827]">{transaction.method || 'Online'}</span>
+              </div>
+              <div className="px-5 py-3 flex justify-between items-center">
+                <span className="text-[#6b7280]">Currency</span>
+                <span className="font-medium text-[#111827]">INR (₹)</span>
               </div>
             </div>
           </div>
 
-          {/* Payment Method Details Card */}
-          <div className="card-white p-5 space-y-3">
-            <h3 className="font-bold text-slate-800 text-[11px] uppercase tracking-wider border-b border-slate-100 pb-2.5 flex items-center gap-2">
-              <CreditCard className="w-3.5 h-3.5 text-primary" /> Gateway Channel
-            </h3>
-
-            <div className="divide-y divide-slate-100 text-xs">
-              <div className="py-2 first:pt-0 flex justify-between items-center">
-                <span className="text-slate-600 font-semibold">Payment Gateway:</span>
-                <span className="font-bold text-slate-900">Razorpay / Bank API</span>
-              </div>
-              <div className="py-2 flex justify-between items-center">
-                <span className="text-slate-600 font-semibold">Method Type:</span>
-                <span className="font-bold text-slate-900">{transaction.method || 'Online'}</span>
-              </div>
-              <div className="py-2 last:pb-0 flex justify-between items-center">
-                <span className="text-slate-600 font-semibold">Currency:</span>
-                <span className="font-bold text-slate-900">INR (₹)</span>
-              </div>
+          {/* Administrative Controls Card */}
+          <div className="card-white overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#e5e7eb] bg-white">
+              <h2 className="text-base font-semibold text-[#111827]">Administrative Controls</h2>
             </div>
-          </div>
-
-          {/* Administrative Actions Quick Card */}
-          <div className="card-white p-5 space-y-3">
-            <h3 className="font-bold text-slate-800 text-[11px] uppercase tracking-wider border-b border-slate-100 pb-2.5 flex items-center gap-2">
-              <RotateCcw className="w-3.5 h-3.5 text-primary" /> Administrative Controls
-            </h3>
-
-            <div className="space-y-2">
+            <div className="p-4 space-y-2">
               {transaction.status !== 'Success' && (
                 <button
                   type="button"
                   disabled={isUpdating}
                   onClick={() => handleStatusChange('Success')}
-                  className="w-full py-2 px-3 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-2xs active:scale-[0.98]"
+                  className="w-full py-2 px-3 text-sm font-medium text-white bg-[#023526] hover:bg-[#034834] rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
-                  <CheckCircle2 className="w-3.5 h-3.5" /> Mark as Verified Success
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Mark as Verified Success</span>
                 </button>
               )}
 
@@ -739,9 +690,10 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
                     setRefundAmountInput(String(transaction.amount));
                     setShowRefundModal(true);
                   }}
-                  className="w-full py-2 px-3 text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-2xs active:scale-[0.98]"
+                  className="w-full py-2 px-3 text-sm font-medium text-[#7c3aed] bg-[#8b5cf6]/10 hover:bg-[#8b5cf6]/20 rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" /> Process Full Refund
+                  <RotateCcw className="w-4 h-4" />
+                  <span>Process Full Refund</span>
                 </button>
               )}
 
@@ -750,11 +702,42 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
                   type="button"
                   disabled={isUpdating}
                   onClick={() => handleStatusChange('Failed')}
-                  className="w-full py-2 px-3 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-2xs active:scale-[0.98]"
+                  className="w-full py-2 px-3 text-sm font-medium text-[#dc2626] bg-[#ef4444]/10 hover:bg-[#ef4444]/20 rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
-                  <AlertCircle className="w-3.5 h-3.5" /> Mark as Failed
+                  <AlertCircle className="w-4 h-4" />
+                  <span>Mark as Failed</span>
                 </button>
               )}
+            </div>
+          </div>
+
+          {/* Audit Timeline Card */}
+          <div className="card-white overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#e5e7eb] bg-white">
+              <h2 className="text-base font-semibold text-[#111827]">Audit Timeline</h2>
+              <Clock className="w-4 h-4 text-[#9ca3af]" />
+            </div>
+            <div className="p-5">
+              <ol className="relative space-y-4 border-l border-[#e5e7eb] pl-5">
+                {auditTimeline.map((step, idx) => (
+                  <li key={idx} className="relative">
+                    <span
+                      className={`absolute -left-[25px] top-1 h-2.5 w-2.5 rounded-full ring-4 ring-white ${
+                        step.completed ? 'bg-[#023526]' : 'bg-[#d1d5db]'
+                      }`}
+                    />
+                    <p
+                      className={`text-sm leading-none ${
+                        step.completed ? 'font-medium text-[#111827]' : 'text-[#9ca3af]'
+                      }`}
+                    >
+                      {step.label}
+                    </p>
+                    <p className="mt-1 text-xs text-[#6b7280]">{step.date}</p>
+                    <p className="mt-0.5 text-xs text-[#9ca3af]">{step.desc}</p>
+                  </li>
+                ))}
+              </ol>
             </div>
           </div>
         </div>
@@ -762,57 +745,59 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
 
       {/* Refund Confirmation Modal */}
       {showRefundModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden transition-all animate-scaleUp">
-            {/* Modal Header */}
-            <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <div
+          onClick={() => !isUpdating && setShowRefundModal(false)}
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-2xl shadow-xl border border-[#e5e7eb] max-w-md w-full overflow-hidden"
+          >
+            <div className="px-5 py-4 border-b border-[#e5e7eb] flex items-center justify-between bg-white">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
-                  <RotateCcw className="w-5 h-5" />
+                <div className="w-9 h-9 rounded-lg bg-[#8b5cf6]/10 text-[#7c3aed] flex items-center justify-center shrink-0">
+                  <RotateCcw className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900">Confirm Transaction Refund</h3>
-                  <p className="text-[11px] text-slate-500 font-mono font-medium">
-                    {transaction.transactionId}
-                  </p>
+                  <h3 className="text-sm font-semibold text-[#111827]">Confirm Transaction Refund</h3>
+                  <p className="text-xs text-[#6b7280]">{transaction.transactionId}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => !isUpdating && setShowRefundModal(false)}
-                className="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-[#9ca3af] hover:text-[#374151] hover:bg-[#f3f4f6] transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Modal Body */}
-            <div className="p-5 space-y-4 text-xs">
-              {/* Transaction Highlight */}
-              <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-100 space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="text-slate-500">Payer / Customer:</span>
-                  <span className="font-bold text-slate-900">{transaction.customerOrDriverName}</span>
+            <div className="p-5 space-y-4 text-sm">
+              <div className="rounded-xl bg-[#f3f4f6]/70 p-3.5 space-y-2 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-[#6b7280]">Payer / Customer</span>
+                  <span className="font-medium text-[#111827]">
+                    {transaction.customerOrDriverName}
+                  </span>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-slate-500">Original Paid Amount:</span>
-                  <span className="font-bold text-slate-900">
+                <div className="flex justify-between">
+                  <span className="text-[#6b7280]">Original Paid Amount</span>
+                  <span className="font-medium text-[#111827]">
                     ₹{totalAmount.toLocaleString('en-IN')}
                   </span>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-slate-500">Payment Gateway / Method:</span>
-                  <span className="font-semibold text-slate-800">{transaction.method || 'Online'}</span>
+                <div className="flex justify-between">
+                  <span className="text-[#6b7280]">Payment Method</span>
+                  <span className="font-medium text-[#111827]">{transaction.method || 'Online'}</span>
                 </div>
               </div>
 
-              {/* Refund Amount Input */}
               <div className="space-y-1.5">
-                <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                <label className="block text-xs font-medium text-[#374151]">
                   Refund Amount (₹)
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6b7280] text-sm">
                     ₹
                   </span>
                   <input
@@ -821,31 +806,30 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
                     min={1}
                     value={refundAmountInput}
                     onChange={(e) => setRefundAmountInput(e.target.value)}
-                    className="w-full pl-8 pr-3 py-2 border border-slate-200 rounded-lg text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent transition-all"
+                    className="w-full pl-8 pr-3 py-2 border border-[#e5e7eb] rounded-lg text-sm text-[#111827] focus:outline-none focus:border-[#023526]"
                     placeholder={String(totalAmount)}
                   />
                 </div>
-                <div className="flex justify-between text-[10.5px] text-slate-400 pt-0.5">
-                  <span>Max Refundable: ₹{totalAmount.toLocaleString('en-IN')}</span>
+                <div className="flex justify-between text-xs text-[#6b7280] pt-0.5">
+                  <span>Max: ₹{totalAmount.toLocaleString('en-IN')}</span>
                   <button
                     type="button"
                     onClick={() => setRefundAmountInput(String(totalAmount))}
-                    className="text-purple-600 font-bold hover:underline cursor-pointer"
+                    className="text-[#7c3aed] font-medium hover:underline cursor-pointer"
                   >
                     Set Full Amount
                   </button>
                 </div>
               </div>
 
-              {/* Refund Reason Selection */}
               <div className="space-y-1.5">
-                <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                  Refund Reason / Notes
+                <label className="block text-xs font-medium text-[#374151]">
+                  Refund Reason
                 </label>
                 <select
                   value={refundReason}
                   onChange={(e) => setRefundReason(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-purple-600 cursor-pointer"
+                  className="w-full px-3 py-2 border border-[#e5e7eb] rounded-lg text-sm text-[#111827] bg-white focus:outline-none focus:border-[#023526] cursor-pointer"
                 >
                   <option value="Customer Request / Dispute">Customer Request / Dispute</option>
                   <option value="Booking Cancelled by Customer">Booking Cancelled by Customer</option>
@@ -856,24 +840,21 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
                 </select>
               </div>
 
-              {/* Warning Notice */}
-              <div className="p-3 bg-amber-50/70 border border-amber-200/80 rounded-xl flex items-start gap-2.5 text-[11.5px] text-amber-900">
-                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <div className="p-3 bg-[#f59e0b]/10 rounded-xl flex items-start gap-2.5 text-xs text-[#92400e]">
+                <AlertTriangle className="w-4 h-4 text-[#d97706] shrink-0 mt-0.5" />
                 <p className="leading-relaxed">
-                  Processing this refund will change the transaction status to{' '}
-                  <strong className="font-bold text-purple-900">Refunded</strong> and record a disbursement
-                  in financial accounts.
+                  Processing this refund will change the status to{' '}
+                  <strong className="font-semibold">Refunded</strong> and record a disbursement.
                 </p>
               </div>
             </div>
 
-            {/* Modal Footer Actions */}
-            <div className="p-4 bg-slate-50/70 border-t border-slate-100 flex items-center justify-end gap-2.5">
+            <div className="px-5 py-3.5 bg-white border-t border-[#e5e7eb] flex items-center justify-end gap-2">
               <button
                 type="button"
                 disabled={isUpdating}
                 onClick={() => setShowRefundModal(false)}
-                className="px-4 py-2 text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg transition-all cursor-pointer disabled:opacity-50"
+                className="px-3.5 py-2 text-sm font-medium text-[#374151] bg-white hover:bg-[#f3f4f6] border border-[#e5e7eb] rounded-lg transition-colors cursor-pointer disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -881,17 +862,17 @@ export default function TransactionDetailsView({ transactionId }: TransactionDet
                 type="button"
                 disabled={isUpdating}
                 onClick={handleConfirmRefund}
-                className="px-4 py-2 text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 rounded-lg transition-all flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-50"
+                className="px-4 py-2 text-sm font-medium text-white bg-[#7c3aed] hover:bg-[#6d28d9] rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 {isUpdating ? (
                   <>
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                    <span>Processing Refund...</span>
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <span>Processing...</span>
                   </>
                 ) : (
                   <>
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Confirm & Process Refund</span>
+                    <RotateCcw className="w-4 h-4" />
+                    <span>Confirm Refund</span>
                   </>
                 )}
               </button>

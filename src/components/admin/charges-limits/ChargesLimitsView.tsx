@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState, useEffect } from 'react';
 import { useToast } from '@/context/ToastContext';
@@ -164,26 +164,29 @@ export default function ChargesLimitsView() {
   return (
     <div className="space-y-5">
       {/* Top Action Bar */}
-      <div className="card-white flex items-center justify-between gap-3 p-3 sm:p-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-            Charges & Limits Configuration
-          </h2>
+          <h1 className="text-xl font-semibold tracking-tight text-[#111827]">
+            Charges & Limits
+          </h1>
+          <p className="mt-0.5 text-sm text-[#6b7280]">
+            Configure referral rewards, driver rejection deductions, GST rates, and job posting fee.
+          </p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={handleReset}
             disabled={isSaving}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer disabled:opacity-50"
+            className="flex h-9 items-center gap-1.5 px-3.5 text-sm font-medium text-[#374151] bg-white border border-[#e5e7eb] rounded-lg hover:bg-[#f3f4f6] hover:text-[#111827] transition-colors cursor-pointer disabled:opacity-50"
           >
-            <RefreshCw className="w-3.5 h-3.5" />
+            <RefreshCw className="w-3.5 h-3.5 text-[#6b7280]" />
             <span>Reset Defaults</span>
           </button>
           <button
             onClick={handleSave}
             disabled={isSaving}
-            className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-[#023526] rounded-lg hover:bg-[#034834] transition-all shadow-2xs cursor-pointer disabled:opacity-60"
+            className="flex h-9 items-center gap-1.5 px-4 text-sm font-medium text-white bg-[#023526] rounded-lg hover:bg-[#034834] transition-colors cursor-pointer disabled:opacity-60"
           >
             <Save className="w-3.5 h-3.5 text-[#c5a880]" />
             <span>{isSaving ? 'Saving...' : 'Save Changes'}</span>
@@ -193,26 +196,26 @@ export default function ChargesLimitsView() {
 
       {/* Card 1: Combined Refer & Earn Card (Left: User to User, Right: Driver to Driver) */}
       <div className="card-white p-5 sm:p-6 space-y-5">
-        <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-          <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-100">
+        <div className="flex items-center gap-2.5 pb-3 border-b border-[#e5e7eb]">
+          <div className="w-8 h-8 rounded-lg bg-[#10b981]/10 text-[#10b981] flex items-center justify-center shrink-0">
             <Gift className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-slate-900 tracking-tight">
+            <h3 className="text-sm font-semibold text-[#111827] leading-none">
               Refer & Earn Settings
             </h3>
           </div>
         </div>
 
         {/* 2-Column Split: Left Side = User to User, Right Side = Driver to Driver */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:divide-x lg:divide-slate-200/80">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:divide-x lg:divide-[#e5e7eb]">
           {/* Left Side: User to User Refer & Earn */}
           <div className="space-y-4 lg:pr-8">
             <div className="flex items-center justify-center gap-2 pb-1 text-center">
-              <div className="w-6 h-6 rounded-md bg-emerald-100/70 text-emerald-800 flex items-center justify-center shrink-0">
+              <div className="w-6 h-6 rounded-md bg-[#10b981]/10 text-[#10b981] flex items-center justify-center shrink-0">
                 <Users className="w-3.5 h-3.5" />
               </div>
-              <h4 className="text-xs font-semibold text-slate-800 uppercase tracking-wider">
+              <h4 className="text-xs font-semibold text-[#374151] uppercase tracking-wider">
                 User to User Refer & Earn
               </h4>
             </div>
@@ -222,7 +225,7 @@ export default function ChargesLimitsView() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 {/* User Referrer Payout */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-700 block">
+                  <label className="text-xs font-medium text-[#374151] block">
                     Referrer Payout Amount (₹)
                   </label>
                   <input
@@ -232,13 +235,13 @@ export default function ChargesLimitsView() {
                     onChange={(e) =>
                       setUserReferConfig({ ...userReferConfig, referrerReward: Number(e.target.value) })
                     }
-                    className="w-full px-3 py-2 text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-600 shadow-2xs"
+                    className="w-full h-9 px-3 text-sm font-medium text-[#111827] bg-white border border-[#e5e7eb] rounded-lg focus:outline-none focus:border-[#023526]"
                   />
                 </div>
 
                 {/* Referred Friend Bonus */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-700 block">
+                  <label className="text-xs font-medium text-[#374151] block">
                     Referred Friend Bonus (₹)
                   </label>
                   <input
@@ -248,14 +251,14 @@ export default function ChargesLimitsView() {
                     onChange={(e) =>
                       setUserReferConfig({ ...userReferConfig, refereeReward: Number(e.target.value) })
                     }
-                    className="w-full px-3 py-2 text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-600 shadow-2xs"
+                    className="w-full h-9 px-3 text-sm font-medium text-[#111827] bg-white border border-[#e5e7eb] rounded-lg focus:outline-none focus:border-[#023526]"
                   />
                 </div>
 
 
                 {/* Completed Bookings to Unlock */}
                 <div className="space-y-1.5 sm:col-span-1">
-                  <label className="text-xs font-semibold text-slate-700 block">
+                  <label className="text-xs font-medium text-[#374151] block">
                     Completed Bookings to Unlock
                   </label>
                   <input
@@ -265,7 +268,7 @@ export default function ChargesLimitsView() {
                     onChange={(e) =>
                       setUserReferConfig({ ...userReferConfig, requiredBookings: Number(e.target.value) })
                     }
-                    className="w-full px-3 py-2 text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-600 shadow-2xs"
+                    className="w-full h-9 px-3 text-sm font-medium text-[#111827] bg-white border border-[#e5e7eb] rounded-lg focus:outline-none focus:border-[#023526]"
                   />
                 </div>
               </div>
@@ -275,10 +278,10 @@ export default function ChargesLimitsView() {
           {/* Right Side: Driver to Driver Refer & Earn */}
           <div className="space-y-4 lg:pl-8">
             <div className="flex items-center justify-center gap-2 pb-1 text-center">
-              <div className="w-6 h-6 rounded-md bg-sky-100/70 text-sky-800 flex items-center justify-center shrink-0">
+              <div className="w-6 h-6 rounded-md bg-[#3b82f6]/10 text-[#3b82f6] flex items-center justify-center shrink-0">
                 <Car className="w-3.5 h-3.5" />
               </div>
-              <h4 className="text-xs font-semibold text-slate-800 uppercase tracking-wider">
+              <h4 className="text-xs font-semibold text-[#374151] uppercase tracking-wider">
                 Driver to Driver Refer & Earn
               </h4>
             </div>
@@ -288,7 +291,7 @@ export default function ChargesLimitsView() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 {/* Driver Referrer Payout */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-700 block">
+                  <label className="text-xs font-medium text-[#374151] block">
                     Driver Referrer Payout (₹)
                   </label>
                   <input
@@ -298,13 +301,13 @@ export default function ChargesLimitsView() {
                     onChange={(e) =>
                       setDriverReferConfig({ ...driverReferConfig, referrerReward: Number(e.target.value) })
                     }
-                    className="w-full px-3 py-2 text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-600 shadow-2xs"
+                    className="w-full h-9 px-3 text-sm font-medium text-[#111827] bg-white border border-[#e5e7eb] rounded-lg focus:outline-none focus:border-[#023526]"
                   />
                 </div>
 
                 {/* Referred Driver Joining Bonus */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-700 block">
+                  <label className="text-xs font-medium text-[#374151] block">
                     New Driver Joining Bonus (₹)
                   </label>
                   <input
@@ -314,13 +317,13 @@ export default function ChargesLimitsView() {
                     onChange={(e) =>
                       setDriverReferConfig({ ...driverReferConfig, refereeReward: Number(e.target.value) })
                     }
-                    className="w-full px-3 py-2 text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-600 shadow-2xs"
+                    className="w-full h-9 px-3 text-sm font-medium text-[#111827] bg-white border border-[#e5e7eb] rounded-lg focus:outline-none focus:border-[#023526]"
                   />
                 </div>
 
                 {/* Completed Trips to Unlock */}
                 <div className="space-y-1.5 sm:col-span-1">
-                  <label className="text-xs font-semibold text-slate-700 block">
+                  <label className="text-xs font-medium text-[#374151] block">
                     Completed Trips to Unlock
                   </label>
                   <input
@@ -330,7 +333,7 @@ export default function ChargesLimitsView() {
                     onChange={(e) =>
                       setDriverReferConfig({ ...driverReferConfig, requiredTrips: Number(e.target.value) })
                     }
-                    className="w-full px-3 py-2 text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-600 shadow-2xs"
+                    className="w-full h-9 px-3 text-sm font-medium text-[#111827] bg-white border border-[#e5e7eb] rounded-lg focus:outline-none focus:border-[#023526]"
                   />
                 </div>
               </div>
@@ -342,15 +345,15 @@ export default function ChargesLimitsView() {
       </div>
 
       {/* Bottom 2-Column Grid: Driver Rejection & Tax/GST */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Card 2: Driver Rejection Limit & Final Deduction Percentage */}
         <div className="card-white p-5 sm:p-6 space-y-4">
-          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-            <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0 border border-amber-100">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-[#e5e7eb]">
+            <div className="w-8 h-8 rounded-lg bg-[#f59e0b]/10 text-[#f59e0b] flex items-center justify-center shrink-0">
               <AlertTriangle className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+              <h3 className="text-sm font-semibold text-[#111827] leading-none">
                 Driver Rejection & Deductions
               </h3>
             </div>
@@ -359,7 +362,7 @@ export default function ChargesLimitsView() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
             {/* Driver Daily Rejection Limit */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 block">
+              <label className="text-xs font-medium text-[#374151] block">
                 Driver Daily Rejection Limit
               </label>
               <input
@@ -376,7 +379,7 @@ export default function ChargesLimitsView() {
 
             {/* Final Rejection Deduction Price */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 block">
+              <label className="text-xs font-medium text-[#374151] block">
                 Final Rejection Deduction (₹)
               </label>
               <input
@@ -389,7 +392,7 @@ export default function ChargesLimitsView() {
                     deductionAmount: Math.max(0, Number(e.target.value)),
                   })
                 }
-                className="w-full px-3 py-2 text-xs font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-600 shadow-2xs"
+                className="w-full h-9 px-3 text-sm font-medium text-[#111827] bg-white border border-[#e5e7eb] rounded-lg focus:outline-none focus:border-[#023526]"
               />
             </div>
           </div>
@@ -397,13 +400,13 @@ export default function ChargesLimitsView() {
 
         {/* Card 3: Tax & GST Configuration */}
         <div className="card-white p-5 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
+          <div className="flex items-center justify-between gap-2.5 pb-3 border-b border-[#e5e7eb]">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-100">
+              <div className="w-8 h-8 rounded-lg bg-[#10b981]/10 text-[#10b981] flex items-center justify-center shrink-0">
                 <Receipt className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                <h3 className="text-sm font-semibold text-[#111827] leading-none">
                   Tax & GST Settings
                 </h3>
               </div>
@@ -525,15 +528,15 @@ export default function ChargesLimitsView() {
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Card 4: Job Posting Prices */}
         <div className="card-white p-5 sm:p-6 space-y-4">
-          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-            <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0 border border-indigo-100">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-[#e5e7eb]">
+            <div className="w-8 h-8 rounded-lg bg-[#023526]/10 text-[#023526] flex items-center justify-center shrink-0">
               <Briefcase className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+              <h3 className="text-sm font-semibold text-[#111827] leading-none">
                 Job Posting Price
               </h3>
             </div>
@@ -541,7 +544,7 @@ export default function ChargesLimitsView() {
 
           <div className="max-w-xs pt-1">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 block">
+              <label className="text-xs font-medium text-[#374151] block">
                 Job Posting Amount (₹)
               </label>
               <input
@@ -553,7 +556,7 @@ export default function ChargesLimitsView() {
                     postingFee: Math.max(0, Number(e.target.value)),
                   })
                 }
-                className="w-full px-3 py-2 text-xs font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-600 shadow-2xs"
+                className="w-full h-9 px-3 text-sm font-medium text-[#111827] bg-white border border-[#e5e7eb] rounded-lg focus:outline-none focus:border-[#023526]"
               />
             </div>
           </div>

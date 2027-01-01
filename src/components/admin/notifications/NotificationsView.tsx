@@ -533,7 +533,7 @@ export default function NotificationsView() {
                             type="button"
                             onClick={(e) => handleDeleteNotification(n.id || (n._id as string), e)}
                             title="Delete Record"
-                            className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded transition-colors cursor-pointer"
+                            className="p-1.5 bg-[#ef4444]/10 text-[#dc2626] hover:bg-[#ef4444]/20 rounded-md transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>

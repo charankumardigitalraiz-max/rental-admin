@@ -94,15 +94,15 @@ export default function SubscriptionPaymentsView() {
   const getStatusBadge = (status: SubscriptionPayment['status']) => {
     switch (status) {
       case 'Successful':
-        return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+        return 'bg-[#10b981]/10 text-[#10b981]';
       case 'Pending':
-        return 'bg-amber-50 text-amber-800 border-amber-200';
+        return 'bg-[#f59e0b]/10 text-[#f59e0b]';
       case 'Failed':
-        return 'bg-rose-50 text-rose-800 border-rose-200';
+        return 'bg-[#ef4444]/10 text-[#ef4444]';
       case 'Refunded':
-        return 'bg-purple-50 text-purple-800 border-purple-200';
+        return 'bg-[#8b5cf6]/10 text-[#8b5cf6]';
       default:
-        return 'bg-slate-100 text-slate-700 border-slate-200';
+        return 'bg-[#f3f4f6] text-[#374151]';
     }
   };
 
@@ -110,11 +110,11 @@ export default function SubscriptionPaymentsView() {
     {
       key: 'transactionId',
       header: 'Transaction ID',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[140px] whitespace-nowrap',
       render: (sp) => (
         <Link
           href={`/admin/transactions/${sp.id || (sp as any)._id || sp.transactionId}`}
-          className="font-mono font-bold text-slate-900 hover:text-emerald-700 hover:underline text-[13px] inline-block whitespace-nowrap transition-colors"
+          className="font-semibold text-[#111827] hover:text-[#6366f1] transition-colors whitespace-nowrap"
         >
           {sp.transactionId}
         </Link>
@@ -122,28 +122,28 @@ export default function SubscriptionPaymentsView() {
     },
     {
       key: 'driverName',
-      header: 'Driver Name',
-      className: 'whitespace-nowrap',
+      header: 'Driver',
+      className: 'min-w-[160px] whitespace-nowrap',
       render: (sp) => {
         const profileId = sp.driverId;
         return profileId ? (
           <Link
             href={`/admin/drivers/${profileId}`}
-            className="font-bold text-slate-900 hover:text-emerald-700 hover:underline text-[13px] transition-colors"
+            className="font-medium text-[#111827] hover:text-[#6366f1] transition-colors"
           >
             {sp.driverName}
           </Link>
         ) : (
-          <span className="font-bold text-slate-900 text-[13px]">{sp.driverName}</span>
+          <span className="font-medium text-[#111827]">{sp.driverName}</span>
         );
       },
     },
     {
       key: 'planName',
-      header: 'Subscription Plan',
-      className: 'w-px whitespace-nowrap',
+      header: 'Plan',
+      className: 'min-w-[150px] whitespace-nowrap',
       render: (sp) => (
-        <span className="font-bold text-slate-800 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full text-[11px] whitespace-nowrap">
+        <span className="inline-flex items-center rounded-full bg-[#6366f1]/10 px-2.5 py-0.5 text-xs font-medium text-[#6366f1] whitespace-nowrap">
           {sp.planName}
         </span>
       ),
@@ -152,9 +152,9 @@ export default function SubscriptionPaymentsView() {
       key: 'amount',
       header: 'Amount',
       align: 'right',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[100px] whitespace-nowrap',
       render: (sp) => (
-        <span className="font-bold text-slate-900 text-[13px] whitespace-nowrap">
+        <span className="font-semibold text-[#111827] tabular-nums whitespace-nowrap">
           ₹{(sp.amount || 0).toLocaleString('en-IN')}
         </span>
       ),
@@ -162,31 +162,31 @@ export default function SubscriptionPaymentsView() {
     {
       key: 'paymentMethod',
       header: 'Method',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[100px] whitespace-nowrap',
       render: (sp) => (
-        <span className="text-slate-800 font-semibold text-xs whitespace-nowrap">
+        <span className="text-sm text-[#374151] whitespace-nowrap">
           {sp.paymentMethod || 'UPI'}
         </span>
       ),
     },
     {
       key: 'paymentDate',
-      header: 'Date & Time',
-      className: 'w-px whitespace-nowrap',
+      header: 'Date',
+      className: 'min-w-[140px] whitespace-nowrap',
       render: (sp) => (
-        <span className="text-slate-700 font-semibold text-xs whitespace-nowrap">
+        <span className="text-xs text-[#6b7280] whitespace-nowrap">
           {sp.paymentDate || '--'}
         </span>
       ),
     },
     {
       key: 'status',
-      header: 'Payment Status',
+      header: 'Status',
       align: 'center',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[115px] whitespace-nowrap',
       render: (sp) => (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${getStatusBadge(
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${getStatusBadge(
             sp.status
           )}`}
         >
@@ -196,17 +196,20 @@ export default function SubscriptionPaymentsView() {
     },
     {
       key: 'actions',
-      header: 'Action',
-      align: 'center',
-      className: 'w-px whitespace-nowrap',
+      header: 'Actions',
+      align: 'right',
+      className: 'whitespace-nowrap',
       render: (sp) => (
-        <Link
-          href={`/admin/transactions/${sp.id || (sp as any)._id || sp.transactionId}`}
-          className="p-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white rounded-md border border-indigo-200 hover:border-indigo-600 transition-all inline-flex items-center justify-center shadow-2xs active:scale-95 cursor-pointer"
-          title="View Transaction Details"
-        >
-          <Eye className="w-4 h-4" />
-        </Link>
+        <div className="flex justify-end">
+          <Link
+            href={`/admin/transactions/${sp.id || (sp as any)._id || sp.transactionId}`}
+            className="flex h-8 w-8 items-center justify-center rounded-md bg-[#023526]/10 text-[#023526] transition-colors hover:bg-[#023526]/20 cursor-pointer"
+            title="View Transaction Details"
+            aria-label="View transaction"
+          >
+            <Eye className="h-4 w-4" />
+          </Link>
+        </div>
       ),
     },
   ];
@@ -216,8 +219,8 @@ export default function SubscriptionPaymentsView() {
       label: 'Total Pass Revenue',
       value: `₹${totalPassRevenue.toLocaleString('en-IN')}`,
       icon: Award,
-      accentColor: 'emerald',
-      valueColor: 'text-slate-900',
+      accentColor: 'indigo',
+      valueColor: 'text-[#111827]',
       active: statusFilter === 'All',
       onClick: () => handleStatusFilterChange('All'),
     },
@@ -226,7 +229,7 @@ export default function SubscriptionPaymentsView() {
       value: completedCount,
       icon: CheckCircle2,
       accentColor: 'emerald',
-      valueColor: 'text-emerald-700',
+      valueColor: 'text-[#111827]',
       active: statusFilter === 'Successful',
       onClick: () => handleStatusFilterChange(statusFilter === 'Successful' ? 'All' : 'Successful'),
     },
@@ -235,7 +238,7 @@ export default function SubscriptionPaymentsView() {
       value: pendingCount,
       icon: Clock,
       accentColor: 'amber',
-      valueColor: 'text-amber-700',
+      valueColor: 'text-[#111827]',
       active: statusFilter === 'Pending',
       onClick: () => handleStatusFilterChange(statusFilter === 'Pending' ? 'All' : 'Pending'),
     },
@@ -243,8 +246,8 @@ export default function SubscriptionPaymentsView() {
       label: activePlanName,
       value: `₹${activePlanPrice.toLocaleString('en-IN')}`,
       icon: CreditCard,
-      accentColor: 'sky',
-      valueColor: 'text-slate-900',
+      accentColor: 'blue',
+      valueColor: 'text-[#111827]',
     },
   ];
 

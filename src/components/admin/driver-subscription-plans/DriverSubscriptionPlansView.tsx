@@ -8,6 +8,7 @@ import { SubscriptionPlan, DriverSubscription } from '@/types';
 import Modal from '@/components/ui/Modal';
 import DataTable, { Column } from '@/components/ui/DataTable';
 import MetricCard, { MetricCardProps } from '@/components/ui/MetricCard';
+import SmartAvatar from '@/components/ui/SmartAvatar';
 import {
   Ticket,
   Plus,
@@ -215,19 +216,15 @@ export default function DriverSubscriptionPlansView() {
     {
       key: 'driverName',
       header: 'Driver',
-      className: 'whitespace-nowrap',
+      className: 'min-w-[180px] whitespace-nowrap',
       render: (sub) => {
         const profileId = sub.driverMongoId || sub.driverId || sub.id;
         return (
           <div className="flex items-center gap-2.5">
-            <img
-              src={sub.driverAvatar}
-              alt={sub.driverName}
-              className="w-8 h-8 rounded-full object-cover shrink-0 ring-2 ring-slate-200"
-            />
+            <SmartAvatar name={sub.driverName} src={sub.driverAvatar} gradient="indigo" fallback="D" />
             <Link
               href={`/admin/drivers/${profileId}`}
-              className="font-bold text-slate-900 hover:text-emerald-700 hover:underline text-[13px] transition-colors"
+              className="font-medium text-[#111827] hover:text-[#6366f1] transition-colors truncate"
             >
               {sub.driverName}
             </Link>
@@ -237,41 +234,41 @@ export default function DriverSubscriptionPlansView() {
     },
     {
       key: 'planName',
-      header: 'Subscription Plan',
-      className: 'w-px whitespace-nowrap',
-      render: (sub) => <span className="font-bold text-slate-900 text-xs whitespace-nowrap">{sub.planName}</span>,
+      header: 'Plan',
+      className: 'min-w-[140px] whitespace-nowrap',
+      render: (sub) => <span className="font-medium text-[#374151] whitespace-nowrap">{sub.planName}</span>,
     },
     {
       key: 'startDate',
       header: 'Start Date',
-      className: 'w-px whitespace-nowrap',
-      render: (sub) => <span className="text-slate-700 font-semibold text-xs whitespace-nowrap">{sub.startDate}</span>,
+      className: 'min-w-[115px] whitespace-nowrap',
+      render: (sub) => <span className="text-xs text-[#6b7280] whitespace-nowrap">{sub.startDate}</span>,
     },
     {
       key: 'expiryDate',
       header: 'Expiry Date',
-      className: 'w-px whitespace-nowrap',
-      render: (sub) => <span className="font-bold text-slate-900 text-xs whitespace-nowrap">{sub.expiryDate}</span>,
+      className: 'min-w-[115px] whitespace-nowrap',
+      render: (sub) => <span className="text-sm text-[#111827] whitespace-nowrap">{sub.expiryDate}</span>,
     },
     {
       key: 'amount',
-      header: 'Pass Fee',
+      header: 'Fee',
       align: 'right',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[95px] whitespace-nowrap',
       render: (sub) => (
-        <span className="font-bold text-slate-900 text-[13px] whitespace-nowrap">₹{sub.amount.toLocaleString('en-IN')}</span>
+        <span className="font-semibold text-[#111827] tabular-nums whitespace-nowrap">₹{sub.amount.toLocaleString('en-IN')}</span>
       ),
     },
     {
       key: 'paymentStatus',
       header: 'Payment',
       align: 'center',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[110px] whitespace-nowrap',
       render: (sub) => (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${sub.paymentStatus === 'Successful'
-            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-            : 'bg-rose-50 text-rose-800 border-rose-200'
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${sub.paymentStatus === 'Successful'
+            ? 'bg-[#10b981]/10 text-[#10b981]'
+            : 'bg-[#ef4444]/10 text-[#ef4444]'
             }`}
         >
           {sub.paymentStatus}
@@ -280,16 +277,16 @@ export default function DriverSubscriptionPlansView() {
     },
     {
       key: 'subscriptionStatus',
-      header: 'Pass Status',
+      header: 'Status',
       align: 'center',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[120px] whitespace-nowrap',
       render: (sub) => (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${sub.subscriptionStatus === 'Active'
-            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${sub.subscriptionStatus === 'Active'
+            ? 'bg-[#10b981]/10 text-[#10b981]'
             : sub.subscriptionStatus === 'Expiring Soon'
-              ? 'bg-amber-50 text-amber-800 border-amber-200'
-              : 'bg-rose-50 text-rose-800 border-rose-200'
+              ? 'bg-[#f59e0b]/10 text-[#f59e0b]'
+              : 'bg-[#ef4444]/10 text-[#ef4444]'
             }`}
         >
           {sub.subscriptionStatus}
@@ -298,25 +295,25 @@ export default function DriverSubscriptionPlansView() {
     },
     {
       key: 'tripActivity',
-      header: 'Trip Activity',
-      className: 'w-px whitespace-nowrap',
+      header: 'Trips',
+      className: 'min-w-[120px] whitespace-nowrap',
       render: (sub) => (
         <div className="whitespace-nowrap">
-          <div className="font-bold text-slate-900 text-xs">{sub.completedBookings} Completed</div>
-          <div className="text-[11px] text-slate-600 font-medium">{sub.bookingsReceived} Requests Received</div>
+          <p className="text-sm font-medium text-[#111827] tabular-nums">{sub.completedBookings} completed</p>
+          <p className="text-xs text-[#6b7280] tabular-nums">{sub.bookingsReceived} requests</p>
         </div>
       ),
     },
     {
       key: 'actions',
       header: 'Actions',
-      align: 'center',
-      className: 'w-px whitespace-nowrap',
+      align: 'right',
+      className: 'whitespace-nowrap',
       render: (sub) => (
-        <div className="flex items-center justify-center gap-1.5">
+        <div className="flex items-center justify-end">
           <Link
             href={`/admin/drivers/${sub.driverMongoId || sub.driverId || sub.id}`}
-            className="p-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white rounded-md border border-indigo-200 hover:border-indigo-600 transition-all inline-flex items-center justify-center shadow-2xs active:scale-95 cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-md bg-[#023526]/10 text-[#023526] transition-colors hover:bg-[#023526]/20 cursor-pointer"
             title="View Driver Profile"
           >
             <Eye className="w-4 h-4" />

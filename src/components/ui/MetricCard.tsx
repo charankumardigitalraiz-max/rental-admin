@@ -167,7 +167,7 @@ export function MetricCard({
     ? `bg-white ${theme.activeRing}`
     : tinted
       ? theme.card
-      : `border-[#d5dce0] bg-white ${isInteractive ? theme.hoverBorder : ''}`;
+      : `border-[#e5e7eb] bg-white ${isInteractive ? theme.hoverBorder : ''}`;
   const iconSurface = tinted ? theme.tintedIcon : theme.icon;
   const hasFooterRow = Boolean(subtext || change);
   const inlineBadge = Boolean(badge && !hasFooterRow);
@@ -175,7 +175,7 @@ export function MetricCard({
   const cardEl = (
     <div
       onClick={onClick}
-      className={`relative flex flex-col justify-between h-full rounded-md border ${
+      className={`relative flex flex-col justify-between h-full rounded-xl border ${
         compact ? 'p-4' : 'p-5'
       } stat-card-surface transition-all duration-150 ${cardSurface} ${
         isInteractive ? 'cursor-pointer group' : ''
@@ -202,7 +202,7 @@ export function MetricCard({
 
       <div className={compact ? 'mt-2.5' : 'mt-3'}>
         <div className={inlineBadge ? 'flex items-baseline justify-between gap-2' : ''}>
-          <p className={`stat-card-value ${valueColor || 'text-slate-900'}`}>
+          <p className={`stat-card-value ${valueColor || 'text-[#111827]'}`}>
             {typeof value === 'number' ? value.toLocaleString('en-IN') : value}
           </p>
           {inlineBadge && badge && (

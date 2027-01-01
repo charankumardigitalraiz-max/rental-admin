@@ -112,31 +112,31 @@ export default function TransactionsView() {
   const getServiceBadgeStyle = (serviceType: string) => {
     switch (serviceType) {
       case 'Driver Local':
-        return 'bg-emerald-50 text-emerald-800 border-emerald-200 font-bold';
+        return 'bg-[#6366f1]/10 text-[#6366f1]';
       case 'Driver Outstation':
-        return 'bg-sky-50 text-sky-800 border-sky-200 font-bold';
+        return 'bg-[#3b82f6]/10 text-[#3b82f6]';
       case 'Valet Staff':
-        return 'bg-amber-50 text-amber-800 border-amber-200 font-bold';
+        return 'bg-[#f59e0b]/10 text-[#f59e0b]';
       case 'Subscription':
       case 'Driver Subscription':
-        return 'bg-purple-50 text-purple-800 border-purple-200 font-bold';
+        return 'bg-[#8b5cf6]/10 text-[#8b5cf6]';
       default:
-        return 'bg-slate-100 text-slate-800 border-slate-200 font-medium';
+        return 'bg-[#f3f4f6] text-[#374151]';
     }
   };
 
   const getStatusBadge = (status: Transaction['status']) => {
     switch (status) {
       case 'Success':
-        return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+        return 'bg-[#10b981]/10 text-[#10b981]';
       case 'Pending':
-        return 'bg-amber-50 text-amber-800 border-amber-200';
+        return 'bg-[#f59e0b]/10 text-[#f59e0b]';
       case 'Failed':
-        return 'bg-rose-50 text-rose-800 border-rose-200';
+        return 'bg-[#ef4444]/10 text-[#ef4444]';
       case 'Refunded':
-        return 'bg-purple-50 text-purple-800 border-purple-200';
+        return 'bg-[#8b5cf6]/10 text-[#8b5cf6]';
       default:
-        return 'bg-slate-100 text-slate-700 border-slate-200';
+        return 'bg-[#f3f4f6] text-[#374151]';
     }
   };
 
@@ -144,11 +144,11 @@ export default function TransactionsView() {
     {
       key: 'transactionId',
       header: 'Transaction ID',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[140px] whitespace-nowrap',
       render: (t) => (
         <Link
           href={`/admin/transactions/${t.id || (t as any)._id}`}
-          className="font-mono font-bold text-slate-900 hover:text-emerald-700 hover:underline text-[13px] inline-block whitespace-nowrap transition-colors"
+          className="font-semibold text-[#111827] hover:text-[#6366f1] transition-colors whitespace-nowrap"
         >
           {t.transactionId}
         </Link>
@@ -156,11 +156,11 @@ export default function TransactionsView() {
     },
     {
       key: 'serviceType',
-      header: 'Service Category',
-      className: 'w-px whitespace-nowrap',
+      header: 'Service',
+      className: 'min-w-[130px] whitespace-nowrap',
       render: (t) => (
         <span
-          className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] border whitespace-nowrap ${getServiceBadgeStyle(
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${getServiceBadgeStyle(
             t.serviceType
           )}`}
         >
@@ -171,7 +171,7 @@ export default function TransactionsView() {
     {
       key: 'customerOrDriverName',
       header: 'Customer / Driver',
-      className: 'whitespace-nowrap',
+      className: 'min-w-[160px] whitespace-nowrap',
       render: (t) => {
         const matchedCust = customers.find(
           (c) =>
@@ -181,36 +181,36 @@ export default function TransactionsView() {
         return matchedCust ? (
           <Link
             href={`/admin/customers/${matchedCust.id}`}
-            className="font-bold text-slate-900 hover:text-emerald-700 hover:underline text-[13px] transition-colors"
+            className="font-medium text-[#111827] hover:text-[#6366f1] transition-colors"
           >
             {t.customerOrDriverName}
           </Link>
         ) : (
-          <span className="font-bold text-slate-900 text-[13px]">{t.customerOrDriverName}</span>
+          <span className="font-medium text-[#111827]">{t.customerOrDriverName}</span>
         );
       },
     },
     {
       key: 'method',
-      header: 'Payment Method',
-      className: 'w-px whitespace-nowrap',
-      render: (t) => <span className="text-slate-800 font-semibold text-xs whitespace-nowrap">{t.method || 'Online'}</span>,
+      header: 'Method',
+      className: 'min-w-[100px] whitespace-nowrap',
+      render: (t) => <span className="text-sm text-[#374151] whitespace-nowrap">{t.method || 'Online'}</span>,
     },
     {
       key: 'date',
-      header: 'Date & Timestamp',
-      className: 'w-px whitespace-nowrap',
+      header: 'Date',
+      className: 'min-w-[130px] whitespace-nowrap',
       render: (t) => (
-        <span className="text-slate-700 font-semibold text-xs whitespace-nowrap">{t.date || (t as any).paymentDate || '--'}</span>
+        <span className="text-xs text-[#6b7280] whitespace-nowrap">{t.date || (t as any).paymentDate || '--'}</span>
       ),
     },
     {
       key: 'amount',
-      header: 'Total Amount',
+      header: 'Amount',
       align: 'right',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[110px] whitespace-nowrap',
       render: (t) => (
-        <span className="font-bold text-slate-900 text-[13px] whitespace-nowrap">
+        <span className="font-semibold text-[#111827] tabular-nums whitespace-nowrap">
           ₹{(t.amount || 0).toLocaleString('en-IN')}
         </span>
       ),
@@ -219,15 +219,15 @@ export default function TransactionsView() {
       key: 'platformCommission',
       header: 'Commission / Payout',
       align: 'right',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[140px] whitespace-nowrap',
       render: (t) => (
         <div className="text-right whitespace-nowrap">
-          <span className="font-bold text-indigo-700 text-xs block">
-            +₹{(t.platformCommission || 0).toLocaleString('en-IN')} Comm
-          </span>
-          <span className="text-slate-600 font-medium text-[11px]">
+          <p className="font-medium text-[#6366f1] text-xs tabular-nums">
+            +₹{(t.platformCommission || 0).toLocaleString('en-IN')} comm
+          </p>
+          <p className="text-[#6b7280] text-xs tabular-nums">
             Payout: ₹{(t.payoutAmount || 0).toLocaleString('en-IN')}
-          </span>
+          </p>
         </div>
       ),
     },
@@ -235,10 +235,10 @@ export default function TransactionsView() {
       key: 'status',
       header: 'Status',
       align: 'center',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[105px] whitespace-nowrap',
       render: (t) => (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${getStatusBadge(t.status)}`}
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${getStatusBadge(t.status)}`}
         >
           {t.status}
         </span>
@@ -247,16 +247,19 @@ export default function TransactionsView() {
     {
       key: 'actions',
       header: 'Actions',
-      align: 'center',
-      className: 'w-px whitespace-nowrap',
+      align: 'right',
+      className: 'whitespace-nowrap',
       render: (t) => (
-        <Link
-          href={`/admin/transactions/${t.id || (t as any)._id}`}
-          className="p-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white rounded-md border border-indigo-200 hover:border-indigo-600 transition-all inline-flex items-center justify-center shadow-2xs active:scale-95 cursor-pointer"
-          title="View Transaction Details"
-        >
-          <Eye className="w-4 h-4" />
-        </Link>
+        <div className="flex justify-end">
+          <Link
+            href={`/admin/transactions/${t.id || (t as any)._id}`}
+            className="flex h-8 w-8 items-center justify-center rounded-md bg-[#023526]/10 text-[#023526] transition-colors hover:bg-[#023526]/20 cursor-pointer"
+            title="View Transaction Details"
+            aria-label="View transaction"
+          >
+            <Eye className="h-4 w-4" />
+          </Link>
+        </div>
       ),
     },
   ];
@@ -266,8 +269,8 @@ export default function TransactionsView() {
       label: 'Total Volume Processed',
       value: `₹${totalRevenue.toLocaleString('en-IN')}`,
       icon: TrendingUp,
-      accentColor: 'emerald',
-      valueColor: 'text-slate-900',
+      accentColor: 'indigo',
+      valueColor: 'text-[#111827]',
       active: statusFilter === 'All',
       onClick: () => handleStatusFilterChange('All'),
     },
@@ -276,21 +279,21 @@ export default function TransactionsView() {
       value: `₹${totalCommission.toLocaleString('en-IN')}`,
       icon: Receipt,
       accentColor: 'indigo',
-      valueColor: 'text-indigo-700',
+      valueColor: 'text-[#111827]',
     },
     {
       label: 'Driver & Valet Payouts',
       value: `₹${totalPayout.toLocaleString('en-IN')}`,
       icon: CreditCard,
-      accentColor: 'sky',
-      valueColor: 'text-slate-900',
+      accentColor: 'blue',
+      valueColor: 'text-[#111827]',
     },
     {
       label: 'Success Verification',
       value: successCount,
       icon: CheckCircle2,
       accentColor: 'emerald',
-      valueColor: 'text-emerald-700',
+      valueColor: 'text-[#111827]',
       active: statusFilter === 'Success',
       onClick: () => handleStatusFilterChange('Success'),
     },

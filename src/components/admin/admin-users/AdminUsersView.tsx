@@ -7,6 +7,7 @@ import { AdminUser } from '@/types';
 import Modal from '@/components/ui/Modal';
 import DataTable, { Column } from '@/components/ui/DataTable';
 import MetricCard, { MetricCardProps } from '@/components/ui/MetricCard';
+import SmartAvatar from '@/components/ui/SmartAvatar';
 import {
   ShieldCheck,
   Plus,
@@ -160,40 +161,19 @@ export default function AdminUsersView() {
   const getRoleBadgeStyle = (role: AdminUser['role']) => {
     switch (role) {
       case 'Super Admin':
-        return {
-          badge: 'bg-emerald-100 text-emerald-900 border-emerald-300 font-extrabold',
-          dot: 'bg-emerald-600',
-        };
+        return 'bg-[#6366f1]/10 text-[#6366f1]';
       case 'Driver Manager':
-        return {
-          badge: 'bg-sky-100 text-sky-900 border-sky-300 font-bold',
-          dot: 'bg-sky-600',
-        };
+        return 'bg-[#3b82f6]/10 text-[#3b82f6]';
       case 'Valet Manager':
-        return {
-          badge: 'bg-amber-100 text-amber-900 border-amber-300 font-bold',
-          dot: 'bg-amber-600',
-        };
+        return 'bg-[#f59e0b]/10 text-[#f59e0b]';
       case 'Operations Admin':
-        return {
-          badge: 'bg-indigo-100 text-indigo-900 border-indigo-300 font-bold',
-          dot: 'bg-indigo-600',
-        };
+        return 'bg-[#8b5cf6]/10 text-[#8b5cf6]';
       case 'Finance Admin':
-        return {
-          badge: 'bg-purple-100 text-purple-900 border-purple-300 font-bold',
-          dot: 'bg-purple-600',
-        };
+        return 'bg-[#10b981]/10 text-[#10b981]';
       case 'Support Staff':
-        return {
-          badge: 'bg-teal-100 text-teal-900 border-teal-300 font-bold',
-          dot: 'bg-teal-600',
-        };
+        return 'bg-[#06b6d4]/10 text-[#06b6d4]';
       default:
-        return {
-          badge: 'bg-cyan-100 text-cyan-900 border-cyan-300 font-semibold',
-          dot: 'bg-cyan-600',
-        };
+        return 'bg-[#f3f4f6] text-[#374151]';
     }
   };
 
@@ -261,26 +241,21 @@ export default function AdminUsersView() {
     {
       key: 'name',
       header: 'Staff Member',
-      className: 'whitespace-nowrap',
+      className: 'min-w-[220px] whitespace-nowrap',
       render: (a) => (
-        <div className="flex items-center gap-3">
-          <img
-            src={a.avatar}
-            alt={a.name}
-            className="w-9 h-9 rounded-full object-cover ring-2 ring-slate-200 shrink-0"
-          />
-          <div>
-            <div className="font-bold text-slate-900 text-[13px]">{a.name}</div>
+        <div className="flex items-center gap-2.5">
+          <SmartAvatar name={a.name} src={a.avatar} gradient="indigo" fallback="A" />
+          <div className="min-w-0">
+            <p className="font-medium text-[#111827] truncate">{a.name}</p>
             {a.email ? (
               <a
                 href={`mailto:${a.email}`}
-                className="text-xs text-slate-700 hover:text-emerald-700 hover:underline font-medium inline-flex items-center gap-1 mt-0.5 transition-colors"
+                className="text-xs text-[#6b7280] hover:text-[#6366f1] transition-colors block truncate"
               >
-                <Mail className="w-3 h-3 text-slate-500 shrink-0" />
-                <span>{a.email}</span>
+                {a.email}
               </a>
             ) : (
-              <span className="text-xs text-slate-500">No email</span>
+              <span className="text-xs text-[#6b7280]/70">No email</span>
             )}
           </div>
         </div>
@@ -288,47 +263,42 @@ export default function AdminUsersView() {
     },
     {
       key: 'role',
-      header: 'Assigned Role',
-      className: 'w-px whitespace-nowrap',
-      render: (a) => {
-        const style = getRoleBadgeStyle(a.role);
-        return (
-          <span
-            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] border whitespace-nowrap shadow-2xs ${style.badge}`}
-          >
-            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${style.dot}`} />
-            {a.role}
-          </span>
-        );
-      },
+      header: 'Role',
+      className: 'min-w-[150px] whitespace-nowrap',
+      render: (a) => (
+        <span
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${getRoleBadgeStyle(a.role)}`}
+        >
+          {a.role}
+        </span>
+      ),
     },
     {
       key: 'phone',
-      header: 'Phone Contact',
-      className: 'w-px whitespace-nowrap',
+      header: 'Phone',
+      className: 'min-w-[130px] whitespace-nowrap',
       render: (a) =>
         a.phone ? (
           <a
             href={`tel:${a.phone}`}
-            className="font-semibold text-slate-900 hover:text-emerald-700 hover:underline text-xs inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+            className="text-sm text-[#374151] hover:text-[#6366f1] tabular-nums whitespace-nowrap transition-colors"
           >
-            <Phone className="w-3 h-3 text-slate-500 shrink-0" />
-            <span>{a.phone}</span>
+            {a.phone}
           </a>
         ) : (
-          <span className="text-xs text-slate-500">—</span>
+          <span className="text-xs text-[#6b7280]">—</span>
         ),
     },
     {
       key: 'loginDeviceLimit',
       header: 'Device Limit',
       align: 'center',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[120px] whitespace-nowrap',
       render: (a) => {
         const limit = a.loginDeviceLimit ?? 1;
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800 border border-slate-200 text-[11px] font-bold whitespace-nowrap">
-            <MonitorSmartphone className="w-3 h-3 text-slate-600" />
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#f3f4f6] px-2.5 py-0.5 text-xs font-medium text-[#374151] whitespace-nowrap">
+            <MonitorSmartphone className="w-3 h-3 text-[#6b7280]" />
             {limit} {limit === 1 ? 'Device' : 'Devices'}
           </span>
         );
@@ -337,19 +307,19 @@ export default function AdminUsersView() {
     {
       key: 'lastLogin',
       header: 'Last Login',
-      className: 'w-px whitespace-nowrap',
-      render: (a) => <span className="text-slate-700 font-semibold text-xs whitespace-nowrap">{a.lastLogin}</span>,
+      className: 'min-w-[130px] whitespace-nowrap',
+      render: (a) => <span className="text-xs text-[#6b7280] whitespace-nowrap">{a.lastLogin}</span>,
     },
     {
       key: 'status',
       header: 'Status',
       align: 'center',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[100px] whitespace-nowrap',
       render: (a) => (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${a.status === 'Active'
-              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-              : 'bg-rose-50 text-rose-800 border-rose-200'
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${a.status === 'Active'
+              ? 'bg-[#10b981]/10 text-[#10b981]'
+              : 'bg-[#ef4444]/10 text-[#ef4444]'
             }`}
         >
           {a.status}
@@ -359,30 +329,33 @@ export default function AdminUsersView() {
     {
       key: 'actions',
       header: 'Actions',
-      align: 'center',
-      className: 'w-px whitespace-nowrap',
+      align: 'right',
+      className: 'whitespace-nowrap',
       render: (a) => (
-        <div className="flex items-center justify-center gap-1.5 whitespace-nowrap">
+        <div className="flex items-center justify-end gap-1 whitespace-nowrap">
           <button
             onClick={() => openDevicesModal(a)}
-            className="p-1.5 bg-sky-50 hover:bg-sky-600 text-sky-600 hover:text-white rounded-md border border-sky-200 hover:border-sky-600 transition-all shadow-2xs active:scale-95 cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-md text-[#6b7280] hover:bg-[#3b82f6]/10 hover:text-[#3b82f6] transition-colors cursor-pointer"
             title="Manage Login Devices"
+            aria-label="Manage devices"
           >
-            <MonitorSmartphone className="w-3.5 h-3.5" />
+            <MonitorSmartphone className="h-4 w-4" />
           </button>
           <button
             onClick={() => setEditingStaff(a)}
-            className="p-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white rounded-md border border-indigo-200 hover:border-indigo-600 transition-all shadow-2xs active:scale-95 cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-md bg-[#3b82f6]/10 text-[#2563eb] hover:bg-[#3b82f6]/20 transition-colors cursor-pointer"
             title="Edit Staff Member Details"
+            aria-label="Edit staff"
           >
-            <Edit3 className="w-3.5 h-3.5" />
+            <Edit3 className="h-4 w-4" />
           </button>
           <button
             onClick={() => handleDeleteStaff(a)}
-            className="p-1.5 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white rounded-md border border-rose-200 hover:border-rose-600 transition-all shadow-2xs active:scale-95 cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-md bg-[#ef4444]/10 text-[#dc2626] hover:bg-[#ef4444]/20 transition-colors cursor-pointer"
             title="Delete Staff Account"
+            aria-label="Delete staff"
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <Trash2 className="h-4 w-4" />
           </button>
         </div>
       ),
@@ -394,8 +367,8 @@ export default function AdminUsersView() {
       label: 'Total Staff Roster',
       value: totalStaff,
       icon: Users,
-      accentColor: 'slate',
-      valueColor: 'text-slate-900',
+      accentColor: 'indigo',
+      valueColor: 'text-[#111827]',
       active: roleFilter === 'All',
       onClick: () => setRoleFilter('All'),
     },
@@ -404,7 +377,7 @@ export default function AdminUsersView() {
       value: superAdminCount,
       icon: ShieldCheck,
       accentColor: 'emerald',
-      valueColor: 'text-emerald-700',
+      valueColor: 'text-[#111827]',
       active: roleFilter === 'Super Admin',
       onClick: () => setRoleFilter(roleFilter === 'Super Admin' ? 'All' : 'Super Admin'),
     },
@@ -412,15 +385,15 @@ export default function AdminUsersView() {
       label: 'Operations & Fleet Managers',
       value: managersCount,
       icon: Award,
-      accentColor: 'sky',
-      valueColor: 'text-sky-700',
+      accentColor: 'blue',
+      valueColor: 'text-[#111827]',
     },
     {
       label: 'Active Accounts',
       value: activeStaffCount,
       icon: CheckCircle2,
       accentColor: 'emerald',
-      valueColor: 'text-emerald-700',
+      valueColor: 'text-[#111827]',
     },
   ];
 

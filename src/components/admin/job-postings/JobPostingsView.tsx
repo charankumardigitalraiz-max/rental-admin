@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -72,16 +72,16 @@ interface JobCounts {
 }
 
 const STATUS_BADGE: Record<string, string> = {
-  active: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  assigned: 'bg-sky-50 text-sky-800 border-sky-200',
-  expired: 'bg-amber-50 text-amber-800 border-amber-200',
-  closed: 'bg-slate-100 text-slate-700 border-slate-200',
+  active: 'bg-[#10b981]/10 text-[#10b981]',
+  assigned: 'bg-[#3b82f6]/10 text-[#3b82f6]',
+  expired: 'bg-[#f59e0b]/10 text-[#f59e0b]',
+  closed: 'bg-[#f3f4f6] text-[#374151]',
 };
 
 const PAYMENT_BADGE: Record<string, string> = {
-  paid: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  pending: 'bg-amber-50 text-amber-700 border-amber-200',
-  failed: 'bg-rose-50 text-rose-700 border-rose-200',
+  paid: 'bg-[#10b981]/10 text-[#10b981]',
+  pending: 'bg-[#f59e0b]/10 text-[#f59e0b]',
+  failed: 'bg-[#ef4444]/10 text-[#ef4444]',
 };
 
 export default function JobPostingsView() {
@@ -187,18 +187,35 @@ export default function JobPostingsView() {
     });
   };
 
+  const getInitials = (name?: string) => {
+    if (!name) return 'U';
+    return name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() || '')
+      .join('');
+  };
+
   const columns: Column<JobPosting>[] = [
     {
       key: 'jobId',
       header: 'Job Ref',
       className: 'whitespace-nowrap',
       render: (j) => (
-        <Link
-          href={`/admin/job-postings/${j._id}`}
-          className="font-mono font-semibold text-slate-900 hover:text-emerald-700 hover:underline text-[13px] whitespace-nowrap"
-        >
-          {j.jobId}
-        </Link>
+        <div>
+          <Link
+            href={`/admin/job-postings/${j._id}`}
+            className="font-semibold text-[#111827] hover:text-[#6366f1] transition-colors whitespace-nowrap"
+          >
+            {j.jobId}
+          </Link>
+          {j.createdAt && (
+            <p className="text-xs text-[#6b7280] mt-0.5 whitespace-nowrap">
+              {formatDate(j.createdAt)}
+            </p>
+          )}
+        </div>
       ),
     },
     {
@@ -206,14 +223,14 @@ export default function JobPostingsView() {
       header: 'Job Posting',
       render: (j) => (
         <div className="max-w-[240px]">
-          <div className="font-semibold text-slate-900 text-[13px] truncate" title={j.title}>
+          <p className="font-medium text-[#111827] truncate" title={j.title}>
             {j.title}
-          </div>
-          <div className="text-xs font-medium text-slate-500 flex items-center gap-1 mt-0.5 truncate">
-            <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+          </p>
+          <p className="text-xs text-[#6b7280] flex items-center gap-1 mt-0.5 truncate">
+            <MapPin className="w-3.5 h-3.5 text-[#10b981] shrink-0" />
             <span className="truncate">{j.location || 'Hyderabad'}</span>
             {j.jobType ? <span className="capitalize">· {j.jobType.replace('_', ' ')}</span> : null}
-          </div>
+          </p>
         </div>
       ),
     },
@@ -227,19 +244,23 @@ export default function JobPostingsView() {
           'Customer';
         const phone = j.userDetails?.phone || j.contactPhone || '';
         return (
-          <div>
-            <div className="text-[13px] font-semibold text-slate-900 whitespace-nowrap capitalize">{name}</div>
-            {phone ? (
-              <a
-                href={`tel:${phone}`}
-                className="text-xs font-medium text-slate-600 hover:text-emerald-700 hover:underline flex items-center gap-1 whitespace-nowrap tabular-nums mt-0.5"
-              >
-                <Phone className="w-3 h-3 text-slate-400 shrink-0" />
-                <span>{phone}</span>
-              </a>
-            ) : (
-              <span className="text-xs text-slate-400">—</span>
-            )}
+          <div className="flex items-center gap-2">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-500 to-blue-600 text-xs font-semibold text-white">
+              {getInitials(name)}
+            </div>
+            <div className="min-w-0">
+              <p className="truncate font-medium text-[#111827] capitalize">{name}</p>
+              {phone ? (
+                <a
+                  href={`tel:${phone}`}
+                  className="truncate block text-xs text-[#6b7280] hover:text-[#6366f1] transition-colors tabular-nums"
+                >
+                  {phone}
+                </a>
+              ) : (
+                <span className="text-xs text-[#6b7280]/70">—</span>
+              )}
+            </div>
           </div>
         );
       },
@@ -250,14 +271,13 @@ export default function JobPostingsView() {
       className: 'whitespace-nowrap',
       render: (j) => (
         <div>
-          <div className="text-[13px] font-semibold text-slate-900 tabular-nums whitespace-nowrap">
+          <p className="font-semibold text-[#111827] tabular-nums whitespace-nowrap">
             ₹{Number(j.monthlySalary || 0).toLocaleString('en-IN')}
-            <span className="text-[11px] font-medium text-slate-500"> / mo</span>
-          </div>
-          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200/80 text-[11px] font-medium text-slate-700 mt-1 whitespace-nowrap">
-            <Clock className="w-3 h-3 text-emerald-700 shrink-0" />
-            <span>{j.hours ? `${j.hours} hrs / day` : 'Full Day'}</span>
-          </div>
+            <span className="text-xs font-normal text-[#6b7280]"> / mo</span>
+          </p>
+          <p className="text-xs text-[#6b7280] mt-0.5 whitespace-nowrap">
+            {j.hours ? `${j.hours} hrs / day` : 'Full Day'}
+          </p>
         </div>
       ),
     },
@@ -270,16 +290,21 @@ export default function JobPostingsView() {
           .filter(Boolean)
           .join(' ');
         if (!drvName) {
-          return <span className="text-xs text-slate-400 font-medium">Unassigned</span>;
+          return <span className="text-xs text-[#6b7280]">Unassigned</span>;
         }
         return (
-          <div>
-            <div className="text-[13px] font-semibold text-slate-900 whitespace-nowrap capitalize">{drvName}</div>
-            {j.driverDetails?.phone && (
-              <div className="text-xs font-medium text-slate-500 tabular-nums whitespace-nowrap mt-0.5">
-                {j.driverDetails.phone}
-              </div>
-            )}
+          <div className="flex items-center gap-2">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-semibold text-white">
+              {getInitials(drvName)}
+            </div>
+            <div className="min-w-0">
+              <p className="truncate font-medium text-[#111827] capitalize">{drvName}</p>
+              {j.driverDetails?.phone && (
+                <p className="truncate text-xs text-[#6b7280] tabular-nums">
+                  {j.driverDetails.phone}
+                </p>
+              )}
+            </div>
           </div>
         );
       },
@@ -290,11 +315,11 @@ export default function JobPostingsView() {
       className: 'whitespace-nowrap',
       render: (j) => (
         <div className="space-y-1">
-          <div className="text-[13px] font-semibold text-slate-900 tabular-nums whitespace-nowrap">
+          <p className="font-semibold text-[#111827] tabular-nums whitespace-nowrap">
             ₹{Number(j.paymentAmount || 0).toLocaleString('en-IN')}
-          </div>
+          </p>
           <span
-            className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold capitalize border whitespace-nowrap ${PAYMENT_BADGE[j.paymentStatus] || PAYMENT_BADGE.pending
+            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium capitalize whitespace-nowrap ${PAYMENT_BADGE[j.paymentStatus] || PAYMENT_BADGE.pending
               }`}
           >
             {j.paymentStatus}
@@ -308,7 +333,7 @@ export default function JobPostingsView() {
       className: 'whitespace-nowrap',
       render: (j) => (
         <span
-          className={`inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold capitalize border whitespace-nowrap ${STATUS_BADGE[j.status] || STATUS_BADGE.closed
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium capitalize whitespace-nowrap ${STATUS_BADGE[j.status] || STATUS_BADGE.closed
             }`}
         >
           {j.status}
@@ -318,16 +343,17 @@ export default function JobPostingsView() {
     {
       key: 'actions',
       header: 'Actions',
-      align: 'center',
+      align: 'right',
       className: 'whitespace-nowrap',
       render: (j) => (
-        <div className="flex justify-center">
+        <div className="flex items-center justify-end gap-1">
           <Link
             href={`/admin/job-postings/${j._id}`}
-            className="p-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white rounded-md border border-indigo-200 hover:border-indigo-600 transition-all inline-flex items-center justify-center shadow-2xs active:scale-95"
+            className="flex h-8 w-8 items-center justify-center rounded-md bg-[#023526]/10 text-[#023526] transition-colors hover:bg-[#023526]/20"
             title="View Job Details"
+            aria-label="View job"
           >
-            <Eye className="w-4 h-4" />
+            <Eye className="h-4 w-4" />
           </Link>
         </div>
       ),
@@ -363,9 +389,9 @@ export default function JobPostingsView() {
         <MetricCard
           label="Total Job Postings"
           value={isLoading ? '—' : counts.total}
-          // subtext="All customer postings"
           icon={Briefcase}
-          accentColor="emerald"
+          accentColor="indigo"
+          valueColor="text-[#111827]"
           active={statusFilter === 'All'}
           onClick={() => {
             setStatusFilter('All');
@@ -375,9 +401,9 @@ export default function JobPostingsView() {
         <MetricCard
           label="Active Openings"
           value={isLoading ? '—' : counts.active}
-          // subtext="Live for drivers"
           icon={CheckCircle2}
-          accentColor="teal"
+          accentColor="emerald"
+          valueColor="text-[#111827]"
           active={statusFilter === 'active'}
           onClick={() => {
             setStatusFilter('active');
@@ -387,9 +413,9 @@ export default function JobPostingsView() {
         <MetricCard
           label="Assigned Jobs"
           value={isLoading ? '—' : counts.assigned}
-          // subtext="Driver accepted"
           icon={UserCheck}
-          accentColor="sky"
+          accentColor="blue"
+          valueColor="text-[#111827]"
           active={statusFilter === 'assigned'}
           onClick={() => {
             setStatusFilter('assigned');
@@ -399,9 +425,9 @@ export default function JobPostingsView() {
         <MetricCard
           label="Posting Fee Revenue"
           value={isLoading ? '—' : `₹${Number(counts.totalRevenue || 0).toLocaleString('en-IN')}`}
-          // subtext={`${counts.paidCount} paid postings`}
           icon={DollarSign}
           accentColor="amber"
+          valueColor="text-[#111827]"
           active={paymentFilter === 'paid'}
           onClick={() => {
             setPaymentFilter((prev) => (prev === 'paid' ? 'All' : 'paid'));
@@ -435,7 +461,7 @@ export default function JobPostingsView() {
         emptyMessage="No job posting bookings found."
         headerActions={
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1 font-semibold text-slate-500">
+            <span className="inline-flex items-center gap-1 font-medium text-[#6b7280]">
               <Filter className="w-3.5 h-3.5" /> Filters:
             </span>
             <select
@@ -444,7 +470,7 @@ export default function JobPostingsView() {
                 setStatusFilter(e.target.value);
                 setPage(1);
               }}
-              className="text-xs bg-white border border-slate-200 rounded-lg px-3 py-2 font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary"
+              className="h-9 text-sm bg-white border border-[#e5e7eb] rounded-lg px-3 font-medium text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#6366f1]"
             >
               <option value="All">All Statuses</option>
               <option value="active">Active</option>
@@ -458,7 +484,7 @@ export default function JobPostingsView() {
                 setPaymentFilter(e.target.value);
                 setPage(1);
               }}
-              className="text-xs bg-white border border-slate-200 rounded-lg px-3 py-2 font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary"
+              className="h-9 text-sm bg-white border border-[#e5e7eb] rounded-lg px-3 font-medium text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#6366f1]"
             >
               <option value="All">All Payments</option>
               <option value="paid">Paid</option>

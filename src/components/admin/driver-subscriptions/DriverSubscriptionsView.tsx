@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import DataTable, { Column } from '@/components/ui/DataTable';
 import MetricCard, { MetricCardProps } from '@/components/ui/MetricCard';
+import SmartAvatar from '@/components/ui/SmartAvatar';
 import { DriverSubscription } from '@/types';
 import { useDriverSubscriptionStore } from '@/store/useDriverSubscriptionStore';
 import { useToast } from '@/context/ToastContext';
@@ -132,13 +133,13 @@ export default function DriverSubscriptionsView() {
     {
       key: 'driverId',
       header: 'Driver ID',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[110px] whitespace-nowrap',
       render: (sub) => {
         const profileId = sub.driverMongoId || (sub as any).driverMongoId || sub.id;
         return (
           <Link
             href={`/admin/drivers/${profileId}`}
-            className="font-mono font-bold text-slate-900 hover:text-emerald-700 hover:underline text-xs inline-block whitespace-nowrap transition-colors"
+            className="font-semibold text-[#111827] hover:text-[#6366f1] transition-colors whitespace-nowrap"
           >
             {sub.driverId || '--'}
           </Link>
@@ -148,36 +149,28 @@ export default function DriverSubscriptionsView() {
     {
       key: 'driverName',
       header: 'Driver',
-      className: 'whitespace-nowrap',
+      className: 'min-w-[190px] whitespace-nowrap',
       render: (sub) => {
         const profileId = sub.driverMongoId || (sub as any).driverMongoId || sub.id;
         return (
           <div className="flex items-center gap-2.5">
-            <img
-              src={
-                sub.driverAvatar ||
-                'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80'
-              }
-              alt={sub.driverName}
-              className="w-8 h-8 rounded-full object-cover shrink-0 border border-slate-200"
-            />
-            <div>
+            <SmartAvatar name={sub.driverName} src={sub.driverAvatar} gradient="indigo" fallback="D" />
+            <div className="min-w-0">
               <Link
                 href={`/admin/drivers/${profileId}`}
-                className="font-bold text-slate-900 hover:text-emerald-700 hover:underline block text-xs leading-tight transition-colors"
+                className="truncate font-medium text-[#111827] hover:text-[#6366f1] block transition-colors"
               >
                 {sub.driverName}
               </Link>
               {(sub as any).driverPhone ? (
                 <a
                   href={`tel:${(sub as any).driverPhone}`}
-                  className="text-[11px] text-slate-500 hover:text-emerald-700 hover:underline flex items-center gap-1 mt-0.5 transition-colors"
+                  className="truncate block text-xs text-[#6b7280] hover:text-[#6366f1] tabular-nums transition-colors"
                 >
-                  <Phone className="w-3 h-3 text-slate-400 shrink-0" />
-                  <span>{(sub as any).driverPhone}</span>
+                  {(sub as any).driverPhone}
                 </a>
               ) : (
-                <span className="text-[11px] text-slate-400 block mt-0.5">No phone</span>
+                <span className="text-xs text-[#6b7280]/70 block">No phone</span>
               )}
             </div>
           </div>
@@ -186,18 +179,18 @@ export default function DriverSubscriptionsView() {
     },
     {
       key: 'planName',
-      header: 'Subscription Plan',
-      className: 'w-px whitespace-nowrap',
+      header: 'Plan',
+      className: 'min-w-[160px] whitespace-nowrap',
       render: (sub) => (
         <div className="whitespace-nowrap">
-          <span className="font-bold text-slate-900 flex items-center gap-1 text-xs">
-            <Award className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-            {sub.planName}
-          </span>
+          <p className="font-medium text-[#111827] flex items-center gap-1.5">
+            <Award className="w-3.5 h-3.5 text-[#f59e0b] shrink-0" />
+            <span>{sub.planName}</span>
+          </p>
           {(sub as any).transactionId && (
-            <span className="text-[10.5px] text-slate-400 font-mono block mt-0.5">
+            <p className="text-xs text-[#6b7280] font-mono mt-0.5">
               {(sub as any).transactionId}
-            </span>
+            </p>
           )}
         </div>
       ),
@@ -205,9 +198,9 @@ export default function DriverSubscriptionsView() {
     {
       key: 'startDate',
       header: 'Start Date',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[115px] whitespace-nowrap',
       render: (sub) => (
-        <span className="text-slate-700 font-medium text-xs whitespace-nowrap">
+        <span className="text-xs text-[#6b7280] whitespace-nowrap">
           {sub.startDate || '--'}
         </span>
       ),
@@ -215,22 +208,18 @@ export default function DriverSubscriptionsView() {
     {
       key: 'expiryDate',
       header: 'Expiry Date',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[130px] whitespace-nowrap',
       render: (sub) => {
         const isExpiringSoon = sub.subscriptionStatus === 'Expiring Soon';
         const isExpired = sub.subscriptionStatus === 'Expired';
         return (
           <div className="whitespace-nowrap">
-            <span className="font-semibold text-slate-800 text-xs block">{sub.expiryDate || '--'}</span>
+            <p className="text-sm text-[#111827]">{sub.expiryDate || '--'}</p>
             {isExpiringSoon && (
-              <span className="text-[10.5px] font-semibold text-amber-600 flex items-center gap-1 mt-0.5">
-                <Clock className="w-3 h-3 shrink-0" /> Renew soon
-              </span>
+              <p className="text-xs text-[#f59e0b] font-medium mt-0.5">Renew soon</p>
             )}
             {isExpired && (
-              <span className="text-[10.5px] font-semibold text-rose-600 flex items-center gap-1 mt-0.5">
-                <AlertCircle className="w-3 h-3 shrink-0" /> Expired
-              </span>
+              <p className="text-xs text-[#ef4444] font-medium mt-0.5">Expired</p>
             )}
           </div>
         );
@@ -238,10 +227,10 @@ export default function DriverSubscriptionsView() {
     },
     {
       key: 'amount',
-      header: 'Pass Fee',
-      className: 'w-px whitespace-nowrap',
+      header: 'Fee',
+      className: 'min-w-[95px] whitespace-nowrap',
       render: (sub) => (
-        <span className="font-bold text-slate-900 text-xs whitespace-nowrap">
+        <span className="font-semibold text-[#111827] tabular-nums whitespace-nowrap">
           ₹{(sub.amount || 0).toLocaleString('en-IN')}
         </span>
       ),
@@ -250,14 +239,14 @@ export default function DriverSubscriptionsView() {
       key: 'paymentStatus',
       header: 'Payment',
       align: 'center',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[110px] whitespace-nowrap',
       render: (sub) => (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold whitespace-nowrap border ${sub.paymentStatus === 'Successful'
-            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${sub.paymentStatus === 'Successful'
+            ? 'bg-[#10b981]/10 text-[#10b981]'
             : sub.paymentStatus === 'Pending'
-              ? 'bg-amber-50 text-amber-700 border-amber-200'
-              : 'bg-rose-50 text-rose-700 border-rose-200'
+              ? 'bg-[#f59e0b]/10 text-[#f59e0b]'
+              : 'bg-[#ef4444]/10 text-[#ef4444]'
             }`}
         >
           {sub.paymentStatus}
@@ -266,20 +255,20 @@ export default function DriverSubscriptionsView() {
     },
     {
       key: 'subscriptionStatus',
-      header: 'Pass Status',
+      header: 'Status',
       align: 'center',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[120px] whitespace-nowrap',
       render: (sub) => (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold whitespace-nowrap border ${sub.subscriptionStatus === 'Active'
-            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${sub.subscriptionStatus === 'Active'
+            ? 'bg-[#10b981]/10 text-[#10b981]'
             : sub.subscriptionStatus === 'Expiring Soon'
-              ? 'bg-amber-50 text-amber-700 border-amber-200'
+              ? 'bg-[#f59e0b]/10 text-[#f59e0b]'
               : sub.subscriptionStatus === 'Expired'
-                ? 'bg-rose-50 text-rose-700 border-rose-200'
+                ? 'bg-[#ef4444]/10 text-[#ef4444]'
                 : sub.subscriptionStatus === 'Suspended'
-                  ? 'bg-purple-50 text-purple-700 border-purple-200'
-                  : 'bg-slate-100 text-slate-700 border-slate-200'
+                  ? 'bg-[#8b5cf6]/10 text-[#8b5cf6]'
+                  : 'bg-[#f3f4f6] text-[#374151]'
             }`}
         >
           {sub.subscriptionStatus}
@@ -288,34 +277,35 @@ export default function DriverSubscriptionsView() {
     },
     {
       key: 'tripActivity',
-      header: 'Trip Activity',
-      className: 'w-px whitespace-nowrap',
+      header: 'Trips',
+      className: 'min-w-[130px] whitespace-nowrap',
       render: (sub) => (
         <div className="whitespace-nowrap">
-          <div className="font-bold text-slate-800 text-xs">
-            {sub.completedBookings || 0} Completed
-          </div>
-          <div className="text-[11px] text-slate-500">
-            {sub.bookingsReceived || 0} Requests Received
-          </div>
+          <p className="text-sm font-medium text-[#111827] tabular-nums">
+            {sub.completedBookings || 0} completed
+          </p>
+          <p className="text-xs text-[#6b7280] tabular-nums">
+            {sub.bookingsReceived || 0} requests
+          </p>
         </div>
       ),
     },
     {
       key: 'actions',
       header: 'Actions',
-      align: 'center',
-      className: 'w-px whitespace-nowrap',
+      align: 'right',
+      className: 'whitespace-nowrap',
       render: (sub) => {
         const profileId = sub.driverMongoId || (sub as any).driverMongoId || sub.id;
         return (
-          <div className="flex justify-center">
+          <div className="flex justify-end">
             <Link
               href={`/admin/drivers/${profileId}`}
-              className="p-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white rounded-md border border-indigo-200 hover:border-indigo-600 transition-all inline-flex items-center justify-center shadow-2xs active:scale-95 cursor-pointer"
+              className="flex h-8 w-8 items-center justify-center rounded-md bg-[#023526]/10 text-[#023526] transition-colors hover:bg-[#023526]/20 cursor-pointer"
               title="View Driver Profile"
+              aria-label="View driver"
             >
-              <Eye className="w-4 h-4" />
+              <Eye className="h-4 w-4" />
             </Link>
           </div>
         );
@@ -328,8 +318,8 @@ export default function DriverSubscriptionsView() {
       label: 'Total Pass Revenue',
       value: `₹${totalPassRevenue.toLocaleString('en-IN')}`,
       icon: Award,
-      accentColor: 'emerald',
-      valueColor: 'text-slate-900',
+      accentColor: 'indigo',
+      valueColor: 'text-[#111827]',
       active: statusFilter === 'All',
       onClick: () => handleStatusFilterChange('All'),
     },
@@ -338,7 +328,7 @@ export default function DriverSubscriptionsView() {
       value: activePasses,
       icon: CheckCircle2,
       accentColor: 'emerald',
-      valueColor: 'text-emerald-700',
+      valueColor: 'text-[#111827]',
       active: statusFilter === 'Active',
       onClick: () => handleStatusFilterChange('Active'),
     },
@@ -347,7 +337,7 @@ export default function DriverSubscriptionsView() {
       value: expiringSoonPasses,
       icon: Clock,
       accentColor: 'amber',
-      valueColor: 'text-amber-700',
+      valueColor: 'text-[#111827]',
       active: statusFilter === 'Expiring Soon',
       onClick: () => handleStatusFilterChange('Expiring Soon'),
     },

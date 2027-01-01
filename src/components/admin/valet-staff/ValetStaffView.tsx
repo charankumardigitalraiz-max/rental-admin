@@ -9,6 +9,7 @@ import { useToast } from '@/context/ToastContext';
 import Modal from '@/components/ui/Modal';
 import DataTable, { Column } from '@/components/ui/DataTable';
 import MetricCard, { MetricCardProps } from '@/components/ui/MetricCard';
+import SmartAvatar from '@/components/ui/SmartAvatar';
 import {
   Users,
   Search,
@@ -416,11 +417,11 @@ export default function ValetStaffView() {
     {
       key: 'staffId',
       header: 'Staff ID',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[110px] whitespace-nowrap',
       render: (staff) => (
         <Link
           href={`/admin/valet-staff/${staff.id}`}
-          className="font-mono font-bold text-slate-900 hover:text-emerald-700 hover:underline text-[13px] inline-block whitespace-nowrap transition-colors"
+          className="font-semibold text-[#111827] hover:text-[#6366f1] transition-colors whitespace-nowrap"
         >
           {staff.staffId || '--'}
         </Link>
@@ -429,42 +430,33 @@ export default function ValetStaffView() {
     {
       key: 'name',
       header: 'Attendant',
-      className: 'whitespace-nowrap',
+      className: 'min-w-[190px] whitespace-nowrap',
       render: (staff) => (
         <Link
           href={`/admin/valet-staff/${staff.id}`}
-          className="flex items-center gap-3 group/link"
+          className="flex items-center gap-2.5 group/link"
           title={`View ${staff.name}'s Profile`}
         >
           <div className="relative shrink-0">
-            <img
-              src={staff.avatar}
-              alt={staff.name}
-              className="w-9 h-9 rounded-full object-cover ring-2 ring-slate-200 group-hover/link:ring-[#023526]/30 transition-all"
-            />
+            <SmartAvatar name={staff.name} src={staff.avatar} gradient="purple" fallback="V" />
             <span
-              className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-1.5 ring-white ${staff.status === 'Available'
-                ? 'bg-emerald-500'
+              className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-white ${staff.status === 'Available'
+                ? 'bg-[#10b981]'
                 : staff.status === 'On Duty'
-                  ? 'bg-amber-500'
+                  ? 'bg-[#f59e0b]'
                   : staff.status === 'Assigned'
-                    ? 'bg-sky-500'
-                    : 'bg-slate-400'
+                    ? 'bg-[#3b82f6]'
+                    : 'bg-[#9ca3af]'
                 }`}
             />
           </div>
-          <div>
-            <span className="font-bold text-slate-900 group-hover/link:text-emerald-700 group-hover/link:underline transition-colors block text-[13px]">
+          <div className="min-w-0">
+            <span className="font-medium text-[#111827] group-hover/link:text-[#6366f1] transition-colors block truncate">
               {staff.name}
             </span>
-            <div className="flex items-center gap-1.5 text-xs text-slate-600 font-medium mt-0.5">
-              <span className="flex items-center gap-0.5 font-bold text-amber-700">
-                <Star className="w-3 h-3 fill-amber-400 text-amber-500" />
-                {staff.rating}
-              </span>
-              <span className="text-slate-400">•</span>
-              <span>{staff.experienceYears}y exp</span>
-            </div>
+            <p className="text-xs text-[#6b7280] mt-0.5 tabular-nums">
+              ★ {staff.rating} · {staff.experienceYears}y exp
+            </p>
           </div>
         </Link>
       ),
@@ -472,90 +464,72 @@ export default function ValetStaffView() {
     {
       key: 'phone',
       header: 'Contact & Hub',
-      className: 'whitespace-nowrap',
+      className: 'min-w-[180px] whitespace-nowrap',
       render: (staff) => (
-        <div className="space-y-1">
+        <div className="space-y-0.5">
           {staff.phone ? (
             <a
               href={`tel:${staff.phone}`}
-              className="flex items-center gap-1.5 text-slate-900 hover:text-emerald-900 hover:underline font-semibold text-xs transition-colors"
+              className="text-sm text-[#111827] hover:text-[#6366f1] font-medium transition-colors tabular-nums block"
             >
-              <Phone className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-              <span>{staff.phone}</span>
+              {staff.phone}
             </a>
           ) : (
-            <span className="text-xs text-slate-500 font-medium">No phone</span>
+            <span className="text-xs text-[#6b7280]">No phone</span>
           )}
-          <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs">
-            <MapPin className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-            <span className="truncate max-w-[180px]" title={staff.address || staff.location}>
-              {staff.location || 'Bengaluru Central'}
-            </span>
-          </div>
+          <p className="text-xs text-[#6b7280] truncate max-w-[180px]" title={staff.address || staff.location}>
+            {staff.location || 'Bengaluru Central'}
+          </p>
         </div>
       ),
     },
     {
       key: 'idProof',
       header: 'ID Proof',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[160px] whitespace-nowrap',
       render: (staff) => (
-        <div className="space-y-1 whitespace-nowrap">
-          <div className="flex items-center gap-1.5 font-semibold text-slate-900 text-xs">
-            <CreditCard className="w-3.5 h-3.5 text-[#023526] shrink-0" />
-            <span>{staff.idProofType || 'Aadhaar Card'}</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <span className="text-[11px] font-mono font-semibold text-slate-800 bg-slate-100 px-2 py-0.5 rounded border border-slate-300 inline-block">
-              {staff.idProofNumber || staff.aadhaarNumber || 'Verified'}
-            </span>
-            <span
-              title="KYC Verified"
-              className="bg-emerald-50 text-emerald-700 p-0.5 rounded border border-emerald-200 shrink-0"
-            >
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-            </span>
-          </div>
+        <div className="space-y-0.5 whitespace-nowrap">
+          <p className="text-sm font-medium text-[#111827]">
+            {staff.idProofType || 'Aadhaar Card'}
+          </p>
+          <p className="text-xs font-mono text-[#6b7280]">
+            {staff.idProofNumber || staff.aadhaarNumber || 'Verified'}
+          </p>
         </div>
       ),
     },
     {
       key: 'currentAssignment',
       header: 'Current Duty',
-      className: 'whitespace-nowrap',
+      className: 'min-w-[190px] whitespace-nowrap',
       render: (staff) =>
         staff.currentAssignment ? (
           <div className="space-y-0.5 max-w-[200px]">
-            <span className="font-bold text-slate-900 block text-xs truncate">
+            <p className="font-medium text-[#111827] truncate">
               {staff.currentAssignment.eventName}
-            </span>
-            <span className="text-xs text-slate-600 font-medium flex items-center gap-1 truncate">
-              <Building2 className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-              {staff.currentAssignment.venue}
-            </span>
-            <span className="inline-block text-[10.5px] font-mono bg-emerald-50 text-emerald-800 border border-emerald-200 px-1.5 py-0.5 rounded font-bold">
-              {staff.currentAssignment.bookingId}
-            </span>
+            </p>
+            <p className="text-xs text-[#6b7280] truncate">
+              {staff.currentAssignment.venue} · {staff.currentAssignment.bookingId}
+            </p>
           </div>
         ) : (
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-300 whitespace-nowrap">
-            <span className="w-1.5 h-1.5 rounded-full bg-slate-500" />
-            Standby / Available
+          <span className="inline-flex items-center rounded-full bg-[#f3f4f6] px-2.5 py-0.5 text-xs font-medium text-[#6b7280] whitespace-nowrap">
+            Standby
           </span>
         ),
     },
     {
       key: 'earnings',
       header: 'Earnings',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[130px] whitespace-nowrap',
       render: (staff) => (
         <div className="whitespace-nowrap">
-          <span className="font-bold text-slate-900 text-[13px] block">
+          <p className="font-semibold text-[#111827] tabular-nums">
             ₹{staff.earnings.total.toLocaleString('en-IN')}
-          </span>
-          <span className="text-xs text-slate-600 font-medium">
-            {staff.assignedEventsCount} events handled
-          </span>
+          </p>
+          <p className="text-xs text-[#6b7280]">
+            {staff.assignedEventsCount} events
+          </p>
         </div>
       ),
     },
@@ -563,43 +537,36 @@ export default function ValetStaffView() {
       key: 'status',
       header: 'Status',
       align: 'center',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[115px] whitespace-nowrap',
       render: (staff) => (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${staff.status === 'Available'
-            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${staff.status === 'Available'
+            ? 'bg-[#10b981]/10 text-[#10b981]'
             : staff.status === 'On Duty'
-              ? 'bg-amber-50 text-amber-800 border-amber-200'
+              ? 'bg-[#f59e0b]/10 text-[#f59e0b]'
               : staff.status === 'Assigned'
-                ? 'bg-sky-50 text-sky-800 border-sky-200'
-                : 'bg-slate-100 text-slate-700 border-slate-300'
+                ? 'bg-[#3b82f6]/10 text-[#3b82f6]'
+                : 'bg-[#f3f4f6] text-[#374151]'
             }`}
         >
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${staff.status === 'Available' || staff.status === 'On Duty'
-              ? 'bg-emerald-500 animate-pulse'
-              : staff.status === 'Assigned'
-                ? 'bg-sky-500'
-                : 'bg-slate-500'
-              }`}
-          />
           {staff.status}
         </span>
       ),
     },
     {
       key: 'actions',
-      header: 'Action',
-      align: 'center',
-      className: 'w-px whitespace-nowrap',
+      header: 'Actions',
+      align: 'right',
+      className: 'whitespace-nowrap',
       render: (staff) => (
-        <div className="flex justify-center">
+        <div className="flex justify-end">
           <Link
             href={`/admin/valet-staff/${staff.id}`}
-            className="p-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white rounded-md border border-indigo-200 hover:border-indigo-600 transition-all inline-flex items-center justify-center shadow-2xs active:scale-95 cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-md bg-[#023526]/10 text-[#023526] transition-colors hover:bg-[#023526]/20 cursor-pointer"
             title="View Valet Staff Profile"
+            aria-label="View staff"
           >
-            <Eye className="w-4 h-4" />
+            <Eye className="h-4 w-4" />
           </Link>
         </div>
       ),
@@ -611,8 +578,8 @@ export default function ValetStaffView() {
       label: 'Total Valet Staff',
       value: totalCount,
       icon: Users,
-      accentColor: 'emerald',
-      valueColor: 'text-slate-900',
+      accentColor: 'indigo',
+      valueColor: 'text-[#111827]',
       active: statusFilter === 'All',
       onClick: () => {
         setStatusFilter('All');
@@ -624,7 +591,7 @@ export default function ValetStaffView() {
       value: onDutyCount,
       icon: ShieldCheck,
       accentColor: 'emerald',
-      valueColor: 'text-emerald-700',
+      valueColor: 'text-[#111827]',
       active: statusFilter === 'On Duty',
       onClick: () => {
         setStatusFilter(statusFilter === 'On Duty' ? 'All' : 'On Duty');
@@ -635,8 +602,8 @@ export default function ValetStaffView() {
       label: 'Available Standby',
       value: availableCount,
       icon: CheckCircle,
-      accentColor: 'sky',
-      valueColor: 'text-sky-700',
+      accentColor: 'blue',
+      valueColor: 'text-[#111827]',
       active: statusFilter === 'Available',
       onClick: () => {
         setStatusFilter(statusFilter === 'Available' ? 'All' : 'Available');

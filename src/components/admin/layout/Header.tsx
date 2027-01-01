@@ -37,8 +37,85 @@ export default function Header() {
 
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const dropdownRef = useRef<HTMLDivElement>(null);
   const notificationsRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  const quickNavItems = [
+    { title: 'Dashboard Overview', category: 'Overview', href: '/admin/dashboard', keywords: 'home metrics stats revenue' },
+    { title: 'Live Operations Center', category: 'Overview', href: '/admin/live-operations', keywords: 'live trips tracking dispatch online' },
+    { title: 'Driver Bookings', category: 'Bookings', href: '/admin/driver-bookings', keywords: 'trips orders rides local outstation' },
+    { title: 'Driver To Driver Bookings', category: 'Bookings', href: '/admin/d-to-d-bookings', keywords: 'd2d peer transfer' },
+    { title: 'Valet Bookings', category: 'Bookings', href: '/admin/valet-bookings', keywords: 'events parking wedding corporate' },
+    { title: 'Job Postings', category: 'Bookings', href: '/admin/job-postings', keywords: 'permanent monthly salary jobs' },
+    { title: 'All Drivers', category: 'Fleet', href: '/admin/drivers', keywords: 'driver directory list fleet' },
+    { title: 'Pending Drivers', category: 'Fleet', href: '/admin/drivers/pending', keywords: 'approval onboarding verify kyc' },
+    { title: 'Approved Drivers', category: 'Fleet', href: '/admin/drivers/approved', keywords: 'verified active drivers' },
+    { title: 'Online Duty Drivers', category: 'Fleet', href: '/admin/drivers/online', keywords: 'available duty online' },
+    { title: 'Duty & Face Logs', category: 'Fleet', href: '/admin/drivers/duty-verifications', keywords: 'selfie verification face check' },
+    { title: 'Suspended Drivers', category: 'Fleet', href: '/admin/drivers/suspended', keywords: 'blocked rejected inactive' },
+    { title: 'Subscribed Drivers', category: 'Fleet', href: '/admin/driver-subscriptions', keywords: 'pass active expiring expired' },
+    { title: 'Valet Staff Roster', category: 'Fleet', href: '/admin/valet-staff', keywords: 'attendants staff roster' },
+    { title: 'Customers', category: 'Users', href: '/admin/customers', keywords: 'users clients accounts' },
+    { title: 'Driver & Valet Prices', category: 'Settings', href: '/admin/pricing', keywords: 'tariff fare rates surge' },
+    { title: 'Permanent Jobs', category: 'Settings', href: '/admin/permanent-jobs', keywords: 'packages salary shift' },
+    { title: 'Charges & Limits', category: 'Settings', href: '/admin/charges-limits', keywords: 'refer earn rejection penalty job posting fee' },
+    { title: 'Payment Config', category: 'Settings', href: '/admin/payment-config', keywords: 'razorpay keys gateway' },
+    { title: 'Email Setting', category: 'Settings', href: '/admin/email-setting', keywords: 'smtp mail sender' },
+    { title: 'Cancellation Policy', category: 'Settings', href: '/admin/cancellation-policy', keywords: 'refund penalty waiting' },
+    { title: 'Driver & Staff Payouts', category: 'Finance', href: '/admin/payouts', keywords: 'settlements bank withdrawal' },
+    { title: 'Transactions & Logs', category: 'Finance', href: '/admin/transactions', keywords: 'payments ledger commission' },
+    { title: 'Subscription Plans', category: 'Finance', href: '/admin/driver-subscription-plans', keywords: 'pass plans pricing' },
+    { title: 'Subscription Payments', category: 'Finance', href: '/admin/subscription-payments', keywords: 'pass revenue payments' },
+    { title: 'Support Desk', category: 'Support', href: '/admin/support', keywords: 'tickets queries help contact issues' },
+    { title: 'User App Banners', category: 'Engagement', href: '/admin/banners', keywords: 'banners carousel promo' },
+    { title: 'Driver App Banners', category: 'Engagement', href: '/admin/driver-banners', keywords: 'driver banners promo' },
+    { title: 'Staff & Admin Team', category: 'Administration', href: '/admin/admin-users', keywords: 'admins users team staff' },
+    { title: 'Login Devices', category: 'Administration', href: '/admin/login-devices', keywords: 'sessions devices logout security' },
+    { title: 'Roles & Permissions', category: 'Administration', href: '/admin/roles-permissions', keywords: 'rbac access matrix' },
+    { title: 'My Profile & Security', category: 'Account', href: '/admin/profile', keywords: 'profile password account' },
+  ];
+
+  const filteredNavItems = quickNavItems.filter((item) => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      item.title.toLowerCase().includes(q) ||
+      item.category.toLowerCase().includes(q) ||
+      item.keywords.toLowerCase().includes(q) ||
+      item.href.toLowerCase().includes(q)
+    );
+  });
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen(true);
+        setTimeout(() => searchInputRef.current?.focus(), 0);
+      } else if (e.key === 'Escape') {
+        setSearchOpen(false);
+        setSearchQuery('');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    const handleSearchOutside = (event: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+        setSearchOpen(false);
+      }
+    };
+    if (searchOpen) {
+      document.addEventListener('mousedown', handleSearchOutside);
+    }
+    return () => document.removeEventListener('mousedown', handleSearchOutside);
+  }, [searchOpen]);
 
   // Sync notifications from API via Zustand
   useEffect(() => {
@@ -158,6 +235,10 @@ export default function Header() {
     '/admin/valet-bookings': {
       title: 'Valet Event Bookings',
       subtitle: 'Event valet parking requests, venue locations, and staff requirements',
+    },
+    '/admin/job-postings': {
+      title: 'Job Postings',
+      subtitle: 'All permanent & monthly driver job postings created by customers',
     },
     '/admin/valet-staff': {
       title: 'Valet Event Staff Roster',
@@ -315,8 +396,14 @@ export default function Header() {
         subtitle: 'Support ticket escalation, user statement, driver report, and resolution',
       };
     }
+    if (pathname.startsWith('/admin/job-postings/')) {
+      return {
+        title: 'Job Posting Details',
+        subtitle: 'Posting information, customer contact, assigned driver, and payment status',
+      };
+    }
     return {
-      title: 'DrivePulse & Valet Admin',
+      title: 'DRIVONIX Admin',
       subtitle: 'Manage drivers, valet staff, subscriptions, and platform bookings',
     };
   };
@@ -326,26 +413,101 @@ export default function Header() {
   const { isCollapsed, isMobileOpen, toggleSidebar } = useSidebarStore();
 
   return (
-    <header className="h-16 bg-white border-b border-[#e7dbc5]/80 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 shadow-xs">
-      {/* Page Title & Subtitle + Sidebar Toggle (Visible only when sidebar is closed) */}
-      <div className="flex items-center gap-3">
+    <header className="h-[68px] bg-white/95 backdrop-blur border-b border-[#e5e7eb]/80 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
+      {/* Left: Sidebar Toggle + Global Quick Search */}
+      <div className="flex flex-1 items-center gap-3 min-w-0">
         {(isCollapsed || !isMobileOpen) && (
           <button
             onClick={toggleSidebar}
-            className={`p-1.5 text-slate-600 hover:text-[#023526] hover:bg-emerald-50/70 rounded-lg transition-colors border border-transparent hover:border-[#e7dbc5] focus:outline-none cursor-pointer ${!isCollapsed ? 'flex lg:hidden' : 'flex'
+            className={`p-2 text-[#6b7280] hover:text-[#6366f1] hover:bg-[#6366f1]/5 rounded-lg transition-colors border border-[#e5e7eb]/80 bg-[#f9fafb] hover:border-[#6366f1]/30 focus:outline-none cursor-pointer shrink-0 ${!isCollapsed ? 'flex lg:hidden' : 'flex'
               }`}
             title="Open / Expand Sidebar"
             aria-label="Open Sidebar"
           >
-            <PanelLeftOpen className="w-5 h-5 text-[#023526]" />
+            <PanelLeftOpen className="w-4 h-4" />
           </button>
         )}
 
-        <div>
-          <h2 className="text-base font-bold text-[#023526] tracking-tight flex items-center gap-2">
-            {currentHeaderInfo.title}
-          </h2>
-          <p className="text-[11px] text-slate-500 hidden sm:block">{currentHeaderInfo.subtitle}</p>
+        <div ref={searchRef} className="relative w-full max-w-xl">
+          {searchOpen ? (
+            <div className="flex h-10 w-full items-center gap-2 rounded-xl border border-[#6366f1]/40 bg-white px-3 shadow-[0_1px_3px_0_rgb(0_0_0/0.05)] ring-4 ring-[#6366f1]/10">
+              <Search className="h-4 w-4 shrink-0 text-[#6366f1]" />
+              <input
+                ref={searchInputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search pages, bookings, drivers, settings..."
+                autoFocus
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && filteredNavItems.length > 0) {
+                    router.push(filteredNavItems[0].href);
+                    setSearchOpen(false);
+                    setSearchQuery('');
+                  } else if (e.key === 'Escape') {
+                    setSearchOpen(false);
+                    setSearchQuery('');
+                  }
+                }}
+                className="flex-1 bg-transparent text-sm text-[#111827] outline-none placeholder:text-[#6b7280]"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="text-xs font-medium text-[#6b7280] hover:text-[#111827] cursor-pointer"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchOpen(true);
+                setTimeout(() => searchInputRef.current?.focus(), 0);
+              }}
+              className="flex h-10 w-full items-center gap-2 rounded-xl border border-[#e5e7eb]/80 bg-[#f9fafb] px-3 text-sm text-[#6b7280] shadow-[0_1px_2px_0_rgb(0_0_0/0.03)] transition-colors hover:border-[#6366f1]/30 hover:text-[#111827] cursor-pointer"
+            >
+              <Search className="h-4 w-4 shrink-0" />
+              <span className="hidden flex-1 text-left sm:inline truncate">
+                Search pages, bookings, drivers, settings...
+              </span>
+              <span className="flex-1 text-left sm:hidden">Search...</span>
+              <kbd className="ml-auto hidden rounded-md border border-[#e5e7eb] bg-white px-1.5 py-0.5 text-[11px] font-semibold text-[#6b7280] sm:inline">
+                Ctrl K
+              </kbd>
+            </button>
+          )}
+
+          {searchOpen && (
+            <div className="absolute left-0 right-0 mt-2 max-h-80 overflow-y-auto rounded-xl border border-[#e5e7eb] bg-white p-1.5 shadow-[0_8px_24px_-6px_rgb(0_0_0/0.14),0_2px_6px_-2px_rgb(0_0_0/0.06)] z-50">
+              {filteredNavItems.length === 0 ? (
+                <div className="px-3 py-6 text-center text-sm text-[#6b7280]">
+                  No matching pages found for &ldquo;{searchQuery}&rdquo;
+                </div>
+              ) : (
+                filteredNavItems.map((item) => (
+                  <button
+                    key={item.href}
+                    type="button"
+                    onClick={() => {
+                      router.push(item.href);
+                      setSearchOpen(false);
+                      setSearchQuery('');
+                    }}
+                    className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-[#f3f4f6] cursor-pointer"
+                  >
+                    <span className="font-medium text-[#111827] truncate">{item.title}</span>
+                    <span className="shrink-0 rounded-full bg-[#6366f1]/10 px-2 py-0.5 text-[11px] font-medium text-[#6366f1]">
+                      {item.category}
+                    </span>
+                  </button>
+                ))
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -358,24 +520,24 @@ export default function Header() {
               setIsNotificationsOpen(!isNotificationsOpen);
               setIsProfileMenuOpen(false);
             }}
-            className="relative p-2 text-slate-600 hover:text-[#023526] hover:bg-[#faf8f5] rounded-lg transition-colors border border-transparent hover:border-[#e7dbc5] focus:outline-none cursor-pointer"
+            className="relative h-9 w-9 flex items-center justify-center text-[#6b7280] hover:text-[#6366f1] hover:bg-[#6366f1]/5 rounded-lg transition-colors border border-[#e5e7eb]/80 bg-[#f9fafb] hover:border-[#6366f1]/30 focus:outline-none cursor-pointer"
             title="Notifications"
           >
             <Bell className="w-4 h-4" />
             {unreadCount > 0 && (
-              <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#ef4444] ring-2 ring-white"></span>
             )}
           </button>
 
           {isNotificationsOpen && (
             <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-xl shadow-xl border border-slate-200/90 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
               {/* Popover Header */}
-              <div className="p-3.5 bg-gradient-to-r from-emerald-950 to-[#023526] text-white flex items-center justify-between">
+              <div className="p-3.5 bg-[#f9fafb] border-b border-[#e5e7eb] flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Bell className="w-4 h-4 text-[#c5a880]" />
-                  <h4 className="text-xs font-bold text-white tracking-tight">Notifications</h4>
+                  <Bell className="w-4 h-4 text-[#6366f1]" />
+                  <h4 className="text-xs font-semibold text-[#111827] tracking-tight">Notifications</h4>
                   {unreadCount > 0 && (
-                    <span className="px-1.5 py-0.5 bg-rose-500 text-white text-[9px] font-extrabold rounded-full">
+                    <span className="px-1.5 py-0.5 bg-[#6366f1]/10 text-[#6366f1] text-[10px] font-semibold rounded-md">
                       {unreadCount} New
                     </span>
                   )}
@@ -383,7 +545,7 @@ export default function Header() {
                 {unreadCount > 0 && (
                   <button
                     onClick={handleMarkAllClick}
-                    className="text-[10px] text-[#c5a880] hover:text-white font-bold transition-colors cursor-pointer"
+                    className="text-[11px] text-[#6366f1] hover:text-[#4f46e5] font-medium transition-colors cursor-pointer"
                   >
                     Mark all as read
                   </button>
@@ -442,7 +604,7 @@ export default function Header() {
           )}
         </div>
 
-        <div className="h-6 w-[1px] bg-slate-200 mx-1 hidden sm:block"></div>
+        <div className="h-6 w-[1px] bg-[#e5e7eb] mx-1 hidden sm:block"></div>
 
         {/* Admin Profile Smart Adjusting Popover */}
         <div className="relative" ref={dropdownRef}>
@@ -451,20 +613,20 @@ export default function Header() {
               setIsProfileMenuOpen(!isProfileMenuOpen);
               setIsNotificationsOpen(false);
             }}
-            className="flex items-center gap-2.5 p-1.5 hover:bg-[#faf8f5] rounded-lg transition-colors border border-transparent hover:border-[#e7dbc5] focus:outline-none"
+            className="flex items-center gap-2.5 p-1.5 hover:bg-[#f3f4f6] rounded-lg transition-colors border border-transparent hover:border-[#e5e7eb] focus:outline-none"
             title="My Profile & Options"
           >
             <img
               src={currentAdmin.avatar}
               alt={currentAdmin.name}
-              className="w-8 h-8 rounded-full object-cover ring-2 ring-[#c5a880] shadow-xs"
+              className="w-8 h-8 rounded-full object-cover ring-1 ring-[#e5e7eb]"
             />
             <div className="hidden lg:block text-left">
-              <h3 className="text-xs font-semibold text-slate-900 leading-none">{currentAdmin.name}</h3>
-              <span className="text-[10px] text-[#9c7f56] font-bold">{currentAdmin.role}</span>
+              <h3 className="text-xs font-semibold text-[#111827] leading-none">{currentAdmin.name}</h3>
+              <span className="text-[11px] text-[#6b7280] font-medium">{currentAdmin.role}</span>
             </div>
             <ChevronDown
-              className={`w-3.5 h-3.5 text-slate-400 hidden lg:block transition-transform duration-200 ${isProfileMenuOpen ? 'rotate-180' : ''
+              className={`w-3.5 h-3.5 text-[#6b7280] hidden lg:block transition-transform duration-200 ${isProfileMenuOpen ? 'rotate-180' : ''
                 }`}
             />
           </button>
@@ -473,19 +635,19 @@ export default function Header() {
           {isProfileMenuOpen && (
             <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-xl border border-slate-200/90 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
               {/* Header Info */}
-              <div className="p-3.5 bg-gradient-to-r from-emerald-950 to-[#023526] text-white border-b border-emerald-800">
+              <div className="p-3.5 bg-[#f9fafb] border-b border-[#e5e7eb]">
                 <div className="flex items-center gap-3">
                   <img
                     src={currentAdmin.avatar}
                     alt={currentAdmin.name}
-                    className="w-10 h-10 rounded-full object-cover ring-2 ring-[#fcd34d] shadow-sm shrink-0"
+                    className="w-10 h-10 rounded-full object-cover ring-1 ring-[#e5e7eb] shrink-0"
                   />
                   <div className="min-w-0 flex-1">
-                    <h4 className="text-xs font-bold text-white tracking-tight truncate">{currentAdmin.name}</h4>
-                    <p className="text-[10px] text-emerald-200 truncate">
+                    <h4 className="text-xs font-semibold text-[#111827] tracking-tight truncate">{currentAdmin.name}</h4>
+                    <p className="text-[11px] text-[#6b7280] truncate">
                       {currentAdmin.email || 'rajesh.admin@drivervalet.com'}
                     </p>
-                    <span className="inline-block mt-1 px-2 py-0.5 bg-[#fcd34d] text-[#011f16] text-[9px] font-extrabold uppercase rounded">
+                    <span className="inline-block mt-1 px-2 py-0.5 bg-[#6366f1]/10 text-[#6366f1] text-[10px] font-semibold uppercase rounded-md">
                       {currentAdmin.role}
                     </span>
                   </div>

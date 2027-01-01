@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import DataTable, { Column } from '@/components/ui/DataTable';
 import MetricCard, { MetricCardProps } from '@/components/ui/MetricCard';
+import SmartAvatar from '@/components/ui/SmartAvatar';
 import {
   CreditCard,
   Check,
@@ -87,15 +88,15 @@ export default function DriverPayoutsView() {
     {
       key: 'payoutNumber',
       header: 'Payout ID',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[120px] whitespace-nowrap',
       render: (p) => {
         const hasClaimHold = damageClaims?.some((c) => c.driverName === p.driverOrStaffName && c.payoutHoldStatus);
         return (
           <div className="whitespace-nowrap">
-            <span className="font-bold text-slate-900 font-mono text-[13px]">{p.payoutNumber}</span>
+            <span className="font-semibold text-[#111827]">{p.payoutNumber}</span>
             {hasClaimHold && (
-              <span className="block text-[10px] font-bold text-rose-700 uppercase bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded mt-0.5 w-fit">
-                Claim Hold Active
+              <span className="block text-xs font-medium text-[#ef4444] bg-[#ef4444]/10 px-2 py-0.5 rounded-full mt-1 w-fit">
+                Claim Hold
               </span>
             )}
           </div>
@@ -105,71 +106,46 @@ export default function DriverPayoutsView() {
     {
       key: 'driverOrStaffName',
       header: 'Beneficiary',
-      className: 'whitespace-nowrap',
+      className: 'min-w-[200px] whitespace-nowrap',
       render: (p) => (
         <div className="flex items-center gap-2.5">
-          {p.driverOrStaffAvatar ? (
-            <img
-              src={p.driverOrStaffAvatar}
-              alt={p.driverOrStaffName}
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-              }}
-              className="w-9 h-9 rounded-full object-cover ring-2 ring-slate-200 shrink-0"
-            />
-          ) : (
-            <div className="w-9 h-9 rounded-full bg-primary-light text-primary font-semibold text-xs flex items-center justify-center ring-2 ring-slate-200 shrink-0">
-              {p.driverOrStaffName?.charAt(0)?.toUpperCase() || 'D'}
-            </div>
-          )}
-          <div>
-            <p className="font-bold text-slate-900 text-[13px] leading-tight">{p.driverOrStaffName}</p>
-            <div className="flex items-center gap-1.5 text-xs text-slate-700 font-medium mt-0.5">
-              <span>{p.role}</span>
-              {p.driverOrStaffPhone && (
-                <>
-                  <span className="text-slate-400">•</span>
-                  <a
-                    href={`tel:${p.driverOrStaffPhone}`}
-                    className="inline-flex items-center gap-1 hover:text-emerald-700 hover:underline font-semibold transition-colors"
-                  >
-                    <Phone className="w-3 h-3 text-slate-500 shrink-0" />
-                    <span>{p.driverOrStaffPhone}</span>
-                  </a>
-                </>
-              )}
-            </div>
+          <SmartAvatar name={p.driverOrStaffName} src={p.driverOrStaffAvatar} gradient="indigo" fallback="D" />
+          <div className="min-w-0">
+            <p className="font-medium text-[#111827] truncate">{p.driverOrStaffName}</p>
+            <p className="text-xs text-[#6b7280] tabular-nums truncate">
+              {p.role}{p.driverOrStaffPhone ? ` · ${p.driverOrStaffPhone}` : ''}
+            </p>
           </div>
         </div>
       ),
     },
     {
       key: 'period',
-      header: 'Settlement Period',
-      className: 'whitespace-nowrap',
+      header: 'Period',
+      className: 'min-w-[150px] whitespace-nowrap',
       render: (p) => (
         <div className="whitespace-nowrap">
-          <p className="font-bold text-slate-900 text-xs">{p.period}</p>
-          <p className="text-[11px] text-slate-600 font-medium mt-0.5">{p.totalTripsOrEvents} trips/events</p>
+          <p className="font-medium text-[#111827]">{p.period}</p>
+          <p className="text-xs text-[#6b7280]">{p.totalTripsOrEvents} trips/events</p>
         </div>
       ),
     },
     {
       key: 'grossAmount',
-      header: 'Gross Revenue',
+      header: 'Gross',
       align: 'right',
-      className: 'w-px whitespace-nowrap',
-      render: (p) => <span className="font-bold text-slate-900 text-[13px]">₹{(p.grossAmount ?? 0).toLocaleString('en-IN')}</span>,
+      className: 'min-w-[110px] whitespace-nowrap',
+      render: (p) => <span className="font-medium text-[#374151] tabular-nums">₹{(p.grossAmount ?? 0).toLocaleString('en-IN')}</span>,
     },
     {
       key: 'platformCommission',
       header: 'Deductions',
       align: 'right',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[130px] whitespace-nowrap',
       render: (p) => (
         <div className="text-right whitespace-nowrap">
-          <p className="text-rose-700 font-semibold text-xs">-₹{(p.platformCommission ?? 0).toLocaleString('en-IN')} (Comm)</p>
-          <p className="text-[11px] text-slate-600 font-medium">-₹{(p.taxDeducted ?? 0).toLocaleString('en-IN')} (TDS)</p>
+          <p className="text-[#ef4444] font-medium text-xs tabular-nums">-₹{(p.platformCommission ?? 0).toLocaleString('en-IN')} comm</p>
+          <p className="text-xs text-[#6b7280] tabular-nums">-₹{(p.taxDeducted ?? 0).toLocaleString('en-IN')} TDS</p>
         </div>
       ),
     },
@@ -177,29 +153,29 @@ export default function DriverPayoutsView() {
       key: 'netPayout',
       header: 'Net Payout',
       align: 'right',
-      className: 'w-px whitespace-nowrap',
-      render: (p) => <span className="font-bold text-emerald-700 text-[13px]">₹{(p.netPayout ?? 0).toLocaleString('en-IN')}</span>,
+      className: 'min-w-[120px] whitespace-nowrap',
+      render: (p) => <span className="font-semibold text-[#111827] tabular-nums">₹{(p.netPayout ?? 0).toLocaleString('en-IN')}</span>,
     },
     {
       key: 'bankAccount',
-      header: 'Bank Account',
-      className: 'w-px whitespace-nowrap',
-      render: (p) => <span className="text-slate-800 font-mono font-semibold text-xs whitespace-nowrap">{p.bankAccount}</span>,
+      header: 'Bank',
+      className: 'min-w-[130px] whitespace-nowrap',
+      render: (p) => <span className="text-[#6b7280] font-mono text-xs whitespace-nowrap">{p.bankAccount}</span>,
     },
     {
       key: 'status',
       header: 'Status',
       align: 'center',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[130px] whitespace-nowrap',
       render: (p) => (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${p.status === 'Completed'
-            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${p.status === 'Completed'
+            ? 'bg-[#10b981]/10 text-[#10b981]'
             : p.status === 'Pending Approval'
-              ? 'bg-amber-50 text-amber-800 border-amber-200'
+              ? 'bg-[#f59e0b]/10 text-[#f59e0b]'
               : p.status === 'Processing'
-                ? 'bg-sky-50 text-sky-800 border-sky-200'
-                : 'bg-rose-50 text-rose-800 border-rose-200'
+                ? 'bg-[#3b82f6]/10 text-[#3b82f6]'
+                : 'bg-[#ef4444]/10 text-[#ef4444]'
             }`}
         >
           {p.status}
@@ -208,17 +184,19 @@ export default function DriverPayoutsView() {
     },
     {
       key: 'actions',
-      header: 'Action',
+      header: 'Actions',
       align: 'right',
-      className: 'w-px whitespace-nowrap',
+      className: 'whitespace-nowrap',
       render: (p: any) => (
-        <div className="whitespace-nowrap flex items-center justify-end gap-2">
+        <div className="whitespace-nowrap flex items-center justify-end gap-1">
           <button
             type="button"
             onClick={() => setSelectedPayout(p)}
-            className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs rounded-lg transition-all flex items-center gap-1 cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-md bg-[#023526]/10 text-[#023526] transition-colors hover:bg-[#023526]/20 cursor-pointer"
+            title="View Payout"
+            aria-label="View payout"
           >
-            <Eye className="w-3.5 h-3.5" /> View
+            <Eye className="h-4 w-4" />
           </button>
           {(p.status === 'Pending' || p.status === 'Pending Approval') && (
             <button
@@ -227,7 +205,7 @@ export default function DriverPayoutsView() {
                 setActionNote('');
                 setActionModal({ payout: p, type: 'Completed' });
               }}
-              className="px-3 py-1.5 bg-[#023526] hover:bg-[#034834] text-white font-bold text-xs rounded-lg shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+              className="ml-1 px-2.5 py-1 bg-[#6366f1]/10 hover:bg-[#6366f1]/20 text-[#6366f1] font-medium text-xs rounded-md transition-colors flex items-center gap-1 cursor-pointer"
             >
               <Check className="w-3.5 h-3.5" /> Approve
             </button>
@@ -245,7 +223,7 @@ export default function DriverPayoutsView() {
       value: `₹${pendingPayoutVolume.toLocaleString('en-IN')}`,
       icon: Clock,
       accentColor: 'amber',
-      valueColor: 'text-amber-700',
+      valueColor: 'text-[#111827]',
       active: statusFilter === 'Pending Approval',
       onClick: () => setStatusFilter(statusFilter === 'Pending Approval' ? 'All' : 'Pending Approval'),
     },
@@ -254,7 +232,7 @@ export default function DriverPayoutsView() {
       value: `₹${totalPayoutVolume.toLocaleString('en-IN')}`,
       icon: CreditCard,
       accentColor: 'emerald',
-      valueColor: 'text-emerald-700',
+      valueColor: 'text-[#111827]',
       active: statusFilter === 'Completed',
       onClick: () => setStatusFilter(statusFilter === 'Completed' ? 'All' : 'Completed'),
     },
@@ -262,8 +240,8 @@ export default function DriverPayoutsView() {
       label: 'Platform Commission Retention',
       value: `₹${totalCommissionRetention.toLocaleString('en-IN')}`,
       icon: TrendingUp,
-      accentColor: 'slate',
-      valueColor: 'text-slate-900',
+      accentColor: 'indigo',
+      valueColor: 'text-[#111827]',
       active: statusFilter === 'All',
       onClick: () => setStatusFilter('All'),
     },
@@ -290,11 +268,11 @@ export default function DriverPayoutsView() {
         headerActions={
           <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-slate-600">Role:</span>
+              <span className="text-xs font-medium text-[#6b7280]">Role:</span>
               <select
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value)}
-                className="text-xs bg-white border border-slate-200 rounded-lg px-3 py-2 font-medium text-slate-800 focus:outline-none focus:border-slate-300 shadow-2xs cursor-pointer"
+                className="h-9 text-sm bg-white border border-[#e5e7eb] rounded-lg px-3 font-medium text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#6366f1] cursor-pointer"
               >
                 <option value="All">All Roles</option>
                 <option value="Driver">Drivers</option>
@@ -303,11 +281,11 @@ export default function DriverPayoutsView() {
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-slate-600">Status:</span>
+              <span className="text-xs font-medium text-[#6b7280]">Status:</span>
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="text-xs bg-white border border-slate-200 rounded-lg px-3 py-2 font-medium text-slate-800 focus:outline-none focus:border-slate-300 shadow-2xs cursor-pointer"
+                className="h-9 text-sm bg-white border border-[#e5e7eb] rounded-lg px-3 font-medium text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#6366f1] cursor-pointer"
               >
                 <option value="All">All Statuses</option>
                 <option value="Pending Approval">Pending Approval</option>

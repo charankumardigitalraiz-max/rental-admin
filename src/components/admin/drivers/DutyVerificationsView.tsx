@@ -3,6 +3,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import DataTable, { Column } from '@/components/ui/DataTable';
+import SmartAvatar from '@/components/ui/SmartAvatar';
+import { GradientCard } from '@/components/ui/GradientCard';
 import { useToast } from '@/context/ToastContext';
 import {
   ScanFace,
@@ -239,9 +241,9 @@ export default function DutyVerificationsView() {
     {
       key: 'driverId',
       header: 'Driver ID',
-      className: 'w-[120px]',
+      className: 'min-w-[120px] whitespace-nowrap',
       render: (r) => (
-        <span className="font-mono text-xs font-semibold text-slate-900 whitespace-nowrap min-w-[90px] inline-block">
+        <span className="font-medium text-[#111827] whitespace-nowrap inline-block">
           {r.driverId}
         </span>
       ),
@@ -249,18 +251,15 @@ export default function DutyVerificationsView() {
     {
       key: 'driver',
       header: 'Driver',
+      className: 'min-w-[180px] whitespace-nowrap',
       render: (r) => (
         <Link
           href={`/admin/drivers/${r.driverId}`}
           className="flex items-center gap-2.5 group cursor-pointer"
           title="View full driver profile"
         >
-          <img
-            src={r.driverAvatar}
-            alt={r.driverName}
-            className="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0 group-hover:ring-2 group-hover:ring-[#023526]/20 transition-all"
-          />
-          <span className="font-semibold text-slate-800 text-xs truncate group-hover:text-[#023526] group-hover:underline underline-offset-2 transition-colors">
+          <SmartAvatar name={r.driverName} src={r.driverAvatar} gradient="emerald" fallback="D" />
+          <span className="font-medium text-[#111827] truncate group-hover:text-[#023526] transition-colors">
             {r.driverName}
           </span>
         </Link>
@@ -281,33 +280,33 @@ export default function DutyVerificationsView() {
             <img
               src={r.kycPhoto}
               alt="KYC"
-              className="w-10 h-10 rounded-lg object-cover border border-slate-300 group-hover:border-slate-500 transition-colors"
+              className="w-10 h-10 rounded-lg object-cover ring-1 ring-[#e5e7eb] group-hover:ring-[#023526]/40 transition-all"
             />
-            <span className="absolute -bottom-1 -right-1 px-1 py-0.2 text-[8.5px] font-semibold bg-slate-800 text-white rounded">
+            <span className="absolute -bottom-1 -right-1 px-1 text-[8.5px] font-medium bg-[#111827] text-white rounded">
               KYC
             </span>
           </div>
 
-          <span className="text-slate-400 font-bold text-xs">➔</span>
+          <span className="text-[#9ca3af] text-xs">→</span>
 
           {/* Live Duty Selfie */}
           <div className="relative">
             <img
               src={r.liveSelfie}
               alt="Live Selfie"
-              className={`w-10 h-10 rounded-lg object-cover border-2 transition-all ${r.faceMatchScore >= 85
-                ? 'border-emerald-500 ring-2 ring-emerald-100'
+              className={`w-10 h-10 rounded-lg object-cover ring-2 transition-all ${r.faceMatchScore >= 85
+                ? 'ring-[#10b981]'
                 : r.faceMatchScore >= 60
-                  ? 'border-amber-500 ring-2 ring-amber-100'
-                  : 'border-rose-500 ring-2 ring-rose-100'
+                  ? 'ring-[#f59e0b]'
+                  : 'ring-[#ef4444]'
                 }`}
             />
             <span
-              className={`absolute -bottom-1 -right-1 px-1 py-0.2 text-[8.5px] font-semibold text-white rounded flex items-center gap-0.5 ${r.faceMatchScore >= 85
-                ? 'bg-emerald-600'
+              className={`absolute -bottom-1 -right-1 px-1 text-[8.5px] font-medium text-white rounded flex items-center gap-0.5 ${r.faceMatchScore >= 85
+                ? 'bg-[#10b981]'
                 : r.faceMatchScore >= 60
-                  ? 'bg-amber-600'
-                  : 'bg-rose-600'
+                  ? 'bg-[#f59e0b]'
+                  : 'bg-[#ef4444]'
                 }`}
             >
               <Camera className="w-2.5 h-2.5" />
@@ -322,12 +321,12 @@ export default function DutyVerificationsView() {
       header: 'Date & Time',
       render: (r) => (
         <div className="space-y-0.5">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800">
-            <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+          <div className="flex items-center gap-1.5 text-sm font-medium text-[#111827]">
+            <Calendar className="w-3.5 h-3.5 text-[#9ca3af] shrink-0" />
             <span>{formatDateDisplay(r.date) || 'Today'}</span>
           </div>
-          <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-medium">
-            <Clock className="w-3 h-3 text-slate-400 shrink-0" />
+          <div className="flex items-center gap-1.5 text-xs text-[#6b7280]">
+            <Clock className="w-3 h-3 text-[#9ca3af] shrink-0" />
             <span>{r.dutyStartTime}</span>
           </div>
         </div>
@@ -342,20 +341,20 @@ export default function DutyVerificationsView() {
           {/* View Details / All Historical Logs Button */}
           <Link
             href={`/admin/drivers/duty-verifications/${r.driverId}`}
-            className="p-1.5 text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200/80 rounded-md transition-all shadow-2xs cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-md bg-[#023526]/10 text-[#023526] hover:bg-[#023526]/20 transition-colors cursor-pointer"
             title="View All Duty Login Logs & History"
           >
-            <Eye className="w-3.5 h-3.5" />
+            <Eye className="w-4 h-4" />
           </Link>
 
           {/* Quick Approve (if not already verified) */}
           {r.status !== 'Verified' && (
             <button
               onClick={() => handleApprove(r.id, r.driverName)}
-              className="p-1.5 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 rounded-md transition-all shadow-2xs cursor-pointer"
+              className="flex h-8 w-8 items-center justify-center rounded-md bg-[#10b981]/10 text-[#059669] hover:bg-[#10b981]/20 transition-colors cursor-pointer"
               title="Approve Duty"
             >
-              <Check className="w-3.5 h-3.5" />
+              <Check className="w-4 h-4" />
             </button>
           )}
 
@@ -363,10 +362,10 @@ export default function DutyVerificationsView() {
           {r.status !== 'Duty Blocked' && (
             <button
               onClick={() => handleBlock(r.id, r.driverName)}
-              className="p-1.5 text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 rounded-md transition-all shadow-2xs cursor-pointer"
+              className="flex h-8 w-8 items-center justify-center rounded-md bg-[#ef4444]/10 text-[#dc2626] hover:bg-[#ef4444]/20 transition-colors cursor-pointer"
               title="Block Duty"
             >
-              <Ban className="w-3.5 h-3.5" />
+              <Ban className="w-4 h-4" />
             </button>
           )}
         </div>
@@ -375,88 +374,33 @@ export default function DutyVerificationsView() {
   ];
 
   return (
-    <div className="space-y-4">
-      {/* 4 Summary Stat Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {/* Total Duty Logins */}
-        <div
-          // onClick={() => {
-          //   setStatusFilter('All');
-          //   setCurrentPage(1);
-          // }}
-          className={`card-white p-3.5 border transition-all shadow-2xs ${statusFilter === 'All'
-            ? 'border-[#023526] ring-1 ring-[#023526]/20'
-            : 'border-slate-200/80 hover:border-slate-300'
-            }`}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Duty Logins</span>
-            <div className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
-              <ScanFace className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div className="text-2xl font-extrabold text-slate-900 tracking-tight">{stats.total || totalItems}</div>
-        </div>
-
-        {/* Verified & Active */}
-        <div
-          // onClick={() => {
-          //   setStatusFilter('Verified');
-          //   setCurrentPage(1);
-          // }}
-          className={`card-white p-3.5 border transition-all shadow-2xs ${statusFilter === 'Verified'
-            ? 'border-emerald-600 ring-1 ring-emerald-600/20'
-            : 'border-slate-200/80 hover:border-slate-300'
-            }`}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Verified & Active</span>
-            <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center">
-              <ShieldCheck className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div className="text-2xl font-extrabold text-emerald-700 tracking-tight">{stats.verified}</div>
-        </div>
-
-        {/* Needs Review / Mismatch */}
-        <div
-          // onClick={() => {
-          //   setStatusFilter('Under Review');
-          //   setCurrentPage(1);
-          // }}
-          className={`card-white p-3.5 border transition-all shadow-2xs ${statusFilter === 'Under Review'
-            ? 'border-amber-600 ring-1 ring-amber-600/20'
-            : 'border-slate-200/80 hover:border-slate-300'
-            }`}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800">Review / Flagged</span>
-            <div className="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center">
-              <ShieldAlert className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div className="text-2xl font-extrabold text-amber-700 tracking-tight">{stats.review}</div>
-        </div>
-
-        {/* Duty Blocked */}
-        <div
-          // onClick={() => {
-          //   setStatusFilter('Blocked');
-          //   setCurrentPage(1);
-          // }}
-          className={`card-white p-3.5 border transition-all shadow-2xs ${statusFilter === 'Blocked'
-            ? 'border-rose-600 ring-1 ring-rose-600/20'
-            : 'border-slate-200/80 hover:border-slate-300'
-            }`}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-rose-800">Duty Blocked</span>
-            <div className="w-7 h-7 rounded-lg bg-rose-100 text-rose-800 flex items-center justify-center">
-              <Ban className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div className="text-2xl font-extrabold text-rose-700 tracking-tight">{stats.blocked}</div>
-        </div>
+    <div className="space-y-6">
+      {/* 4 Gradient Summary Stat Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <GradientCard
+          title="Total Duty Logins"
+          value={String(stats.total || totalItems)}
+          variant="primary"
+          icon={<ScanFace className="w-4 h-4" />}
+        />
+        <GradientCard
+          title="Verified & Active"
+          value={String(stats.verified)}
+          variant="success"
+          icon={<ShieldCheck className="w-4 h-4" />}
+        />
+        <GradientCard
+          title="Review / Flagged"
+          value={String(stats.review)}
+          variant="warning"
+          icon={<ShieldAlert className="w-4 h-4" />}
+        />
+        <GradientCard
+          title="Duty Blocked"
+          value={String(stats.blocked)}
+          variant="danger"
+          icon={<Ban className="w-4 h-4" />}
+        />
       </div>
 
       {/* Global DataTable */}
@@ -484,24 +428,15 @@ export default function DutyVerificationsView() {
             setCurrentPage(1);
           },
         }}
-        // emptyMessage={
-        //   <div className="py-12 text-center text-slate-400">
-        //     <ScanFace className="w-8 h-8 mx-auto mb-2 text-slate-300" />
-        //     <p className="text-xs font-semibold text-slate-600">No duty verification records found</p>
-        //     <p className="text-[11px] text-slate-400 mt-0.5">
-        //       Drivers will appear here when they take a live selfie before going online.
-        //     </p>
-        //   </div>
-        // }
         headerActions={
           <div className="flex items-center gap-2">
             <button
               onClick={fetchLogs}
               disabled={isLoading}
-              className="p-2 text-slate-600 hover:text-slate-900 bg-white border border-slate-300 hover:border-slate-400 rounded-lg transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
+              className="flex h-9 w-9 items-center justify-center text-[#4b5563] hover:text-[#111827] bg-white border border-[#e5e7eb] hover:bg-[#f9fafb] rounded-lg transition-colors cursor-pointer disabled:opacity-50"
               title="Refresh logs from server"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-[#023526]' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-[#023526]' : ''}`} />
             </button>
             <div className="relative">
               <select
@@ -510,7 +445,7 @@ export default function DutyVerificationsView() {
                   setStatusFilter(e.target.value as 'All' | 'Under Review' | 'Verified' | 'Blocked');
                   setCurrentPage(1);
                 }}
-                className="appearance-none bg-white border border-slate-300 text-slate-800 text-xs font-semibold rounded-lg pl-8 pr-8 py-2 hover:border-slate-400 focus:outline-none focus:border-slate-600 cursor-pointer shadow-2xs transition-all"
+                className="appearance-none h-9 bg-white border border-[#e5e7eb] text-[#374151] text-sm font-medium rounded-lg pl-8 pr-8 hover:border-[#d1d5db] focus:outline-none focus:border-[#023526] cursor-pointer transition-colors"
                 title="Filter by status"
               >
                 <option value="All">All Verifications ({stats.total || totalItems})</option>
@@ -518,37 +453,41 @@ export default function DutyVerificationsView() {
                 <option value="Verified">Verified & Active ({stats.verified})</option>
                 <option value="Blocked">Duty Blocked ({stats.blocked})</option>
               </select>
-              <Filter className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Filter className="w-3.5 h-3.5 text-[#9ca3af] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-3.5 h-3.5 text-[#9ca3af] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           </div>
         }
       />
 
-      {/* ========================================================================= */}
-      {/* SIDE-BY-SIDE FACE COMPARISON & AUDIT MODAL                                */}
-      {/* ========================================================================= */}
+      {/* Side-by-side Face Comparison & Audit Modal */}
       {isModalOpen && selectedRecord && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col border border-slate-200 overflow-hidden max-h-[92vh]">
+        <div
+          onClick={() => setIsModalOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-2xl shadow-xl w-full max-w-2xl flex flex-col border border-[#e5e7eb] overflow-hidden max-h-[92vh]"
+          >
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50/50">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#e5e7eb] bg-white">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-emerald-100/80 text-emerald-900 flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-lg bg-[#023526]/10 text-[#023526] flex items-center justify-center shrink-0">
                   <ScanFace className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900">
+                  <h3 className="text-sm font-semibold text-[#111827]">
                     Live Duty Face Verification Audit
                   </h3>
-                  <p className="text-[11px] text-slate-500 font-mono">
-                    {selectedRecord.driverName} • {selectedRecord.driverId}
+                  <p className="text-xs text-[#6b7280]">
+                    {selectedRecord.driverName} · {selectedRecord.driverId}
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+                className="p-1.5 text-[#9ca3af] hover:text-[#374151] rounded-lg hover:bg-[#f3f4f6] transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -556,60 +495,59 @@ export default function DutyVerificationsView() {
 
             {/* Modal Body */}
             <div className="p-6 overflow-y-auto space-y-5">
-              {/* AI Confidence Meter Banner */}
+              {/* Confidence Meter Banner */}
               <div
-                className={`p-4 rounded-xl border flex items-center justify-between ${selectedRecord.faceMatchScore >= 85
-                  ? 'bg-emerald-50/80 border-emerald-200 text-emerald-950'
+                className={`p-4 rounded-xl flex items-center justify-between gap-3 ${selectedRecord.faceMatchScore >= 85
+                  ? 'bg-[#10b981]/10 text-[#065f46]'
                   : selectedRecord.faceMatchScore >= 60
-                    ? 'bg-amber-50/80 border-amber-200 text-amber-950'
-                    : 'bg-rose-50/80 border-rose-200 text-rose-950'
+                    ? 'bg-[#f59e0b]/10 text-[#92400e]'
+                    : 'bg-[#ef4444]/10 text-[#991b1b]'
                   }`}
               >
                 <div className="flex items-center gap-3">
                   <div
-                    className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm shrink-0 ${selectedRecord.faceMatchScore >= 85
-                      ? 'bg-emerald-600 text-white'
+                    className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold text-sm shrink-0 text-white ${selectedRecord.faceMatchScore >= 85
+                      ? 'bg-[#10b981]'
                       : selectedRecord.faceMatchScore >= 60
-                        ? 'bg-amber-600 text-white'
-                        : 'bg-rose-600 text-white'
+                        ? 'bg-[#f59e0b]'
+                        : 'bg-[#ef4444]'
                       }`}
                   >
                     {selectedRecord.faceMatchScore}%
                   </div>
                   <div>
-                    <div className="text-xs font-bold">
+                    <div className="text-sm font-semibold">
                       {selectedRecord.faceMatchScore >= 85
                         ? 'High Confidence Match'
                         : selectedRecord.faceMatchScore >= 60
                           ? 'Moderate Confidence - Review Recommended'
                           : 'Face Mismatch Detected (Possible Proxy Driver)'}
                     </div>
-                    <div className="text-[11px] opacity-80 mt-0.5">
+                    <div className="text-xs opacity-85 mt-0.5">
                       Liveness Test:{' '}
-                      <span className="font-semibold">
+                      <span className="font-medium">
                         {selectedRecord.livenessPassed ? 'Passed (Live Human Face)' : 'Failed'}
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-white/80 border border-current shadow-2xs">
+                <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-white text-[#111827] shrink-0">
                   {selectedRecord.status}
                 </span>
               </div>
 
               {/* Side-by-Side Images */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* Left: Registered KYC Photo */}
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+                  <div className="flex items-center justify-between text-xs font-medium text-[#374151]">
                     <span className="flex items-center gap-1.5">
-                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#10b981]" />
                       KYC Approved Photo
                     </span>
-                    <span className="text-[10.5px] text-slate-400 font-normal">Original Profile</span>
+                    <span className="text-[#6b7280]">Original Profile</span>
                   </div>
-                  <div className="relative aspect-4/3 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 shadow-2xs">
+                  <div className="relative aspect-4/3 rounded-xl overflow-hidden border border-[#e5e7eb] bg-[#f3f4f6]">
                     <img
                       src={selectedRecord.kycPhoto}
                       alt="KYC Registered"
@@ -618,18 +556,15 @@ export default function DutyVerificationsView() {
                   </div>
                 </div>
 
-                {/* Right: Live Duty Selfie */}
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+                  <div className="flex items-center justify-between text-xs font-medium text-[#374151]">
                     <span className="flex items-center gap-1.5">
-                      <Camera className="w-3.5 h-3.5 text-sky-600" />
+                      <Camera className="w-3.5 h-3.5 text-[#3b82f6]" />
                       Live Duty Selfie
                     </span>
-                    <span className="text-[10.5px] text-sky-700 font-normal font-mono">
-                      {selectedRecord.dutyStartTime}
-                    </span>
+                    <span className="text-[#2563eb]">{selectedRecord.dutyStartTime}</span>
                   </div>
-                  <div className="relative aspect-4/3 rounded-xl overflow-hidden border-2 border-sky-400 bg-slate-100 shadow-2xs">
+                  <div className="relative aspect-4/3 rounded-xl overflow-hidden ring-2 ring-[#3b82f6] bg-[#f3f4f6]">
                     <img
                       src={selectedRecord.liveSelfie}
                       alt="Live Selfie"
@@ -640,73 +575,73 @@ export default function DutyVerificationsView() {
               </div>
 
               {/* Audit Details Grid */}
-              <div className="bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-2.5">
-                <h4 className="text-xs font-semibold text-slate-800 uppercase tracking-wider">
-                  Verification & Device Metadata
-                </h4>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
+              <div className="rounded-xl border border-[#e5e7eb] divide-y divide-[#f3f4f6]">
+                <div className="px-4 py-3">
+                  <h4 className="text-xs font-semibold text-[#111827]">
+                    Verification & Device Metadata
+                  </h4>
+                </div>
+                <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div>
-                    <span className="text-slate-500 block text-[11px]">Capture Timestamp</span>
-                    <span className="font-semibold text-slate-800">{selectedRecord.timestamp}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-500 block text-[11px]">GPS Location</span>
-                    <span className="font-semibold text-slate-800 flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      {selectedRecord.location}
+                    <span className="text-[#6b7280] block">Capture Timestamp</span>
+                    <span className="font-medium text-[#111827] mt-0.5 block">
+                      {selectedRecord.timestamp}
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-500 block text-[11px]">Device Hardware</span>
-                    <span className="font-semibold text-slate-800 flex items-center gap-1">
-                      <Smartphone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      {selectedRecord.deviceModel}
+                    <span className="text-[#6b7280] block">GPS Location</span>
+                    <span className="font-medium text-[#111827] flex items-center gap-1 mt-0.5">
+                      <MapPin className="w-3.5 h-3.5 text-[#9ca3af] shrink-0" />
+                      {selectedRecord.location || '—'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-500 block text-[11px]">Network IP & App Build</span>
-                    <span className="font-semibold text-slate-800 font-mono text-[11px]">
-                      {selectedRecord.ipAddress} • {selectedRecord.appVersion}
+                    <span className="text-[#6b7280] block">Device Hardware</span>
+                    <span className="font-medium text-[#111827] flex items-center gap-1 mt-0.5">
+                      <Smartphone className="w-3.5 h-3.5 text-[#9ca3af] shrink-0" />
+                      {selectedRecord.deviceModel || '—'}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[#6b7280] block">Network IP & App Build</span>
+                    <span className="font-medium text-[#111827] mt-0.5 block">
+                      {selectedRecord.ipAddress || '—'} {selectedRecord.appVersion ? `· ${selectedRecord.appVersion}` : ''}
                     </span>
                   </div>
                 </div>
 
                 {selectedRecord.adminNotes && (
-                  <div className="pt-2 border-t border-slate-200 text-xs">
-                    <span className="text-slate-500 block text-[11px]">System / Admin Note</span>
-                    <p className="text-amber-800 font-medium mt-0.5">{selectedRecord.adminNotes}</p>
+                  <div className="px-4 py-3 text-xs">
+                    <span className="text-[#6b7280] block">System / Admin Note</span>
+                    <p className="text-[#b45309] font-medium mt-0.5">{selectedRecord.adminNotes}</p>
                   </div>
                 )}
               </div>
             </div>
 
             {/* Modal Actions */}
-            <div className="flex items-center justify-between px-6 py-4 border-t border-slate-200 bg-slate-50/50">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-6 py-4 border-t border-[#e5e7eb] bg-white">
               <button
                 onClick={() => handleRequestRetake(selectedRecord.id, selectedRecord.driverName)}
-                className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#374151] bg-white border border-[#e5e7eb] rounded-lg hover:bg-[#f9fafb] transition-colors cursor-pointer"
               >
-                <RefreshCw className="w-3.5 h-3.5 text-slate-500" />
+                <RefreshCw className="w-3.5 h-3.5 text-[#6b7280]" />
                 <span>Request Selfie Retake</span>
               </button>
 
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => {
-                    handleBlock(selectedRecord.id, selectedRecord.driverName);
-                  }}
-                  className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors shadow-2xs cursor-pointer"
+                  onClick={() => handleBlock(selectedRecord.id, selectedRecord.driverName)}
+                  className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#dc2626] bg-[#ef4444]/10 hover:bg-[#ef4444]/20 rounded-lg transition-colors cursor-pointer"
                 >
                   <Ban className="w-3.5 h-3.5" />
                   <span>Block Duty Access</span>
                 </button>
                 <button
-                  onClick={() => {
-                    handleApprove(selectedRecord.id, selectedRecord.driverName);
-                  }}
-                  className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#023526] hover:bg-[#034834] rounded-lg transition-colors shadow-2xs cursor-pointer"
+                  onClick={() => handleApprove(selectedRecord.id, selectedRecord.driverName)}
+                  className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#023526] hover:bg-[#034834] rounded-lg transition-colors cursor-pointer"
                 >
-                  <Check className="w-3.5 h-3.5 text-[#c5a880]" />
+                  <Check className="w-3.5 h-3.5" />
                   <span>Approve & Allow Orders</span>
                 </button>
               </div>

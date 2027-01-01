@@ -68,7 +68,7 @@ export default function DataTable<T>({
   searchValue,
   serverSearch,
   minLoadingDurationMs = 1500,
-  maxHeight = '520px',
+  maxHeight,
   height,
   tableContainerClassName,
 }: DataTableProps<T>) {
@@ -216,19 +216,19 @@ export default function DataTable<T>({
   };
 
   return (
-    <div className="overflow-hidden rounded-md border border-[#d5dce0] bg-white stat-card-surface isolate">
+    <div className="overflow-hidden rounded-xl border border-[#e5e7eb] bg-white shadow-[0_1px_3px_0_rgb(0_0_0/0.05),0_1px_2px_-1px_rgb(0_0_0/0.05)] isolate">
       {/* Table Header Bar with Search & Actions */}
       {(searchPlaceholder !== undefined || headerActions) && (
-        <div className="p-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-b border-slate-200 shadow-[0_1px_2px_0_rgba(15,23,42,0.04)] w-full bg-white">
+        <div className="px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-b border-[#e5e7eb] w-full bg-white">
           {searchPlaceholder !== undefined && (
-            <div className="relative w-full sm:w-72 shrink-0">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <div className="relative w-full sm:w-80 shrink-0">
+              <Search className="w-4 h-4 text-[#6b7280] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder={searchPlaceholder}
                 value={searchTerm}
                 onChange={handleSearch}
-                className="w-full pl-9.5 pr-3.5 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 placeholder-slate-400 shadow-[0_1px_3px_0_rgba(15,23,42,0.08)] focus:outline-none focus:ring-0 focus:border-slate-300 focus:shadow-[0_1px_3px_0_rgba(15,23,42,0.08)] transition-all"
+                className="w-full h-9 pl-9 pr-3 text-sm bg-white border border-[#e5e7eb] rounded-lg text-[#111827] placeholder:text-[#6b7280] focus:outline-none focus:border-[#023526] focus:ring-2 focus:ring-[#023526]/15 transition-shadow"
               />
             </div>
           )}
@@ -237,24 +237,22 @@ export default function DataTable<T>({
         </div>
       )}
 
-      {/* Table Container - Scoped scrollable container with fixed / max height constraint */}
+      {/* Table Container - Full height, horizontal scroll only when needed */}
       <div
-        className={`relative overflow-x-auto overflow-y-auto w-full min-h-[160px] ${isTailwindHeight ? height : ''
-          } ${isTailwindMaxHeight ? maxHeight : ''} ${tableContainerClassName || ''}`}
-        style={containerStyle}
+        className={`relative overflow-x-auto w-full min-h-[160px] ${tableContainerClassName || ''}`}
       >
-        {/* Scoped Table Loader Overlay: covers rows below the header */}
-        {showLoader && (
-          <TableLoader message="Updating records..." className="top-[38px] z-20" />
+        {/* Scoped Table Loader Overlay: only when refreshing existing rows */}
+        {showLoader && currentData.length > 0 && (
+          <TableLoader message="Updating records..." className="top-[41px]" />
         )}
 
-        <table className="w-full text-left text-xs text-slate-700 border-collapse">
-          <thead className="bg-slate-100 border-b border-slate-200 text-slate-700 font-bold uppercase tracking-wider text-[10.5px] sticky top-0 z-10 select-none">
+        <table className="data-table w-full text-left text-sm text-[#111827] border-collapse">
+          <thead className="bg-[#f3f4f6]/50 border-b border-[#e5e7eb] text-[#6b7280] font-semibold uppercase tracking-[0.04em] text-[11px] select-none">
             <tr>
               {columns.map((col) => (
                 <th
                   key={col.key}
-                  className={`py-3 px-4 font-bold bg-slate-100 ${col.className || ''} ${col.align === 'right'
+                  className={`py-3 px-4 font-semibold bg-[#f9fafb] whitespace-nowrap ${col.className || ''} ${col.align === 'right'
                     ? 'text-right'
                     : col.align === 'center'
                       ? 'text-center'
@@ -266,20 +264,38 @@ export default function DataTable<T>({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 text-slate-700 bg-white font-normal">
-            {currentData.length === 0 ? (
+          <tbody className="text-[#111827] bg-white font-normal">
+            {currentData.length === 0 && showLoader ? (
+              Array.from({ length: 5 }).map((_, rowIdx) => (
+                <tr key={`skeleton-${rowIdx}`} className="border-b border-[#e5e7eb] last:border-0">
+                  {columns.map((col, colIdx) => (
+                    <td key={`${col.key}-${rowIdx}`} className="px-4 py-3.5">
+                      <div
+                        className={`h-3.5 rounded-md bg-[#e5e7eb]/80 animate-pulse ${
+                          colIdx === 0
+                            ? 'w-24'
+                            : colIdx === columns.length - 1
+                              ? 'w-16 ml-auto'
+                              : rowIdx % 2 === 0
+                                ? 'w-28'
+                                : 'w-20'
+                        }`}
+                      />
+                    </td>
+                  ))}
+                </tr>
+              ))
+            ) : currentData.length === 0 ? (
               <tr>
                 <td colSpan={columns.length} className="py-12 px-4 text-center">
                   {!showLoader && (
-                    <div className="flex flex-col items-center justify-center space-y-3 py-4 max-w-md mx-auto select-none">
-                      <div className="w-14 h-14 rounded-full bg-emerald-50/80 border border-emerald-200/60 flex items-center justify-center text-primary shadow-xs">
-                        <FolderSearch className="w-7 h-7 text-primary" />
-                      </div>
+                    <div className="flex flex-col items-center gap-2 py-4 max-w-md mx-auto select-none">
+                      <FolderSearch className="w-8 h-8 text-[#6b7280]/40" />
                       <div className="space-y-1">
-                        <h4 className="text-sm font-bold text-slate-800 tracking-tight">
+                        <h4 className="text-sm font-medium text-[#111827]">
                           No Matching Data Records Found
                         </h4>
-                        <div className="text-xs text-slate-500 font-medium leading-relaxed">
+                        <div className="text-sm text-[#6b7280]">
                           {emptyMessage}
                         </div>
                       </div>
@@ -289,7 +305,7 @@ export default function DataTable<T>({
                             if (searchValue === undefined) setInternalSearchTerm('');
                             onSearchChange?.('');
                           }}
-                          className="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition-colors border border-slate-200 mt-1 shadow-2xs"
+                          className="px-3.5 py-1.5 bg-[#f3f4f6] hover:bg-[#e5e7eb] text-[#374151] text-xs font-medium rounded-lg transition-colors border border-[#e5e7eb] mt-1"
                         >
                           Clear Search Query
                         </button>
@@ -304,12 +320,12 @@ export default function DataTable<T>({
                 return (
                   <tr
                     key={keyExtractor(row)}
-                    className={`${customRowClass || 'hover:bg-slate-50/60'} transition-colors duration-150`}
+                    className={`border-b border-[#e5e7eb] last:border-0 transition-colors ${customRowClass || 'hover:bg-[#f3f4f6]/50'}`}
                   >
                     {columns.map((col) => (
                       <td
                         key={col.key}
-                        className={`py-3.5 px-4 align-middle ${col.className || ''} ${col.align === 'right'
+                        className={`px-4 py-3 align-middle ${col.className || ''} ${col.align === 'right'
                           ? 'text-right'
                           : col.align === 'center'
                             ? 'text-center'
@@ -332,7 +348,7 @@ export default function DataTable<T>({
       </div>
 
       {totalItems > 0 && (
-        <div className="px-4 py-3 border-t border-slate-100 bg-white">
+        <div className="px-5 py-3.5 border-t border-[#e5e7eb] bg-white">
           <Pagination
             currentPage={effectivePage}
             totalPages={totalPages}

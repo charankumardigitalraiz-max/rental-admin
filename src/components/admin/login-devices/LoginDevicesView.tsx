@@ -97,8 +97,8 @@ export default function LoginDevicesView() {
       label: 'Total Recorded Devices',
       value: devices.length,
       icon: MonitorSmartphone,
-      accentColor: 'slate',
-      valueColor: 'text-slate-900',
+      accentColor: 'indigo',
+      valueColor: 'text-[#111827]',
       active: statusFilter === 'all',
       onClick: () => setStatusFilter('all'),
     },
@@ -107,7 +107,7 @@ export default function LoginDevicesView() {
       value: activeCount,
       icon: Shield,
       accentColor: 'emerald',
-      valueColor: 'text-emerald-700',
+      valueColor: 'text-[#111827]',
       active: statusFilter === 'active',
       onClick: () => setStatusFilter(statusFilter === 'active' ? 'all' : 'active'),
     },
@@ -116,7 +116,7 @@ export default function LoginDevicesView() {
       value: loggedOutCount,
       icon: LogOut,
       accentColor: 'rose',
-      valueColor: 'text-slate-700',
+      valueColor: 'text-[#111827]',
       active: statusFilter === 'logged_out',
       onClick: () => setStatusFilter(statusFilter === 'logged_out' ? 'all' : 'logged_out'),
     },
@@ -126,20 +126,19 @@ export default function LoginDevicesView() {
     {
       key: 'adminName',
       header: 'Admin User',
-      className: 'whitespace-nowrap',
+      className: 'min-w-[200px] whitespace-nowrap',
       render: (item) => (
         <div>
-          <div className="font-bold text-slate-900 text-[13px]">{item.adminName}</div>
+          <p className="font-medium text-[#111827]">{item.adminName}</p>
           {item.adminEmail ? (
             <a
               href={`mailto:${item.adminEmail}`}
-              className="text-xs text-slate-700 hover:text-emerald-700 hover:underline font-medium inline-flex items-center gap-1 mt-0.5 transition-colors"
+              className="text-xs text-[#6b7280] hover:text-[#6366f1] transition-colors"
             >
-              <Mail className="w-3 h-3 text-slate-500 shrink-0" />
-              <span>{item.adminEmail}</span>
+              {item.adminEmail}
             </a>
           ) : (
-            <span className="text-xs text-slate-500">No email</span>
+            <span className="text-xs text-[#6b7280]/70">No email</span>
           )}
         </div>
       ),
@@ -147,10 +146,10 @@ export default function LoginDevicesView() {
     {
       key: 'deviceName',
       header: 'Device',
-      className: 'whitespace-nowrap',
+      className: 'min-w-[170px] whitespace-nowrap',
       render: (item) => (
-        <div className="flex items-center gap-2 font-bold text-slate-900 text-xs">
-          <MonitorSmartphone className="w-4 h-4 text-slate-600 shrink-0" />
+        <div className="flex items-center gap-2 font-medium text-[#111827]">
+          <MonitorSmartphone className="w-4 h-4 text-[#6b7280] shrink-0" />
           <span>{item.deviceName || 'Unknown Device'}</span>
         </div>
       ),
@@ -158,9 +157,9 @@ export default function LoginDevicesView() {
     {
       key: 'ipAddress',
       header: 'IP Address',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[130px] whitespace-nowrap',
       render: (item) => (
-        <span className="text-slate-800 font-mono font-semibold text-xs whitespace-nowrap">
+        <span className="text-[#6b7280] font-mono text-xs whitespace-nowrap">
           {item.ipAddress || 'Unknown'}
         </span>
       ),
@@ -168,9 +167,9 @@ export default function LoginDevicesView() {
     {
       key: 'lastActiveAt',
       header: 'Last Active',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[160px] whitespace-nowrap',
       render: (item) => (
-        <span className="text-slate-700 font-semibold text-xs whitespace-nowrap">
+        <span className="text-xs text-[#6b7280] whitespace-nowrap">
           {item.lastActiveAt ? new Date(item.lastActiveAt).toLocaleString() : 'N/A'}
         </span>
       ),
@@ -178,9 +177,9 @@ export default function LoginDevicesView() {
     {
       key: 'policy',
       header: 'Policy',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[130px] whitespace-nowrap',
       render: (item) => (
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800 border border-slate-200 text-[11px] font-bold whitespace-nowrap">
+        <span className="inline-flex items-center rounded-full bg-[#f3f4f6] px-2.5 py-0.5 text-xs font-medium text-[#374151] whitespace-nowrap">
           {item.deviceLimitMode === 'block_new' ? 'Strict Block' : 'Kick Oldest'} ({item.loginDeviceLimit})
         </span>
       ),
@@ -189,13 +188,13 @@ export default function LoginDevicesView() {
       key: 'status',
       header: 'Status',
       align: 'center',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[115px] whitespace-nowrap',
       render: (item) => (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${
             item.isActive
-              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-              : 'bg-slate-100 text-slate-700 border-slate-300'
+              ? 'bg-[#10b981]/10 text-[#10b981]'
+              : 'bg-[#f3f4f6] text-[#6b7280]'
           }`}
         >
           {item.isActive ? 'Active' : 'Logged Out'}
@@ -204,9 +203,9 @@ export default function LoginDevicesView() {
     },
     {
       key: 'actions',
-      header: 'Action',
+      header: 'Actions',
       align: 'right',
-      className: 'w-px whitespace-nowrap',
+      className: 'whitespace-nowrap',
       render: (item) => {
         const key = `${item.adminId}-${item.deviceId}`;
         return item.isActive ? (
@@ -214,12 +213,12 @@ export default function LoginDevicesView() {
             type="button"
             disabled={revokingKey === key}
             onClick={() => handleRevoke(item.adminId, item.deviceId)}
-            className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-md text-xs font-bold transition-all cursor-pointer disabled:opacity-50 shadow-2xs active:scale-95 whitespace-nowrap"
+            className="px-2.5 py-1 bg-[#ef4444]/10 hover:bg-[#ef4444]/20 text-[#ef4444] rounded-md text-xs font-medium transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
           >
             {revokingKey === key ? 'Removing...' : 'Log Out'}
           </button>
         ) : (
-          <span className="text-xs text-slate-500 font-medium">—</span>
+          <span className="text-xs text-[#6b7280]">—</span>
         );
       },
     },

@@ -1,11 +1,13 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useDashboardStore } from '@/store/useDashboardStore';
 import { useToast } from '@/context/ToastContext';
 import DataTable, { Column } from '@/components/ui/DataTable';
 import MetricCard, { MetricAccentColor } from '@/components/ui/MetricCard';
+import GradientCard, { GradientVariant } from '@/components/ui/GradientCard';
 import { DriverBooking, DriverSubscription } from '@/types';
 import {
   CalendarCheck,
@@ -114,11 +116,11 @@ export default function DashboardView() {
       label: 'Total Bookings',
       value: totalBookings,
       subtext: `${totalDriverBookings} Driver • ${totalDtoDBookings} D-to-D • ${totalValetBookings} Valet`,
-      subtextColor: 'text-emerald-700 font-medium',
+      subtextColor: 'text-[#6b7280] font-medium',
       icon: CalendarCheck,
-      iconColor: 'text-emerald-700',
+      iconColor: 'text-[#10b981]',
       accentColor: 'emerald',
-      valueColor: 'text-slate-900',
+      valueColor: 'text-[#111827]',
       href: '/admin/driver-bookings',
     },
     {
@@ -126,11 +128,11 @@ export default function DashboardView() {
       label: 'Driver Bookings',
       value: totalDriverBookings,
       subtext: `${localDriverBookings} Local • ${outstationDriverBookings} Outstation`,
-      subtextColor: 'text-blue-700 font-medium',
+      subtextColor: 'text-[#6b7280] font-medium',
       icon: Car,
-      iconColor: 'text-blue-700',
+      iconColor: 'text-[#3b82f6]',
       accentColor: 'blue',
-      valueColor: 'text-slate-900',
+      valueColor: 'text-[#111827]',
       href: '/admin/driver-bookings',
     },
     {
@@ -138,11 +140,11 @@ export default function DashboardView() {
       label: 'Driver To Driver Bookings',
       value: totalDtoDBookings,
       subtext: `${activeDtoDBookings} Active • ${completedDtoDBookings} Completed`,
-      subtextColor: 'text-sky-700 font-medium',
+      subtextColor: 'text-[#6b7280] font-medium',
       icon: Users,
-      iconColor: 'text-sky-700',
-      accentColor: 'sky',
-      valueColor: 'text-slate-900',
+      iconColor: 'text-[#6366f1]',
+      accentColor: 'indigo',
+      valueColor: 'text-[#111827]',
       href: '/admin/d-to-d-bookings',
     },
     {
@@ -150,11 +152,11 @@ export default function DashboardView() {
       label: 'Valet Bookings',
       value: totalValetBookings,
       subtext: `${completedValetBookings} Completed • ${assignedValetStaffCount} Assigned`,
-      subtextColor: 'text-purple-700 font-medium',
+      subtextColor: 'text-[#6b7280] font-medium',
       icon: Building2,
-      iconColor: 'text-purple-700',
+      iconColor: 'text-[#8b5cf6]',
       accentColor: 'purple',
-      valueColor: 'text-slate-900',
+      valueColor: 'text-[#111827]',
       href: '/admin/valet-bookings',
     },
   ];
@@ -163,46 +165,46 @@ export default function DashboardView() {
   const collectionMetrics: MetricCardItem[] = [
     {
       id: 'total-collection',
-      label: 'All Bookings Total Collection',
-      value: `₹${totalBookingCollection.toLocaleString('en-IN')}`,
+      label: 'All Bookings Collection',
+      value: `₹${Math.round(totalBookingCollection).toLocaleString('en-IN')}`,
       subtext: ``,
       icon: DollarSign,
       iconColor: 'text-indigo-700',
       accentColor: 'indigo',
-      valueColor: 'text-slate-900',
+      valueColor: 'text-[#111827]',
       href: '/admin/transactions',
     },
     {
       id: 'driver-collection',
-      label: 'Driver Booking Total Collection',
-      value: `₹${totalDriverBookingCollection.toLocaleString('en-IN')}`,
+      label: 'Driver Bookings Collection',
+      value: `₹${Math.round(totalDriverBookingCollection).toLocaleString('en-IN')}`,
       subtext: ``,
       icon: Car,
       iconColor: 'text-emerald-700',
       accentColor: 'emerald',
-      valueColor: 'text-slate-900',
+      valueColor: 'text-[#111827]',
       href: '/admin/driver-bookings',
     },
     {
       id: 'valet-collection',
-      label: 'Valet Booking Total Collection',
-      value: `₹${totalValetBookingCollection.toLocaleString('en-IN')}`,
+      label: 'Valet Bookings Collection',
+      value: `₹${Math.round(totalValetBookingCollection).toLocaleString('en-IN')}`,
       subtext: ``,
       icon: Building2,
       iconColor: 'text-purple-700',
       accentColor: 'purple',
-      valueColor: 'text-slate-900',
+      valueColor: 'text-[#111827]',
       href: '/admin/valet-bookings',
     },
     {
       id: 'net-revenue',
       label: 'Platform Net Revenue',
-      value: `₹${totalPlatformCommission.toLocaleString('en-IN')}`,
+      value: `₹${Math.round(totalPlatformCommission).toLocaleString('en-IN')}`,
       subtext: '',
       icon: TrendingUp,
       iconColor: 'text-emerald-700',
       accentColor: 'emerald',
-      valueColor: 'text-emerald-700',
+      valueColor: 'text-[#111827]',
       href: '/admin/transactions',
     },
   ];
@@ -255,29 +257,47 @@ export default function DashboardView() {
     },
   ];
 
+  const getInitials = (name?: string) => {
+    if (!name) return 'U';
+    return name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() || '')
+      .join('');
+  };
+
   const recentBookingColumns: Column<DriverBooking>[] = [
     {
       key: 'bookingNumber',
-      header: 'Booking Ref',
-      render: (b) => <span className="font-mono font-bold text-slate-900">{b.bookingNumber}</span>,
+      header: 'Booking',
+      render: (b) => (
+        <div>
+          <Link
+            href={`/admin/driver-bookings/${b.id}`}
+            className="font-semibold text-[#111827] transition-colors hover:text-[#6366f1]"
+          >
+            {b.bookingNumber}
+          </Link>
+          <p className="text-xs text-[#6b7280] mt-0.5">
+            {b.bookingType} · {b.durationHours}h
+          </p>
+        </div>
+      ),
     },
     {
       key: 'customerName',
       header: 'Customer',
       render: (b) => (
-        <div>
-          <div className="font-bold text-slate-900">{b.customerName}</div>
-          <div className="text-xs font-medium text-slate-600 tabular-nums mt-0.5">{b.customerPhone}</div>
+        <div className="flex items-center gap-2">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-500 to-blue-600 text-xs font-semibold text-white">
+            {getInitials(b.customerName)}
+          </div>
+          <div className="min-w-0">
+            <p className="truncate font-medium text-[#111827]">{b.customerName}</p>
+            <p className="truncate text-xs text-[#6b7280] tabular-nums">{b.customerPhone}</p>
+          </div>
         </div>
-      ),
-    },
-    {
-      key: 'bookingType',
-      header: 'Type',
-      render: (b) => (
-        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-primary-light text-primary border border-primary/20">
-          {b.bookingType} ({b.durationHours}h)
-        </span>
       ),
     },
     {
@@ -286,54 +306,49 @@ export default function DashboardView() {
       render: (b) => {
         const drv = b as any;
         return b.driverName ? (
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             {drv.driverAvatar ? (
               <img
                 src={drv.driverAvatar}
                 alt={b.driverName}
-                className="w-8 h-8 rounded-full object-cover ring-1 ring-emerald-200 shrink-0"
+                className="h-8 w-8 rounded-full object-cover shrink-0 ring-1 ring-[#e5e7eb]"
               />
             ) : (
-              <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center justify-center shrink-0">
-                <Car className="w-4 h-4" />
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-semibold text-white">
+                {getInitials(b.driverName)}
               </div>
             )}
             <div className="min-w-0">
-              <div className="font-semibold text-slate-900 text-xs flex items-center gap-1.5 whitespace-nowrap capitalize">
+              <p className="truncate font-medium text-[#111827] capitalize flex items-center gap-1.5">
                 <span>{b.driverName}</span>
                 {drv.driverRating ? (
-                  <span className="text-[11px] font-semibold text-amber-600">
+                  <span className="text-xs font-medium text-[#f59e0b]">
                     ★ {Number(drv.driverRating).toFixed(1)}
                   </span>
                 ) : null}
-              </div>
-              <div className="text-[11px] font-medium text-slate-600 flex items-center gap-1.5 whitespace-nowrap mt-0.5 tabular-nums">
-                {drv.driverPhone ? (
-                  <a href={`tel:${drv.driverPhone}`} className="hover:text-emerald-700 hover:underline">
-                    {drv.driverPhone}
-                  </a>
-                ) : null}
-                {/* {drv.driverCode ? (
-                  <span className="font-mono text-[10.5px] text-slate-500">
-                    {drv.driverPhone ? `· ${drv.driverCode}` : drv.driverCode}
-                  </span>
-                ) : null} */}
-              </div>
+              </p>
+              {drv.driverPhone ? (
+                <a
+                  href={`tel:${drv.driverPhone}`}
+                  className="truncate block text-xs text-[#6b7280] tabular-nums hover:text-[#6366f1]"
+                >
+                  {drv.driverPhone}
+                </a>
+              ) : null}
             </div>
           </div>
         ) : (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold whitespace-nowrap">
-            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse shrink-0" />
-            <span>Searching Driver</span>
+          <span className="inline-flex items-center rounded-full bg-[#f59e0b]/10 px-2.5 py-0.5 text-xs font-medium text-[#f59e0b] whitespace-nowrap">
+            Searching Driver
           </span>
         );
       },
     },
     {
       key: 'totalAmount',
-      header: 'Amount',
+      header: 'Total',
       render: (b) => (
-        <span className="font-bold text-slate-900">
+        <span className="font-semibold text-[#111827] tabular-nums">
           ₹{(b.pricing?.totalCustomerAmount ?? (b as any).totalAmount ?? 0).toLocaleString('en-IN')}
         </span>
       ),
@@ -343,31 +358,32 @@ export default function DashboardView() {
       header: 'Status',
       render: (b) => (
         <span
-          className={`px-2 py-0.5 rounded text-[10px] font-bold whitespace-nowrap inline-block ${b.status === 'Completed'
-            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${b.status === 'Completed'
+            ? 'bg-[#10b981]/10 text-[#10b981]'
             : b.status === 'Searching Driver' || b.status === 'Pending'
-              ? 'bg-amber-50 text-amber-700 border border-amber-200'
+              ? 'bg-[#f59e0b]/10 text-[#f59e0b]'
               : b.status === 'Cancelled'
-                ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                : 'bg-sky-50 text-sky-700 border border-sky-200'
+                ? 'bg-[#ef4444]/10 text-[#ef4444]'
+                : 'bg-[#3b82f6]/10 text-[#3b82f6]'
             }`}
         >
-          ● {b.status}
+          {b.status}
         </span>
       ),
     },
     {
       key: 'actions',
-      header: 'Action',
-      align: 'center',
+      header: 'Actions',
+      align: 'right',
       render: (b) => (
-        <div className="flex justify-center">
+        <div className="flex items-center justify-end gap-1">
           <Link
             href={`/admin/driver-bookings/${b.id}`}
-            className="p-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white rounded-md border border-indigo-200 hover:border-indigo-600 transition-all inline-flex items-center justify-center shadow-2xs active:scale-95"
+            aria-label="View booking"
             title="View Booking Details"
+            className="flex h-8 w-8 items-center justify-center rounded-md bg-[#023526]/10 text-[#023526] transition-colors hover:bg-[#023526]/20"
           >
-            <Eye className="w-3.5 h-3.5" />
+            <Eye className="h-4 w-4" />
           </Link>
         </div>
       ),
@@ -377,44 +393,57 @@ export default function DashboardView() {
   const subscriptionPassColumns: Column<DriverSubscription>[] = [
     {
       key: 'driverName',
-      header: 'Driver Name',
+      header: 'Driver',
       render: (sub) => (
         <div className="flex items-center gap-2">
-          <img
-            src={sub.driverAvatar}
-            alt={sub.driverName}
-            className="w-7 h-7 rounded-full object-cover shrink-0 ring-1 ring-slate-200"
-          />
-          <div>
-            <span className="font-bold text-slate-900 block">{sub.driverName}</span>
-            <span className="text-[10px] text-slate-400">Driver ID: {sub.driverId}</span>
+          {sub.driverAvatar ? (
+            <img
+              src={sub.driverAvatar}
+              alt={sub.driverName}
+              className="h-8 w-8 rounded-full object-cover shrink-0 ring-1 ring-[#e5e7eb]"
+            />
+          ) : (
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-500 to-blue-600 text-xs font-semibold text-white">
+              {getInitials(sub.driverName)}
+            </div>
+          )}
+          <div className="min-w-0">
+            <Link
+              href={`/admin/drivers/${sub.driverMongoId || sub.driverId || sub.id}`}
+              className="truncate block font-medium text-[#111827] hover:text-[#6366f1] transition-colors"
+            >
+              {sub.driverName}
+            </Link>
+            <p className="truncate text-xs text-[#6b7280]">ID: {sub.driverId}</p>
           </div>
         </div>
       ),
     },
     {
       key: 'planName',
-      header: 'Subscription Plan',
-      render: (sub) => <span className="font-medium text-slate-700">{sub.planName}</span>,
+      header: 'Plan',
+      render: (sub) => <span className="text-sm text-[#374151]">{sub.planName}</span>,
     },
     {
       key: 'amount',
-      header: 'Amount',
-      render: (sub) => <span className="font-bold text-slate-900">₹{sub.amount}</span>,
+      header: 'Total',
+      render: (sub) => <span className="font-semibold text-[#111827] tabular-nums">₹{sub.amount}</span>,
     },
     {
       key: 'expiryDate',
       header: 'Expiry Date',
-      render: (sub) => <span className="text-slate-600 font-mono text-[11px]">{sub.expiryDate}</span>,
+      render: (sub) => <span className="text-xs text-[#6b7280]">{sub.expiryDate}</span>,
     },
     {
       key: 'subscriptionStatus',
-      header: 'Pass Status',
+      header: 'Status',
       render: (sub) => (
         <span
-          className={`px-2 py-0.5 rounded text-[10px] font-bold whitespace-nowrap inline-block ${sub.subscriptionStatus === 'Expired'
-            ? 'bg-rose-50 text-rose-700 border border-rose-200'
-            : 'bg-amber-50 text-amber-800 border border-amber-200'
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${sub.subscriptionStatus === 'Expired'
+            ? 'bg-[#ef4444]/10 text-[#ef4444]'
+            : sub.subscriptionStatus === 'Active'
+              ? 'bg-[#10b981]/10 text-[#10b981]'
+              : 'bg-[#f59e0b]/10 text-[#f59e0b]'
             }`}
         >
           {sub.subscriptionStatus}
@@ -423,16 +452,17 @@ export default function DashboardView() {
     },
     {
       key: 'actions',
-      header: 'Action',
-      align: 'center',
+      header: 'Actions',
+      align: 'right',
       render: (sub) => (
-        <div className="flex justify-center">
+        <div className="flex items-center justify-end gap-1">
           <Link
             href={`/admin/drivers/${sub.driverMongoId || sub.driverId || sub.id}`}
-            className="p-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white rounded-md border border-indigo-200 hover:border-indigo-600 transition-all inline-flex items-center justify-center shadow-2xs active:scale-95"
+            aria-label="View driver"
             title="View Driver Details"
+            className="flex h-8 w-8 items-center justify-center rounded-md bg-[#023526]/10 text-[#023526] transition-colors hover:bg-[#023526]/20"
           >
-            <Eye className="w-3.5 h-3.5" />
+            <Eye className="h-4 w-4" />
           </Link>
         </div>
       ),
@@ -480,7 +510,7 @@ export default function DashboardView() {
     );
   }
 
-  const renderMetricCard = (stat: MetricCardItem) => (
+  const renderMetricCard = (stat: MetricCardItem, tinted = false) => (
     <MetricCard
       key={stat.id}
       id={stat.id}
@@ -493,25 +523,31 @@ export default function DashboardView() {
       iconColor={stat.iconColor}
       accentColor={stat.accentColor}
       href={stat.href}
+      tinted={tinted}
     />
   );
 
   return (
-    <div className="space-y-9 sm:space-y-10 pb-10 relative">
-      {/* Screen Loading Overlay when Refreshing */}
-      {isScreenLoading && (
-        <div className="fixed inset-0 z-50 bg-slate-900/25 backdrop-blur-[2px] flex items-center justify-center transition-all animate-in fade-in duration-200">
-          <div className="bg-white/95 backdrop-blur-md px-6 py-4 rounded-2xl shadow-2xl border border-slate-200/90 flex items-center gap-4 text-slate-800 animate-in zoom-in-95 duration-150">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-100/80 shadow-2xs">
-              <RefreshCw className="w-5 h-5 animate-spin text-emerald-600" />
+    <>
+      {/* Screen Loading Overlay when Refreshing (portaled to cover full viewport cleanly) */}
+      {isScreenLoading &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div className="fixed inset-0 z-[100] bg-slate-900/25 backdrop-blur-[2px] flex items-center justify-center animate-in fade-in duration-200">
+            <div className="bg-white px-6 py-4 rounded-xl shadow-xl border border-[#e5e7eb] flex items-center gap-4 text-[#111827] animate-in zoom-in-95 duration-150">
+              <div className="w-10 h-10 rounded-lg bg-[#6366f1]/10 text-[#6366f1] flex items-center justify-center shrink-0">
+                <RefreshCw className="w-5 h-5 animate-spin text-[#6366f1]" />
+              </div>
+              <div>
+                <div className="text-sm font-semibold text-[#111827]">Refreshing Live Dashboard</div>
+                <div className="text-xs text-[#6b7280]">Syncing live metrics, active trips, and driver passes...</div>
+              </div>
             </div>
-            <div>
-              <div className="text-sm font-bold text-slate-900">Refreshing Live Dashboard</div>
-              <div className="text-xs text-slate-500">Syncing live metrics, active trips, and driver passes...</div>
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
+
+      <div className="space-y-9 sm:space-y-10 pb-10 relative">
 
       {error && (
         <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg text-xs font-semibold">
@@ -523,14 +559,34 @@ export default function DashboardView() {
       <div className="space-y-3.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-primary ring-2 ring-primary/20" />
-            <h3 className="text-xs sm:text-[13px] font-bold uppercase tracking-wider text-slate-700">
+            <div className="w-2 h-2 rounded-full bg-[#6366f1] ring-4 ring-[#6366f1]/15" />
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#374151]">
               Total Bookings & Orders Count
             </h3>
           </div>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-          {countMetrics.map(renderMetricCard)}
+          {(
+            [
+              { stat: countMetrics[0], variant: 'primary' as GradientVariant },
+              { stat: countMetrics[1], variant: 'info' as GradientVariant },
+              { stat: countMetrics[2], variant: 'ocean' as GradientVariant },
+              { stat: countMetrics[3], variant: 'purple' as GradientVariant },
+            ] as const
+          ).map(({ stat, variant }) => {
+            const Icon = stat.icon;
+            return (
+              <GradientCard
+                key={stat.id}
+                title={stat.label}
+                value={stat.value}
+                subtext={stat.subtext}
+                variant={variant}
+                href={stat.href}
+                icon={<Icon className="h-4 w-4" />}
+              />
+            );
+          })}
         </div>
       </div>
 
@@ -538,21 +594,21 @@ export default function DashboardView() {
       <div className="space-y-3.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-emerald-600 ring-2 ring-emerald-600/20" />
-            <h3 className="text-xs sm:text-[13px] font-bold uppercase tracking-wider text-slate-700">
+            <div className="w-2 h-2 rounded-full bg-[#10b981] ring-4 ring-[#10b981]/15" />
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#374151]">
               Booking Collections & Financial Overview
             </h3>
           </div>
           <Link
             href="/admin/transactions"
-            className="text-[11px] font-bold text-primary hover:text-primary-hover flex items-center gap-1 hover:underline"
+            className="text-xs font-medium text-[#6366f1] hover:text-[#4f46e5] flex items-center gap-1 hover:underline"
           >
             <span>All Transactions</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-          {collectionMetrics.map(renderMetricCard)}
+          {collectionMetrics.map((stat) => renderMetricCard(stat, false))}
         </div>
       </div>
 
@@ -561,23 +617,23 @@ export default function DashboardView() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <span className="relative flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10b981] opacity-60"></span>
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#10b981]"></span>
             </span>
-            <h3 className="text-xs sm:text-[13px] font-bold uppercase tracking-wider text-slate-700">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#374151]">
               Active & Live Operations
             </h3>
           </div>
           <Link
             href="/admin/live-operations"
-            className="text-[11px] font-bold text-primary hover:text-primary-hover flex items-center gap-1 hover:underline"
+            className="text-xs font-medium text-[#6366f1] hover:text-[#4f46e5] flex items-center gap-1 hover:underline"
           >
             <span>Live Operations Center</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-          {activeMetrics.map(renderMetricCard)}
+          {activeMetrics.map((stat) => renderMetricCard(stat, false))}
         </div>
       </div>
 
@@ -596,23 +652,15 @@ export default function DashboardView() {
             onPageChange: (page) => { },
           }}
           emptyMessage="No expired or expiring driver passes found."
-          rowClassName={(sub) =>
-            sub.subscriptionStatus === 'Expiring Soon'
-              ? 'bg-amber-50/70 hover:bg-amber-100/80 border-l-4 border-l-amber-500'
-              : sub.subscriptionStatus === 'Expired'
-                ? 'bg-rose-50/70 hover:bg-rose-100/80 border-l-4 border-l-rose-500'
-                : sub.subscriptionStatus === 'Active'
-                  ? 'bg-emerald-50/40 hover:bg-emerald-100/60 border-l-4 border-l-emerald-500'
-                  : 'bg-slate-100/70 hover:bg-slate-200/70 border-l-4 border-l-slate-400'
-          }
+          rowClassName={() => 'hover:bg-[#f3f4f6]/50'}
           headerActions={
             <div className="flex items-center justify-between w-full">
-              <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                <ShieldAlert className="w-4 h-4 text-amber-500" /> Expiring & Expired Driver Passes
+              <h3 className="font-semibold text-[#111827] text-base flex items-center gap-2">
+                <ShieldAlert className="w-4 h-4 text-[#f59e0b]" /> Expiring & Expired Driver Passes
               </h3>
               <Link
                 href="/admin/driver-subscriptions"
-                className="text-xs font-bold text-primary hover:text-primary-hover flex items-center gap-1.5 hover:underline transition-colors"
+                className="text-xs font-medium text-[#6366f1] hover:text-[#4f46e5] flex items-center gap-1.5 hover:underline transition-colors"
               >
                 <ArrowUpRight className="w-3.5 h-3.5" />
                 <span>View All Subscriptions </span>
@@ -639,12 +687,12 @@ export default function DashboardView() {
           emptyMessage="No recent driver bookings recorded."
           headerActions={
             <div className="flex items-center justify-between w-full">
-              <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                <CalendarCheck className="w-4 h-4 text-primary" /> Recent Driver Bookings
+              <h3 className="font-semibold text-[#111827] text-base flex items-center gap-2">
+                <CalendarCheck className="w-4 h-4 text-[#6366f1]" /> Recent Driver Bookings
               </h3>
               <Link
                 href="/admin/driver-bookings"
-                className="text-xs font-bold text-primary hover:text-primary-hover flex items-center gap-1.5 hover:underline transition-colors"
+                className="text-xs font-medium text-[#6366f1] hover:text-[#4f46e5] flex items-center gap-1.5 hover:underline transition-colors"
               >
                 <ArrowUpRight className="w-3.5 h-3.5" />
                 <span>View All Driver Bookings</span>
@@ -653,6 +701,7 @@ export default function DashboardView() {
           }
         />
       </div>
-    </div>
+      </div>
+    </>
   );
 }

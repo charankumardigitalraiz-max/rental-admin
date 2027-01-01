@@ -67,6 +67,51 @@ const mapFilterToTab = (f?: string): string => {
   return 'All';
 };
 
+const isDummyAvatar = (url?: string) => {
+  if (!url || !url.trim()) return true;
+  const lower = url.toLowerCase();
+  return (
+    lower.includes('unsplash.com') ||
+    lower.includes('randomuser.me') ||
+    lower.includes('pravatar.cc') ||
+    lower.includes('ui-avatars.com') ||
+    lower.includes('dicebear.com') ||
+    lower.includes('placeholder')
+  );
+};
+
+const getInitials = (name?: string) => {
+  if (!name) return 'D';
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('');
+};
+
+function DriverAvatar({ name, avatar }: { name?: string; avatar?: string }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const showFallback = imgFailed || isDummyAvatar(avatar);
+
+  if (showFallback) {
+    return (
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-semibold text-white">
+        {getInitials(name)}
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={avatar}
+      alt={name || 'Driver'}
+      onError={() => setImgFailed(true)}
+      className="h-8 w-8 rounded-full object-cover ring-1 ring-[#e5e7eb] shrink-0"
+    />
+  );
+}
+
 export default function DriversView({ filter }: DriversViewProps = {}) {
   const {
     activeTab,
@@ -173,7 +218,7 @@ export default function DriversView({ filter }: DriversViewProps = {}) {
       render: (d) => (
         <Link
           href={`/admin/drivers/${d.id}`}
-          className="font-mono text-xs font-semibold text-slate-900 hover:text-emerald-700 hover:underline whitespace-nowrap"
+          className="font-semibold text-[#111827] hover:text-[#6366f1] transition-colors whitespace-nowrap"
         >
           {d.driverId || d.id}
         </Link>
@@ -181,14 +226,16 @@ export default function DriversView({ filter }: DriversViewProps = {}) {
     },
     {
       key: 'name',
-      header: 'Driver Profile',
-      className: 'min-w-[180px]',
+      header: 'Driver',
+      className: 'min-w-[190px]',
       render: (d) => (
-        <div className="flex items-center gap-3">
-          <img src={d.avatar} alt={d.name} className="w-9 h-9 rounded-full object-cover ring-2 ring-slate-100 shrink-0" />
-          <div>
-            <div className="font-bold text-slate-900">{d.name}</div>
-            <div className="text-[10px] text-slate-400">{d.phone} • ⭐ {d.rating}</div>
+        <div className="flex items-center gap-2.5">
+          <DriverAvatar name={d.name} avatar={d.avatar} />
+          <div className="min-w-0">
+            <p className="truncate font-medium text-[#111827]">{d.name}</p>
+            <p className="truncate text-xs text-[#6b7280] tabular-nums">
+              {d.phone} · ★ {d.rating}
+            </p>
           </div>
         </div>
       ),
@@ -199,13 +246,13 @@ export default function DriversView({ filter }: DriversViewProps = {}) {
       className: 'w-px whitespace-nowrap',
       render: (d) => (
         <span
-          className={`inline-block whitespace-nowrap px-2.5 py-1 rounded text-[10px] font-bold ${d.status === 'Approved'
-            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${d.status === 'Approved'
+            ? 'bg-[#10b981]/10 text-[#10b981]'
             : d.status === 'Pending Approval'
-              ? 'bg-amber-50 text-amber-700 border border-amber-200'
-              : d.status === 'Suspended'
-                ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                : 'bg-slate-100 text-slate-600'
+              ? 'bg-[#f59e0b]/10 text-[#f59e0b]'
+              : d.status === 'Suspended' || d.status === 'Rejected'
+                ? 'bg-[#ef4444]/10 text-[#ef4444]'
+                : 'bg-[#f3f4f6] text-[#374151]'
             }`}
         >
           {d.status}
@@ -214,71 +261,86 @@ export default function DriversView({ filter }: DriversViewProps = {}) {
     },
     {
       key: 'dutyStatus',
-      header: 'Duty / Availability',
-      className: 'w-px whitespace-nowrap',
+      header: 'Duty',
+      className: 'min-w-[120px] whitespace-nowrap pr-6',
       render: (d) => (
-        <div className="flex items-center gap-1.5 whitespace-nowrap">
+        <div className="inline-flex items-center gap-2 whitespace-nowrap">
           <span
-            className={`w-2 h-2 rounded-full ${d.dutyStatus === 'Online' ? 'bg-emerald-500' : 'bg-slate-300'
+            className={`h-2 w-2 rounded-full shrink-0 ${d.dutyStatus === 'Online' ? 'bg-[#10b981]' : 'bg-[#d1d5db]'
               }`}
-          ></span>
-          <span className="font-semibold text-slate-800">{d.dutyStatus}</span>
-          {/* <span className="text-[10px] text-slate-400">({d.availability})</span> */}
+          />
+          <span className={`text-sm font-medium ${d.dutyStatus === 'Online' ? 'text-[#111827]' : 'text-[#6b7280]'}`}>
+            {d.dutyStatus}
+          </span>
         </div>
       ),
     },
     {
       key: 'subscription',
-      header: 'Subscription Pass',
-      className: 'w-px whitespace-nowrap',
+      header: 'Subscription',
+      className: 'min-w-[190px] whitespace-nowrap px-6',
       render: (d) =>
         d.subscription.status !== 'None' ? (
-          <div className="whitespace-nowrap">
-            <span className="font-bold text-slate-900 flex items-center gap-1">
-              <Award className="w-3.5 h-3.5 text-amber-500 shrink-0" /> {d.subscription.planName}
-            </span>
-            <span
-              className={`text-[10px] font-semibold ${d.subscription.status === 'Active'
-                ? 'text-emerald-600'
+          <div className="space-y-0.5 whitespace-nowrap">
+            <p className="font-medium text-[#111827] flex items-center gap-1.5">
+              <Award className="w-3.5 h-3.5 text-[#f59e0b] shrink-0" />
+              <span>{d.subscription.planName}</span>
+            </p>
+            <p
+              className={`text-xs ${d.subscription.status === 'Active'
+                ? 'text-[#10b981]'
                 : d.subscription.status === 'Expiring Soon'
-                  ? 'text-amber-600 font-bold'
-                  : 'text-rose-600'
+                  ? 'text-[#f59e0b]'
+                  : 'text-[#ef4444]'
                 }`}
             >
-              {d.subscription.status} (Exp: {d.subscription.expiryDate})
-            </span>
+              {d.subscription.status} · Exp {d.subscription.expiryDate}
+            </p>
           </div>
         ) : (
-          <span className="inline-block whitespace-nowrap text-rose-600 font-bold text-[10px] bg-rose-50 px-2.5 py-1 rounded border border-rose-200">
-            No Subscription Pass
+          <span className="inline-flex items-center rounded-full bg-[#ef4444]/10 px-2.5 py-0.5 text-xs font-medium text-[#ef4444] whitespace-nowrap">
+            No Pass
           </span>
         ),
     },
     {
       key: 'verification',
       header: 'DL Verification',
-      className: 'min-w-[170px]',
+      className: 'min-w-[190px] pl-6',
       render: (d) => (
-        <span
-          className={`inline-block whitespace-nowrap px-2.5 py-1 rounded text-[10px] font-bold ${d.verification.status === 'Verified'
-            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-            : 'bg-amber-50 text-amber-700 border border-amber-200'
-            }`}
-        >
-          {d.verification.status} ({d.verification.licenseNumber})
-        </span>
+        <div className="space-y-1">
+          <span
+            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${d.verification.status === 'Verified'
+              ? 'bg-[#10b981]/10 text-[#10b981]'
+              : 'bg-[#f59e0b]/10 text-[#f59e0b]'
+              }`}
+          >
+            {d.verification.status}
+          </span>
+          {d.verification.licenseNumber && (
+            <p className="text-xs text-[#6b7280] font-mono truncate">
+              {d.verification.licenseNumber}
+            </p>
+          )}
+        </div>
       ),
     },
     {
       key: 'completedBookings',
-      header: 'Completed Trips',
-      render: (d) => <span className="font-bold text-slate-900">{d.completedBookings} Trips</span>,
+      header: 'Trips',
+      className: 'whitespace-nowrap',
+      render: (d) => (
+        <span className="text-sm font-medium text-[#374151] tabular-nums">
+          {d.completedBookings}
+        </span>
+      ),
     },
     {
       key: 'earnings',
-      header: 'Total Earnings',
+      header: 'Earnings',
+      className: 'whitespace-nowrap',
       render: (d) => (
-        <span className="font-bold text-slate-900">
+        <span className="font-semibold text-[#111827] tabular-nums">
           ₹{d.earnings.total.toLocaleString('en-IN')}
         </span>
       ),
@@ -286,67 +348,17 @@ export default function DriversView({ filter }: DriversViewProps = {}) {
     {
       key: 'actions',
       header: 'Actions',
-      align: 'center',
+      align: 'right',
       render: (d) => (
-        <div className="flex items-center justify-center gap-1.5">
+        <div className="flex items-center justify-end gap-1">
           <Link
             href={`/admin/drivers/${d.id}`}
-            className="p-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white rounded-md border border-indigo-200 hover:border-indigo-600 transition-all inline-flex items-center justify-center shadow-2xs active:scale-95 cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-md bg-[#023526]/10 text-[#023526] transition-colors hover:bg-[#023526]/20 cursor-pointer"
             title="View Driver Details"
+            aria-label="View driver"
           >
-            <Eye className="w-4 h-4" />
+            <Eye className="h-4 w-4" />
           </Link>
-
-          {/* {d.status === 'Pending Approval' && (
-            <>
-              <button
-                onClick={() => {
-                  approveDriver(d.id);
-                  handleUpdateDriverStatus(d.id, 'Approved');
-                }}
-                className="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold rounded shadow-xs transition-colors cursor-pointer"
-                title="Approve Driver"
-              >
-                Approve
-              </button>
-              <button
-                onClick={() => {
-                  rejectDriver(d.id);
-                  handleUpdateDriverStatus(d.id, 'Rejected');
-                }}
-                className="px-2 py-1 bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold rounded shadow-xs transition-colors cursor-pointer"
-                title="Reject Driver"
-              >
-                Reject
-              </button>
-            </>
-          )} */}
-
-          {/* {d.status === 'Approved' && (
-            <button
-              onClick={() => {
-                suspendDriver(d.id);
-                handleUpdateDriverStatus(d.id, 'Suspended');
-              }}
-              className="px-2 py-1 bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold rounded shadow-xs transition-colors cursor-pointer"
-              title="Suspend Driver"
-            >
-              Suspend
-            </button>
-          )} */}
-
-          {/* {d.status === 'Suspended' && (
-            <button
-              onClick={() => {
-                activateDriver(d.id);
-                handleUpdateDriverStatus(d.id, 'Approved');
-              }}
-              className="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold rounded shadow-xs transition-colors cursor-pointer"
-              title="Re-activate Driver"
-            >
-              Activate
-            </button>
-          )} */}
         </div>
       ),
     },
@@ -535,37 +547,37 @@ export default function DriversView({ filter }: DriversViewProps = {}) {
           label: 'Total Fleet',
           value: totalCount,
           icon: Users,
-          accentColor: 'emerald',
-          valueColor: 'text-slate-900',
+          accentColor: 'indigo',
+          valueColor: 'text-[#111827]',
         },
         {
           label: 'Approved',
           value: approvedCount,
           icon: ShieldCheck,
           accentColor: 'emerald',
-          valueColor: 'text-emerald-700',
+          valueColor: 'text-[#111827]',
         },
         {
           label: 'Pending',
           value: pendingCount,
           icon: UserCheck,
           accentColor: 'amber',
-          valueColor: 'text-amber-700',
+          valueColor: 'text-[#111827]',
         },
         {
           label: 'Online Duty',
           value: onlineCount,
           icon: Car,
-          accentColor: 'sky',
+          accentColor: 'blue',
           iconColor: 'animate-pulse',
-          valueColor: 'text-sky-700',
+          valueColor: 'text-[#111827]',
         },
         {
           label: 'Suspended',
           value: suspendedCount,
           icon: UserX,
           accentColor: 'rose',
-          valueColor: 'text-rose-700',
+          valueColor: 'text-[#111827]',
         },
       ];
     }
@@ -632,7 +644,7 @@ export default function DriversView({ filter }: DriversViewProps = {}) {
                   <select
                     value={effectiveStatus}
                     onChange={(e) => handleTabFilterChange(e.target.value)}
-                    className="appearance-none bg-white border border-slate-200 text-slate-800 text-xs font-semibold rounded-lg pl-8 pr-8 py-2 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary cursor-pointer shadow-2xs transition-all"
+                    className="appearance-none h-9 bg-white border border-[#e5e7eb] text-[#111827] text-sm font-medium rounded-lg pl-8 pr-8 hover:border-[#d1d5db] focus:outline-none focus:ring-2 focus:ring-[#6366f1] cursor-pointer transition-colors"
                     title="Filter by status"
                   >
                     {filterTabs.map((tab) => {

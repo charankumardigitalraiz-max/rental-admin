@@ -176,17 +176,17 @@ export default function RolesPermissionsView() {
   const getBadgeStyle = (color: SystemRole['badgeColor']) => {
     switch (color) {
       case 'emerald':
-        return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+        return 'bg-[#10b981]/10 text-[#10b981]';
       case 'sky':
-        return 'bg-sky-50 text-sky-800 border-sky-200';
+        return 'bg-[#3b82f6]/10 text-[#3b82f6]';
       case 'indigo':
-        return 'bg-indigo-50 text-indigo-800 border-indigo-200';
+        return 'bg-[#6366f1]/10 text-[#6366f1]';
       case 'purple':
-        return 'bg-purple-50 text-purple-800 border-purple-200';
+        return 'bg-[#8b5cf6]/10 text-[#8b5cf6]';
       case 'amber':
-        return 'bg-amber-50 text-amber-800 border-amber-200';
+        return 'bg-[#f59e0b]/10 text-[#f59e0b]';
       default:
-        return 'bg-slate-50 text-slate-800 border-slate-200';
+        return 'bg-[#f3f4f6] text-[#374151]';
     }
   };
 
@@ -333,16 +333,16 @@ export default function RolesPermissionsView() {
   const roleColumns: Column<SystemRole>[] = [
     {
       key: 'name',
-      header: 'Role Name & Code',
-      className: 'whitespace-nowrap',
+      header: 'Role',
+      className: 'min-w-[200px] whitespace-nowrap',
       render: (role) => (
         <div>
-          <div className="font-bold text-slate-900 text-[13px] flex items-center gap-1.5">
+          <p className="font-medium text-[#111827] flex items-center gap-1.5">
             {role.name}
-            {role.isSystem && <Lock className="w-3.5 h-3.5 text-slate-500" />}
-          </div>
+            {role.isSystem && <Lock className="w-3.5 h-3.5 text-[#6b7280]" />}
+          </p>
           <span
-            className={`inline-block text-[10.5px] font-bold border px-2 py-0.5 rounded-full mt-1 font-mono ${getBadgeStyle(
+            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium mt-1 font-mono ${getBadgeStyle(
               role.badgeColor
             )}`}
           >
@@ -354,22 +354,23 @@ export default function RolesPermissionsView() {
     {
       key: 'description',
       header: 'Description',
+      className: 'min-w-[240px]',
       render: (role) => (
-        <span className="text-xs font-medium text-slate-700 leading-relaxed block max-w-lg">
+        <span className="text-xs text-[#6b7280] leading-relaxed block max-w-lg">
           {role.description}
         </span>
       ),
     },
     {
       key: 'isSystem',
-      header: 'Security Type',
-      className: 'w-px whitespace-nowrap',
+      header: 'Type',
+      className: 'min-w-[130px] whitespace-nowrap',
       render: (role) => (
         <span
-          className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold inline-block whitespace-nowrap ${
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${
             role.isSystem
-              ? 'bg-amber-50 text-amber-800 border border-amber-200'
-              : 'bg-indigo-50 text-indigo-800 border border-indigo-200'
+              ? 'bg-[#f59e0b]/10 text-[#f59e0b]'
+              : 'bg-[#6366f1]/10 text-[#6366f1]'
           }`}
         >
           {role.isSystem ? 'Built-in System' : 'Custom Role'}
@@ -378,27 +379,27 @@ export default function RolesPermissionsView() {
     },
     {
       key: 'assignedUsersCount',
-      header: 'Assigned Admins',
+      header: 'Admins',
       align: 'center',
-      className: 'w-px whitespace-nowrap',
+      className: 'min-w-[110px] whitespace-nowrap',
       render: (role) => (
-        <span className="font-bold text-slate-900 text-xs flex items-center justify-center gap-1.5 whitespace-nowrap">
-          <Users className="w-3.5 h-3.5 text-slate-500" />
-          {role.assignedUsersCount} {role.assignedUsersCount === 1 ? 'Admin' : 'Admins'}
+        <span className="font-medium text-[#111827] text-sm flex items-center justify-center gap-1.5 whitespace-nowrap tabular-nums">
+          <Users className="w-3.5 h-3.5 text-[#6b7280]" />
+          {role.assignedUsersCount}
         </span>
       ),
     },
     {
       key: 'actions',
       header: 'Actions',
-      align: 'center',
-      className: 'w-px whitespace-nowrap',
+      align: 'right',
+      className: 'whitespace-nowrap',
       render: (role) => (
-        <div className="flex items-center justify-center gap-1.5 whitespace-nowrap">
+        <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
           <button
             type="button"
             onClick={() => handleOpenMatrixModal(role)}
-            className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 hover:border-indigo-600 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer"
+            className="px-2.5 py-1 bg-[#6366f1]/10 hover:bg-[#6366f1]/20 text-[#6366f1] rounded-md text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
             title="Inspect & Edit Permissions Matrix"
           >
             <Eye className="w-3.5 h-3.5" />
@@ -409,10 +410,11 @@ export default function RolesPermissionsView() {
             <button
               type="button"
               onClick={() => setRoleToDelete(role)}
-              className="p-1.5 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 rounded-lg transition-all shadow-2xs active:scale-95 cursor-pointer"
+              className="flex h-8 w-8 items-center justify-center rounded-md bg-[#ef4444]/10 text-[#dc2626] hover:bg-[#ef4444]/20 transition-colors cursor-pointer"
               title="Delete Custom Role"
+              aria-label="Delete role"
             >
-              <Trash2 className="w-4 h-4" />
+              <Trash2 className="h-4 w-4" />
             </button>
           )}
         </div>

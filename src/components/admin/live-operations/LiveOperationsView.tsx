@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRentalStore } from '@/store/useRentalStore';
 import DataTable, { Column } from '@/components/ui/DataTable';
 import MetricCard from '@/components/ui/MetricCard';
+import SmartAvatar from '@/components/ui/SmartAvatar';
 import { DriverBooking, Driver } from '@/types';
 import {
   Car,
@@ -57,52 +58,55 @@ export default function LiveOperationsView() {
   const driverTripColumns: Column<DriverBooking>[] = [
     {
       key: 'bookingNumber',
-      header: 'Booking Ref',
-      className: 'whitespace-nowrap',
-      render: (b) => <span className="font-mono font-bold text-slate-900 whitespace-nowrap">{b.bookingNumber}</span>,
-    },
-    {
-      key: 'customerName',
-      header: 'Customer Info',
-      className: 'whitespace-nowrap',
+      header: 'Booking',
+      className: 'min-w-[120px] whitespace-nowrap',
       render: (b) => (
         <div>
-          <div className="font-bold text-slate-900 whitespace-nowrap">{b.customerName}</div>
-          <div className="text-[11px] font-medium text-slate-500 whitespace-nowrap">{b.customerPhone}</div>
+          <Link
+            href={`/admin/driver-bookings/${b.id}`}
+            className="font-semibold text-[#111827] hover:text-[#6366f1] transition-colors whitespace-nowrap"
+          >
+            {b.bookingNumber}
+          </Link>
+          <p className="text-xs text-[#6b7280] mt-0.5 whitespace-nowrap">
+            {b.bookingType} · {b.durationHours}h
+          </p>
         </div>
       ),
     },
     {
-      key: 'bookingType',
-      header: 'Trip Type',
-      className: 'whitespace-nowrap',
+      key: 'customerName',
+      header: 'Customer',
+      className: 'min-w-[170px] whitespace-nowrap',
       render: (b) => (
-        <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-primary-light text-primary inline-block whitespace-nowrap">
-          {b.bookingType} ({b.durationHours}h)
-        </span>
+        <div>
+          <p className="font-medium text-[#111827] whitespace-nowrap">{b.customerName}</p>
+          <p className="text-xs text-[#6b7280] tabular-nums whitespace-nowrap">{b.customerPhone}</p>
+        </div>
       ),
     },
     {
       key: 'vehicleInfo',
       header: 'Vehicle',
-      className: 'whitespace-nowrap',
+      className: 'min-w-[130px] whitespace-nowrap',
       render: (b) => (
-        <span className="text-xs text-slate-800 font-semibold whitespace-nowrap">
+        <span className="text-sm text-[#374151] whitespace-nowrap">
           {b.vehicleInfo.model}
         </span>
       ),
     },
     {
       key: 'pickupLocation',
-      header: 'Live Route (Pickup → Drop)',
+      header: 'Route',
+      className: 'min-w-[220px]',
       render: (b) => (
-        <div className="max-w-[260px] space-y-1">
-          <div className="text-xs text-slate-800 font-medium flex items-center gap-1.5 min-w-0">
-            <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+        <div className="max-w-[250px] space-y-1">
+          <div className="text-xs text-[#111827] flex items-center gap-1.5 min-w-0">
+            <MapPin className="w-3.5 h-3.5 text-[#10b981] shrink-0" />
             <span className="truncate">{b.pickupLocation}</span>
           </div>
-          <div className="text-[11px] text-slate-600 font-medium flex items-center gap-1.5 min-w-0">
-            <Navigation className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+          <div className="text-xs text-[#6b7280] flex items-center gap-1.5 min-w-0">
+            <Navigation className="w-3.5 h-3.5 text-[#ef4444] shrink-0" />
             <span className="truncate">{b.destinationLocation}</span>
           </div>
         </div>
@@ -110,65 +114,73 @@ export default function LiveOperationsView() {
     },
     {
       key: 'driverName',
-      header: 'Assigned Duty Driver',
+      header: 'Assigned Driver',
+      className: 'min-w-[180px] whitespace-nowrap',
       render: (b) =>
         b.driverName ? (
-          <div className="flex items-center gap-2">
-            <img src={b.driverAvatar} alt={b.driverName} className="w-7 h-7 rounded-full object-cover shrink-0 ring-1 ring-emerald-200" />
-            <div>
-              <div className="font-bold text-slate-900 text-xs flex items-center gap-1">
-                {b.driverName} <span className="text-[10px] text-amber-500 font-bold">⭐ {b.driverRating}</span>
-              </div>
+          <div className="flex items-center gap-2.5">
+            <SmartAvatar name={b.driverName} src={b.driverAvatar} gradient="indigo" fallback="D" />
+            <div className="min-w-0">
+              <p className="font-medium text-[#111827] truncate flex items-center gap-1">
+                <span>{b.driverName}</span>
+                <span className="text-xs text-[#f59e0b]">★ {b.driverRating}</span>
+              </p>
               {b.driverPhone && (
-                <a href={`tel:${b.driverPhone}`} className="text-[10px] font-bold text-primary hover:underline flex items-center gap-0.5">
-                  <Phone className="w-2.5 h-2.5" /> Call Driver
+                <a href={`tel:${b.driverPhone}`} className="text-xs text-[#6b7280] hover:text-[#6366f1] tabular-nums">
+                  {b.driverPhone}
                 </a>
               )}
             </div>
           </div>
         ) : (
-          <span className="text-amber-700 font-bold bg-amber-50 px-2 py-0.5 rounded text-[10px] border border-amber-200 whitespace-nowrap inline-block">
-            Dispatch Searching Driver...
+          <span className="inline-flex items-center rounded-full bg-[#f59e0b]/10 px-2.5 py-0.5 text-xs font-medium text-[#f59e0b] whitespace-nowrap">
+            Searching Driver
           </span>
         ),
     },
     {
       key: 'totalAmount',
-      header: 'Trip Fare',
+      header: 'Total',
+      align: 'right',
+      className: 'min-w-[100px] whitespace-nowrap',
       render: (b) => (
-        <span className="font-bold text-slate-900">
+        <span className="font-semibold text-[#111827] tabular-nums">
           ₹{b.pricing.totalCustomerAmount.toLocaleString('en-IN')}
         </span>
       ),
     },
     {
       key: 'status',
-      header: 'Live Status',
+      header: 'Status',
+      align: 'center',
+      className: 'min-w-[125px] whitespace-nowrap',
       render: (b) => (
         <span
-          className={`px-2.5 py-1 rounded text-[10px] font-bold whitespace-nowrap inline-block ${b.status === 'Service Started'
-            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${b.status === 'Service Started'
+            ? 'bg-[#10b981]/10 text-[#10b981]'
             : b.status === 'Driver Arriving'
-              ? 'bg-sky-50 text-sky-700 border border-sky-200'
-              : 'bg-amber-50 text-amber-700 border border-amber-200'
+              ? 'bg-[#3b82f6]/10 text-[#3b82f6]'
+              : 'bg-[#f59e0b]/10 text-[#f59e0b]'
             }`}
         >
-          ● {b.status}
+          {b.status}
         </span>
       ),
     },
     {
       key: 'actions',
       header: 'Actions',
-      align: 'center',
+      align: 'right',
+      className: 'whitespace-nowrap',
       render: (b) => (
-        <div className="flex justify-center">
+        <div className="flex justify-end">
           <Link
             href={`/admin/driver-bookings/${b.id}`}
-            className="p-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white rounded-md border border-indigo-200 hover:border-indigo-600 transition-all inline-flex items-center justify-center shadow-2xs active:scale-95"
+            className="flex h-8 w-8 items-center justify-center rounded-md bg-[#023526]/10 text-[#023526] transition-colors hover:bg-[#023526]/20"
             title="View Booking Details"
+            aria-label="View booking"
           >
-            <Eye className="w-4 h-4" />
+            <Eye className="h-4 w-4" />
           </Link>
         </div>
       ),
@@ -179,27 +191,27 @@ export default function LiveOperationsView() {
   const onlineDriverColumns: Column<Driver>[] = [
     {
       key: 'name',
-      header: 'Driver Profile',
-      className: 'whitespace-nowrap',
+      header: 'Driver',
+      className: 'min-w-[190px] whitespace-nowrap',
       render: (d) => (
-        <div className="flex items-center gap-3">
-          <img src={d.avatar} alt={d.name} className="w-8 h-8 rounded-full object-cover ring-2 ring-emerald-200 shrink-0" />
-          <div>
-            <div className="font-bold text-slate-900 text-xs whitespace-nowrap">{d.name}</div>
-            <div className="text-[11px] font-medium text-slate-500 whitespace-nowrap">{d.phone} • ⭐ {d.rating}</div>
+        <div className="flex items-center gap-2.5">
+          <SmartAvatar name={d.name} src={d.avatar} gradient="indigo" fallback="D" />
+          <div className="min-w-0">
+            <p className="font-medium text-[#111827] truncate">{d.name}</p>
+            <p className="text-xs text-[#6b7280] tabular-nums whitespace-nowrap">{d.phone} · ★ {d.rating}</p>
           </div>
         </div>
       ),
     },
     {
       key: 'availability',
-      header: 'Duty Availability',
-      className: 'whitespace-nowrap',
+      header: 'Availability',
+      className: 'min-w-[120px] whitespace-nowrap',
       render: (d) => (
         <span
-          className={`px-2.5 py-1 rounded text-[10px] font-bold whitespace-nowrap inline-block ${d.availability === 'Available'
-            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-            : 'bg-amber-50 text-amber-700 border border-amber-200'
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${d.availability === 'Available'
+            ? 'bg-[#10b981]/10 text-[#10b981]'
+            : 'bg-[#f59e0b]/10 text-[#f59e0b]'
             }`}
         >
           {d.availability}
@@ -208,42 +220,47 @@ export default function LiveOperationsView() {
     },
     {
       key: 'currentLocation',
-      header: 'GPS Location',
+      header: 'Location',
+      className: 'min-w-[170px]',
       render: (d) => (
-        <div className="flex items-center gap-1 text-slate-700 font-medium">
-          <MapPin className="w-3 h-3 text-emerald-600 shrink-0" /> {d.currentLocation}
+        <div className="flex items-center gap-1.5 text-sm text-[#374151]">
+          <MapPin className="w-3.5 h-3.5 text-[#10b981] shrink-0" />
+          <span className="truncate">{d.currentLocation}</span>
         </div>
       ),
     },
     {
       key: 'subscription',
-      header: 'Subscription Pass',
+      header: 'Subscription',
+      className: 'min-w-[160px] whitespace-nowrap',
       render: (d) => (
-        <span className="font-bold text-slate-900 text-xs">
+        <span className="text-sm text-[#374151]">
           {d.subscription.planName} ({d.subscription.status})
         </span>
       ),
     },
     {
       key: 'completedBookings',
-      header: 'Trips Completed',
-      render: (d) => <span className="font-bold text-slate-900">{d.completedBookings} Trips</span>,
+      header: 'Trips',
+      className: 'min-w-[90px] whitespace-nowrap',
+      render: (d) => <span className="text-sm font-medium text-[#111827] tabular-nums">{d.completedBookings}</span>,
     },
     {
       key: 'actions',
       header: 'Actions',
-      align: 'center',
+      align: 'right',
+      className: 'whitespace-nowrap',
       render: (d) => (
-        <div className="flex items-center justify-center gap-1.5">
+        <div className="flex items-center justify-end gap-1.5">
           <a
             href={`tel:${d.phone}`}
-            className="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-bold rounded-md border border-emerald-200/80 flex items-center gap-1 whitespace-nowrap transition-all shadow-2xs"
+            className="px-2.5 py-1 bg-[#10b981]/10 hover:bg-[#10b981]/20 text-[#10b981] text-xs font-medium rounded-md flex items-center gap-1 whitespace-nowrap transition-colors"
           >
-            <Phone className="w-3 h-3 text-emerald-700" /> Call
+            <Phone className="w-3 h-3" /> Call
           </a>
           <Link
             href={`/admin/drivers/${d.id}`}
-            className="px-2.5 py-1 bg-primary-light hover:bg-primary text-primary hover:text-white text-[11px] font-bold rounded-md border border-primary/20 hover:border-primary transition-all flex items-center gap-1 whitespace-nowrap shadow-2xs"
+            className="px-2.5 py-1 bg-[#6366f1]/10 hover:bg-[#6366f1]/20 text-[#6366f1] text-xs font-medium rounded-md transition-colors flex items-center gap-1 whitespace-nowrap"
             title="View Driver Profile"
           >
             <Eye className="w-3.5 h-3.5" /> Profile

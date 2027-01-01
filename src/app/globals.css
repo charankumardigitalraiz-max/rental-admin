@@ -242,13 +242,13 @@ body {
   color: #6b7280;
 }
 
-.admin-dropx-theme input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]):not([type="color"]):hover:not(:disabled),
+.admin-dropx-theme input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]):not([type="color"]):not(.no-global-focus):hover:not(:disabled),
 .admin-dropx-theme select:hover:not(:disabled),
 .admin-dropx-theme textarea:hover:not(:disabled) {
   border-color: #d1d5db;
 }
 
-.admin-dropx-theme input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]):not([type="color"]):focus,
+.admin-dropx-theme input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]):not([type="color"]):not(.no-global-focus):focus,
 .admin-dropx-theme select:focus,
 .admin-dropx-theme textarea:focus {
   border-color: #023526;

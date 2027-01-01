@@ -9,6 +9,8 @@ import { useToast } from '@/context/ToastContext';
 import { useAuth } from '@/context/AuthContext';
 import {
   Search,
+  Mic,
+  MicOff,
   Bell,
   Plus,
   ShieldCheck,
@@ -39,10 +41,87 @@ export default function Header() {
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [isListening, setIsListening] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const notificationsRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const recognitionRef = useRef<any>(null);
+
+  useEffect(() => {
+    return () => {
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch {
+          // ignore
+        }
+      }
+    };
+  }, []);
+
+  const toggleVoiceSearch = (e: React.MouseEvent) => {
+    e.stopPropagation();
+
+    if (isListening && recognitionRef.current) {
+      recognitionRef.current.stop();
+      setIsListening(false);
+      return;
+    }
+
+    const SpeechRecognition =
+      typeof window !== 'undefined'
+        ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+        : null;
+
+    if (!SpeechRecognition) {
+      toast.warning(
+        'Voice Search Unavailable',
+        'Your browser does not support voice recognition.'
+      );
+      return;
+    }
+
+    try {
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-IN';
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        setIsListening(true);
+        setSearchOpen(true);
+        setTimeout(() => searchInputRef.current?.focus(), 0);
+      };
+
+      recognition.onresult = (event: any) => {
+        let transcript = '';
+        for (let i = 0; i < event.results.length; i++) {
+          transcript += event.results[i][0]?.transcript || '';
+        }
+        setSearchQuery(transcript.trim());
+      };
+
+      recognition.onerror = (event: any) => {
+        setIsListening(false);
+        if (event.error === 'not-allowed') {
+          toast.error('Microphone Blocked', 'Please allow microphone access to use voice search.');
+        } else if (event.error !== 'aborted' && event.error !== 'no-speech') {
+          toast.error('Voice Search Error', 'Could not capture audio. Please try again.');
+        }
+      };
+
+      recognition.onend = () => {
+        setIsListening(false);
+      };
+
+      recognitionRef.current = recognition;
+      recognition.start();
+    } catch {
+      setIsListening(false);
+      toast.error('Voice Search Error', 'Could not start voice recognition.');
+    }
+  };
 
   const quickNavItems = [
     { title: 'Dashboard Overview', category: 'Overview', href: '/admin/dashboard', keywords: 'home metrics stats revenue' },
@@ -434,14 +513,14 @@ export default function Header() {
 
         <div ref={searchRef} className="relative w-full max-w-xl">
           {searchOpen ? (
-            <div className="flex h-10 w-full items-center gap-2 rounded-xl border border-[#6366f1]/40 bg-white px-3 shadow-[0_1px_3px_0_rgb(0_0_0/0.05)] ring-4 ring-[#6366f1]/10">
-              <Search className="h-4 w-4 shrink-0 text-[#6366f1]" />
+            <div className="flex h-10 w-full items-center gap-2 rounded-xl border border-[#d1d5db] bg-white px-3 shadow-[0_1px_2px_0_rgb(0_0_0/0.03)]">
+              <Search className="h-4 w-4 shrink-0 text-[#6b7280]" />
               <input
                 ref={searchInputRef}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search pages, bookings, drivers, settings..."
+                placeholder={isListening ? 'Listening... speak now' : 'Search pages, bookings, drivers, settings...'}
                 autoFocus
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && filteredNavItems.length > 0) {
@@ -453,7 +532,7 @@ export default function Header() {
                     setSearchQuery('');
                   }
                 }}
-                className="flex-1 bg-transparent text-sm text-[#111827] outline-none placeholder:text-[#6b7280]"
+                className="no-global-focus flex-1 bg-transparent border-0 text-sm text-[#111827] outline-none shadow-none focus:outline-none focus:ring-0 placeholder:text-[#6b7280]"
               />
               {searchQuery && (
                 <button
@@ -464,25 +543,49 @@ export default function Header() {
                   Clear
                 </button>
               )}
+              <button
+                type="button"
+                onClick={toggleVoiceSearch}
+                title={isListening ? 'Stop listening' : 'Search by voice'}
+                aria-label={isListening ? 'Stop voice search' : 'Start voice search'}
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors cursor-pointer ${
+                  isListening
+                    ? 'bg-[#ef4444]/10 text-[#dc2626] animate-pulse'
+                    : 'text-[#6b7280] hover:bg-[#f3f4f6] hover:text-[#111827]'
+                }`}
+              >
+                {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+              </button>
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={() => {
-                setSearchOpen(true);
-                setTimeout(() => searchInputRef.current?.focus(), 0);
-              }}
-              className="flex h-10 w-full items-center gap-2 rounded-xl border border-[#e5e7eb]/80 bg-[#f9fafb] px-3 text-sm text-[#6b7280] shadow-[0_1px_2px_0_rgb(0_0_0/0.03)] transition-colors hover:border-[#6366f1]/30 hover:text-[#111827] cursor-pointer"
-            >
-              <Search className="h-4 w-4 shrink-0" />
-              <span className="hidden flex-1 text-left sm:inline truncate">
-                Search pages, bookings, drivers, settings...
-              </span>
-              <span className="flex-1 text-left sm:hidden">Search...</span>
-              <kbd className="ml-auto hidden rounded-md border border-[#e5e7eb] bg-white px-1.5 py-0.5 text-[11px] font-semibold text-[#6b7280] sm:inline">
+            <div className="flex h-10 w-full items-center gap-2 rounded-xl border border-[#e5e7eb] bg-[#f9fafb] px-3 text-sm text-[#6b7280] transition-colors hover:border-[#d1d5db]">
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchOpen(true);
+                  setTimeout(() => searchInputRef.current?.focus(), 0);
+                }}
+                className="flex flex-1 items-center gap-2 min-w-0 text-left hover:text-[#111827] cursor-pointer"
+              >
+                <Search className="h-4 w-4 shrink-0" />
+                <span className="hidden flex-1 text-left sm:inline truncate">
+                  Search pages, bookings, drivers, settings...
+                </span>
+                <span className="flex-1 text-left sm:hidden">Search...</span>
+              </button>
+              <button
+                type="button"
+                onClick={toggleVoiceSearch}
+                title="Search by voice"
+                aria-label="Start voice search"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#6b7280] hover:bg-[#e5e7eb]/70 hover:text-[#111827] transition-colors cursor-pointer"
+              >
+                <Mic className="h-4 w-4" />
+              </button>
+              <kbd className="hidden rounded-md border border-[#e5e7eb] bg-white px-1.5 py-0.5 text-[11px] font-semibold text-[#6b7280] sm:inline shrink-0">
                 Ctrl K
               </kbd>
-            </button>
+            </div>
           )}
 
           {searchOpen && (

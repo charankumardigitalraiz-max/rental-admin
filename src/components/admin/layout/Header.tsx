@@ -223,6 +223,10 @@ export default function Header() {
       title: 'Email & SMTP Settings',
       subtitle: 'Configure outgoing SMTP server and sender credentials',
     },
+    '/admin/api-logs': {
+      title: 'Live API Logs',
+      subtitle: 'Monitor real-time API requests, status codes, and response times',
+    },
     '/admin/login-devices': {
       title: 'Login Devices & Active Sessions',
       subtitle: 'Monitor and manage active admin device sessions globally',

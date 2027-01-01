@@ -117,6 +117,12 @@ export function emitNewAvailableJob(jobData: any) {
   }
 }
 
+export function emitNewApiLog(logEntry: any) {
+  if (global.io) {
+    global.io.emit("new_api_log", logEntry);
+  }
+}
+
 /**
  * Emit event when a job is accepted by a driver (so it immediately disappears for all other drivers)
  */

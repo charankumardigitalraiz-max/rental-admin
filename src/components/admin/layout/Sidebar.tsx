@@ -38,6 +38,7 @@ import {
   Settings,
   Scale,
   Ban,
+  Activity,
 } from 'lucide-react';
 
 interface MenuItem {
@@ -193,6 +194,11 @@ export default function Sidebar() {
         href: '/admin/cancellation-policy',
         label: 'Cancellation Policy',
         icon: Ban,
+      },
+      {
+        href: '/admin/api-logs',
+        label: 'API Logs',
+        icon: Activity,
       },
     ];
 

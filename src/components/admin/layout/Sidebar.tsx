@@ -144,7 +144,7 @@ export default function Sidebar() {
     },
     {
       href: '/admin/drivers/duty-verifications',
-      label: 'Duty & Face Logs',
+      label: 'Face Verification',
       count: 2,
       badgeColor: 'bg-amber-100 text-amber-900 border border-amber-200',
     },
@@ -165,7 +165,7 @@ export default function Sidebar() {
   }[] = [
       {
         href: '/admin/pricing',
-        label: 'Driver & Valet Prices',
+        label: 'Pricing',
         icon: SlidersHorizontal,
       },
       {
@@ -182,12 +182,12 @@ export default function Sidebar() {
       },
       {
         href: '/admin/payment-config',
-        label: 'Payment Config',
+        label: 'Payment Setup',
         icon: CreditCard,
       },
       {
         href: '/admin/email-setting',
-        label: 'Email Setting',
+        label: 'Email Setup',
         icon: Mail,
       },
       {
@@ -206,12 +206,12 @@ export default function Sidebar() {
     {
       groupTitle: 'OVERVIEW',
       items: [
-        { href: '/admin/dashboard', label: 'Dashboard Overview', icon: LayoutDashboard },
-        { href: '/admin/live-operations', label: 'Live Operations Center', icon: Radio },
+        { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+        { href: '/admin/live-operations', label: 'Live Trips', icon: Radio },
       ],
     },
     {
-      groupTitle: 'SERVICES & BOOKINGS',
+      groupTitle: 'BOOKINGS',
       items: [
         {
           href: '/admin/driver-bookings',
@@ -219,7 +219,7 @@ export default function Sidebar() {
           icon: CalendarCheck,
           badge: pendingDriverBookings > 0 ? pendingDriverBookings : undefined,
         },
-        { href: '/admin/d-to-d-bookings', label: 'Driver To Driver Bookings', icon: CalendarCheck },
+        { href: '/admin/d-to-d-bookings', label: 'D-to-D Bookings', icon: CalendarCheck },
         {
           href: '/admin/valet-bookings',
           label: 'Valet Bookings',
@@ -231,11 +231,11 @@ export default function Sidebar() {
       ],
     },
     {
-      groupTitle: 'FLEET & USERS',
+      groupTitle: 'DRIVERS & USERS',
       items: [
-        { href: '/admin/drivers', label: 'Driver Management', icon: Car, id: 'drivers' },
-        { href: '/admin/driver-subscriptions', label: 'Subscribed Drivers', icon: Award },
-        { href: '/admin/valet-staff', label: 'Valet Staff Roster', icon: Users, badge: valetStaff?.length },
+        { href: '/admin/drivers', label: 'Drivers', icon: Car, id: 'drivers' },
+        { href: '/admin/driver-subscriptions', label: 'Subscriptions', icon: Award },
+        { href: '/admin/valet-staff', label: 'Valet Staff', icon: Users, badge: valetStaff?.length },
         {
           href: '/admin/customers',
           label: 'Customers',
@@ -253,15 +253,15 @@ export default function Sidebar() {
     {
       groupTitle: 'FINANCE',
       items: [
-        { href: '/admin/payouts', label: 'Driver & Staff Payouts', icon: Banknote },
-        { href: '/admin/transactions', label: 'Transactions & Logs', icon: Receipt },
-        { href: '/admin/driver-subscription-plans', label: 'Subscription Plans', icon: Ticket },
-        { href: '/admin/subscription-payments', label: 'Subscription Payments', icon: CreditCard },
+        { href: '/admin/payouts', label: 'Payouts', icon: Banknote },
+        { href: '/admin/transactions', label: 'Transactions', icon: Receipt },
+        { href: '/admin/driver-subscription-plans', label: 'Plans', icon: Ticket },
+        { href: '/admin/subscription-payments', label: 'Plan Payments', icon: CreditCard },
       ],
     },
 
     {
-      groupTitle: 'ENGAGEMENT & SUPPORT',
+      groupTitle: 'SUPPORT & BANNERS',
       items: [
         { href: '/admin/support', label: 'Support Desk', icon: LifeBuoy },
         // {
@@ -272,28 +272,28 @@ export default function Sidebar() {
         // },
         // { href: '/admin/reviews', label: 'Reviews & Ratings', icon: Star },
         // { href: '/admin/notifications', label: 'Push Notifications', icon: Bell },
-        { href: '/admin/banners', label: 'User App Banners', icon: ImageIcon },
-        { href: '/admin/driver-banners', label: 'Driver App Banners', icon: Car },
+        { href: '/admin/banners', label: 'User Banners', icon: ImageIcon },
+        { href: '/admin/driver-banners', label: 'Driver Banners', icon: Car },
       ],
     },
     {
-      groupTitle: 'ADMINISTRATION',
+      groupTitle: 'ADMIN',
       items: [
-        { href: '/admin/admin-users', label: 'Staff & Admin Team', icon: ShieldCheck },
+        { href: '/admin/admin-users', label: 'Admin Team', icon: ShieldCheck },
         { href: '/admin/login-devices', label: 'Login Devices', icon: MonitorSmartphone },
-        { href: '/admin/roles-permissions', label: 'Roles & Permissions', icon: Lock },
+        { href: '/admin/roles-permissions', label: 'Roles & Access', icon: Lock },
       ],
     },
   ];
 
-  const groupTitleClass = 'text-[11px] font-semibold uppercase tracking-widest text-[#6b7280] truncate';
-  const navItemActiveClass = 'bg-[#023526]/[0.08] text-[#023526]';
-  const navItemSubActiveClass = 'bg-[#023526]/[0.08] text-[#023526]';
+  const groupTitleClass = 'text-[11.5px] font-semibold uppercase tracking-widest text-[#6b7280] truncate';
+  const navItemActiveClass = 'bg-[#023526]/[0.14] text-[#023526]';
+  const navItemSubActiveClass = 'bg-[#023526]/[0.12] text-[#023526]';
   const navItemInactiveClass = 'text-[#374151] hover:bg-[#f3f4f6] hover:text-[#111827]';
   const navIconActiveClass = 'text-[#023526]';
   const navIconSubActiveClass = 'text-[#023526]';
   const navIconInactiveClass = 'text-[#6b7280] group-hover:text-[#111827]';
-  const subItemActiveClass = 'text-[#023526] bg-[#023526]/[0.06] font-semibold';
+  const subItemActiveClass = 'text-[#023526] bg-[#023526]/[0.11] font-semibold';
   const subItemInactiveClass = 'text-[#6b7280] hover:text-[#111827] hover:bg-[#f3f4f6] font-medium';
 
   return (
@@ -415,7 +415,7 @@ export default function Sidebar() {
                         <Link
                           href="/admin/drivers"
                           onClick={() => setIsDriversExpanded(true)}
-                          className={`w-full flex items-center justify-between px-3 py-[7px] rounded-md text-[13px] font-medium transition-colors duration-150 group ${isDriversGroupActive ? (isDriverSubActive ? navItemSubActiveClass : navItemActiveClass) : navItemInactiveClass}`}
+                          className={`w-full flex items-center justify-between px-3 py-[8px] rounded-md text-[14px] font-medium transition-colors duration-150 group ${isDriversGroupActive ? (isDriverSubActive ? navItemSubActiveClass : navItemActiveClass) : navItemInactiveClass}`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <Icon
@@ -468,7 +468,7 @@ export default function Sidebar() {
                                   key={sub.href}
                                   href={sub.href}
                                   onClick={() => setMobileOpen(false)}
-                                  className={`w-full flex items-center justify-between px-2.5 py-[6px] rounded-md text-xs transition-colors duration-150 group ${isSubActive ? subItemActiveClass : subItemInactiveClass}`}
+                                  className={`w-full flex items-center justify-between px-2.5 py-[6.5px] rounded-md text-[13px] transition-colors duration-150 group ${isSubActive ? subItemActiveClass : subItemInactiveClass}`}
                                 >
                                   <span className="flex items-center gap-2 truncate">
                                     <span
@@ -479,7 +479,7 @@ export default function Sidebar() {
                                   </span>
                                   {sub.count > 0 && (
                                     <span
-                                      className={`px-1.5 py-0.5 text-[10px] font-semibold rounded-md shrink-0 ${isSubActive
+                                      className={`px-1.5 py-0.5 text-[11px] font-semibold rounded-md shrink-0 ${isSubActive
                                         ? 'bg-[#023526]/10 text-[#023526]'
                                         : sub.badgeColor || 'bg-[#f3f4f6] text-[#374151]'
                                         }`}
@@ -530,7 +530,7 @@ export default function Sidebar() {
                         <Link
                           href="/admin/pricing"
                           onClick={() => setIsSettingsExpanded(true)}
-                          className={`w-full flex items-center justify-between px-3 py-[7px] rounded-md text-[13px] font-medium transition-colors duration-150 group ${isSettingsGroupActive ? (isSettingsSubActive ? navItemSubActiveClass : navItemActiveClass) : navItemInactiveClass}`}
+                          className={`w-full flex items-center justify-between px-3 py-[8px] rounded-md text-[14px] font-medium transition-colors duration-150 group ${isSettingsGroupActive ? (isSettingsSubActive ? navItemSubActiveClass : navItemActiveClass) : navItemInactiveClass}`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <Icon
@@ -572,7 +572,7 @@ export default function Sidebar() {
                                   key={sub.href}
                                   href={sub.href}
                                   onClick={() => setMobileOpen(false)}
-                                  className={`w-full flex items-center justify-between px-2.5 py-[6px] rounded-md text-xs transition-colors duration-150 group ${isSubActive ? subItemActiveClass : subItemInactiveClass}`}
+                                  className={`w-full flex items-center justify-between px-2.5 py-[6.5px] rounded-md text-[13px] transition-colors duration-150 group ${isSubActive ? subItemActiveClass : subItemInactiveClass}`}
                                 >
                                   <span className="flex items-center gap-2 truncate">
                                     <SubIcon
@@ -583,7 +583,7 @@ export default function Sidebar() {
                                   </span>
                                   {sub.badge !== undefined && (
                                     <span
-                                      className={`px-1.5 py-0.5 text-[10px] font-semibold rounded-md shrink-0 ${isSubActive
+                                      className={`px-1.5 py-0.5 text-[11px] font-semibold rounded-md shrink-0 ${isSubActive
                                         ? 'bg-[#023526]/10 text-[#023526]'
                                         : sub.badgeColor || 'bg-[#f3f4f6] text-[#374151]'
                                         }`}
@@ -628,7 +628,7 @@ export default function Sidebar() {
                       key={item.href}
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
-                      className={`w-full flex items-center justify-between px-3 py-[7px] rounded-md text-[13px] font-medium transition-colors duration-150 group ${isActive ? navItemActiveClass : navItemInactiveClass}`}
+                      className={`w-full flex items-center justify-between px-3 py-[8px] rounded-md text-[14px] font-medium transition-colors duration-150 group ${isActive ? navItemActiveClass : navItemInactiveClass}`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <Icon

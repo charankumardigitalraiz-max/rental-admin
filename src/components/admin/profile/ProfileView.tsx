@@ -4,6 +4,7 @@ import React, { useState, useRef } from 'react';
 import { useRentalStore } from '@/store/useRentalStore';
 import { useToast } from '@/context/ToastContext';
 import Modal from '@/components/ui/Modal';
+import { SmartAvatar } from '@/components/ui/SmartAvatar';
 import {
   User,
   Mail,
@@ -13,10 +14,8 @@ import {
   Camera,
   Save,
   KeyRound,
-  ShieldAlert,
   Clock,
   CheckCircle2,
-  Building,
   BadgeCheck,
   Activity,
   Upload,
@@ -34,7 +33,7 @@ export default function ProfileView() {
     name: 'Rajesh K. Varma',
     email: 'rajesh.admin@drivervalet.com',
     phone: '+91 98000 11111',
-    avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=200&q=80',
+    avatar: '',
     role: 'Super Admin',
     lastLogin: '2026-09-16 12:45',
     status: 'Active',
@@ -57,8 +56,6 @@ export default function ProfileView() {
     newPassword: '',
     confirmPassword: '',
   });
-
-  const [twoFactorEnabled, setTwoFactorEnabled] = useState(true);
 
   // Photo Upload Modal States
   const [isPhotoModalOpen, setIsPhotoModalOpen] = useState(false);
@@ -134,7 +131,7 @@ export default function ProfileView() {
       category: 'Driver Onboarding',
       time: '10 mins ago',
       icon: CheckCircle2,
-      iconColor: 'text-emerald-500 bg-emerald-50',
+      iconColor: 'text-[#059669] bg-[#10b981]/10',
     },
     {
       id: 2,
@@ -142,7 +139,7 @@ export default function ProfileView() {
       category: 'System Pricing Config',
       time: '1 hour ago',
       icon: Save,
-      iconColor: 'text-primary bg-primary-light',
+      iconColor: 'text-[#023526] bg-[#023526]/10',
     },
     {
       id: 3,
@@ -150,7 +147,7 @@ export default function ProfileView() {
       category: 'Pass Plans',
       time: '3 hours ago',
       icon: BadgeCheck,
-      iconColor: 'text-amber-500 bg-amber-50',
+      iconColor: 'text-[#d97706] bg-[#f59e0b]/10',
     },
     {
       id: 4,
@@ -158,193 +155,191 @@ export default function ProfileView() {
       category: 'Valet Dispatch',
       time: 'Yesterday at 17:30',
       icon: ShieldCheck,
-      iconColor: 'text-sky-500 bg-sky-50',
+      iconColor: 'text-[#2563eb] bg-[#3b82f6]/10',
     },
   ];
 
+  const inputClass =
+    'w-full h-10 px-3.5 text-sm bg-white border border-[#e5e7eb] rounded-lg text-[#111827] placeholder:text-[#9ca3af] focus:outline-none focus:border-[#023526] focus:ring-2 focus:ring-[#023526]/10 transition-colors';
+  const labelClass = 'block text-xs font-medium text-[#374151] mb-1.5';
+
   return (
-    <div className="space-y-6 pb-12">
-      {/* 1. Header Profile Banner */}
-      <div className="p-6 bg-gradient-to-r from-[#011f16] via-[#023526] to-[#034432] text-white rounded-xl shadow-md relative overflow-hidden">
-        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 relative z-10">
-          {/* Avatar with Camera Overlay */}
-          <div className="relative shrink-0 group">
-            <img
+    <div className="pb-12">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        {/* Left Column: Profile Summary Card */}
+        <div className="card-white p-6 lg:col-span-1">
+          <div className="flex flex-col items-center text-center">
+            <SmartAvatar
+              name={currentAdmin.name}
               src={currentAdmin.avatar}
-              alt={currentAdmin.name}
-              className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover ring-4 ring-[#fcd34d]/60 shadow-lg"
+              gradient="emerald"
+              size="md"
+              className="h-20 w-20 text-xl"
             />
+            <h1 className="mt-4 text-lg font-medium text-[#111827]">
+              {currentAdmin.name}
+            </h1>
+            <p className="mt-0.5 text-xs text-[#6b7280]">{profileData.department}</p>
+
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+              <span className="inline-flex items-center rounded-full bg-[#023526]/10 px-2.5 py-0.5 text-xs font-medium text-[#023526]">
+                {currentAdmin.role}
+              </span>
+              <span className="inline-flex items-center rounded-full bg-[#10b981]/10 px-2.5 py-0.5 text-xs font-medium text-[#059669]">
+                Active
+              </span>
+            </div>
+
             <button
+              type="button"
               onClick={() => {
                 setTempPhotoUrl(currentAdmin.avatar);
                 setIsPhotoModalOpen(true);
               }}
-              className="absolute bottom-0 right-0 p-2 bg-[#fcd34d] hover:bg-[#fbbf24] text-[#011f16] rounded-full shadow-md transition-all active:scale-95"
-              title="Change Profile Photo"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-[#e5e7eb] bg-white px-3.5 py-2 text-xs font-medium text-[#374151] hover:bg-[#f3f4f6] transition-colors cursor-pointer"
             >
-              <Camera className="w-4 h-4" />
+              <Camera className="w-3.5 h-3.5 text-[#6b7280]" />
+              <span>Change Photo</span>
             </button>
           </div>
 
-          {/* Admin Details */}
-          <div className="space-y-1.5 text-center sm:text-left flex-1">
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-              <h2 className="text-2xl font-extrabold tracking-tight text-white">{currentAdmin.name}</h2>
-              <span className="px-2.5 py-0.5 bg-[#fcd34d] text-[#011f16] text-[10px] font-extrabold uppercase tracking-wider rounded-md">
-                {currentAdmin.role}
-              </span>
-              <span className="px-2 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold rounded-md flex items-center gap-1">
-                <CheckCircle2 className="w-3 h-3 text-emerald-400" /> Active Account
-              </span>
+          <div className="mt-6 pt-5 border-t border-[#e5e7eb] space-y-3 text-sm">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-xs text-[#6b7280] shrink-0">Email</span>
+              <span className="text-xs font-medium text-[#111827] truncate">{currentAdmin.email}</span>
             </div>
-
-            <p className="text-xs text-emerald-100/90 font-medium">
-              {profileData.department} • Employee ID: <span className="font-mono text-[#fcd34d]">{profileData.employeeId}</span>
-            </p>
-
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 pt-2 text-xs text-emerald-200/80">
-              <span className="flex items-center gap-1.5">
-                <Mail className="w-3.5 h-3.5 text-[#fcd34d]" /> {currentAdmin.email}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Phone className="w-3.5 h-3.5 text-[#fcd34d]" /> {currentAdmin.phone}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-emerald-400" /> Last Login: {currentAdmin.lastLogin}
-              </span>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-xs text-[#6b7280] shrink-0">Phone</span>
+              <span className="text-xs font-medium text-[#111827] truncate">{currentAdmin.phone}</span>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-xs text-[#6b7280] shrink-0">Employee ID</span>
+              <span className="text-xs font-medium text-[#111827] truncate">{profileData.employeeId}</span>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-xs text-[#6b7280] shrink-0">Location</span>
+              <span className="text-xs font-medium text-[#111827] truncate">{profileData.location}</span>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-xs text-[#6b7280] shrink-0">Last Login</span>
+              <span className="text-xs font-medium text-[#111827] truncate">{currentAdmin.lastLogin}</span>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* 2. Navigation Tabs */}
-      <div className="card-white p-1.5 flex items-center gap-1 overflow-x-auto">
-        <button
-          onClick={() => setActiveTab('info')}
-          className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${activeTab === 'info'
-              ? 'bg-primary text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-            }`}
-        >
-          <User className="w-4 h-4" /> Personal Information
-        </button>
-
-        <button
-          onClick={() => setActiveTab('security')}
-          className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${activeTab === 'security'
-              ? 'bg-primary text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-            }`}
-        >
-          <Lock className="w-4 h-4" /> Password & Security
-        </button>
-
-        <button
-          onClick={() => setActiveTab('permissions')}
-          className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${activeTab === 'permissions'
-              ? 'bg-primary text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-            }`}
-        >
-          <ShieldCheck className="w-4 h-4" /> Role & Module Access
-        </button>
-
-        <button
-          onClick={() => setActiveTab('activity')}
-          className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${activeTab === 'activity'
-              ? 'bg-primary text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-            }`}
-        >
-          <Activity className="w-4 h-4" /> Audit Activity Logs
-        </button>
-      </div>
-
-      {/* 3. Tab Contents */}
-      {/* TAB 1: Personal Information */}
-      {activeTab === 'info' && (
-        <div className="card-white p-6 space-y-5">
-          <div className="border-b border-slate-100 pb-3">
-            <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-              <User className="w-4 h-4 text-primary" /> Personal Profile & Work Info
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Update your contact details, designation, and primary location information
-            </p>
+        {/* Right Column: Tabs Card + Active Content Card */}
+        <div className="lg:col-span-2 space-y-4">
+          {/* Tabs Card */}
+          <div className="card-white p-1.5 flex items-center gap-1 overflow-x-auto">
+            {[
+              { key: 'info' as const, label: 'Personal Information', icon: User },
+              { key: 'security' as const, label: 'Password & Security', icon: Lock },
+              { key: 'permissions' as const, label: 'Role & Module Access', icon: ShieldCheck },
+              { key: 'activity' as const, label: 'Audit Activity Logs', icon: Activity },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setActiveTab(tab.key)}
+                  className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+                    isActive
+                      ? 'bg-[#023526] text-white'
+                      : 'text-[#6b7280] hover:text-[#111827] hover:bg-[#f3f4f6]'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
 
-          <form onSubmit={handleSaveProfile} className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* TAB 1: Personal Information */}
+          {activeTab === 'info' && (
+            <div className="card-white overflow-hidden">
+              <div className="px-6 py-4 border-b border-[#e5e7eb]">
+                <h2 className="text-base font-semibold text-[#111827]">Personal Profile & Work Info</h2>
+                <p className="text-xs text-[#6b7280] mt-0.5">
+                  Update your contact details, department, and primary location information.
+                </p>
+              </div>
+
+          <form onSubmit={handleSaveProfile}>
+            <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
-                <label className="block text-slate-700 font-semibold text-xs mb-1">Full Name</label>
+                <label className={labelClass}>Full Name</label>
                 <input
                   type="text"
                   required
                   value={profileData.name}
                   onChange={(e) => setProfileData({ ...profileData, name: e.target.value })}
-                  className="w-full p-2.5 border border-slate-200 rounded-lg text-slate-800 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary font-semibold"
+                  className={inputClass}
                 />
               </div>
 
               <div>
-                <label className="block text-slate-700 font-semibold text-xs mb-1">Work Email Address</label>
+                <label className={labelClass}>Work Email Address</label>
                 <input
                   type="email"
                   required
                   value={profileData.email}
                   onChange={(e) => setProfileData({ ...profileData, email: e.target.value })}
-                  className="w-full p-2.5 border border-slate-200 rounded-lg text-slate-800 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary font-semibold"
+                  className={inputClass}
                 />
               </div>
 
               <div>
-                <label className="block text-slate-700 font-semibold text-xs mb-1">Phone Contact</label>
+                <label className={labelClass}>Phone Contact</label>
                 <input
                   type="text"
                   required
                   value={profileData.phone}
                   onChange={(e) => setProfileData({ ...profileData, phone: e.target.value })}
-                  className="w-full p-2.5 border border-slate-200 rounded-lg text-slate-800 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary font-semibold"
+                  className={inputClass}
                 />
               </div>
 
               <div>
-                <label className="block text-slate-700 font-semibold text-xs mb-1">Assigned Role</label>
+                <label className={labelClass}>Assigned Role</label>
                 <input
                   type="text"
                   disabled
                   value={profileData.role}
-                  className="w-full p-2.5 border border-slate-200 rounded-lg text-slate-500 text-xs bg-slate-50 font-bold cursor-not-allowed"
+                  className="w-full h-10 px-3.5 text-sm bg-[#f3f4f6] border border-[#e5e7eb] rounded-lg text-[#6b7280] cursor-not-allowed"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-700 font-semibold text-xs mb-1">Department</label>
+                <label className={labelClass}>Department</label>
                 <input
                   type="text"
                   value={profileData.department}
                   onChange={(e) => setProfileData({ ...profileData, department: e.target.value })}
-                  className="w-full p-2.5 border border-slate-200 rounded-lg text-slate-800 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary font-semibold"
+                  className={inputClass}
                 />
               </div>
 
               <div>
-                <label className="block text-slate-700 font-semibold text-xs mb-1">Office / Base Location</label>
+                <label className={labelClass}>Office / Base Location</label>
                 <input
                   type="text"
                   value={profileData.location}
                   onChange={(e) => setProfileData({ ...profileData, location: e.target.value })}
-                  className="w-full p-2.5 border border-slate-200 rounded-lg text-slate-800 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary font-semibold"
+                  className={inputClass}
                 />
               </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-100 flex justify-end">
+            <div className="px-6 py-4 border-t border-[#e5e7eb] flex justify-end bg-white">
               <button
                 type="submit"
-                className="px-5 py-2.5 bg-primary hover:bg-primary-hover text-white font-bold rounded-lg text-xs shadow-sm hover:shadow transition-all flex items-center gap-1.5 active:scale-95"
+                className="px-5 py-2.5 bg-[#023526] hover:bg-[#034834] text-white font-medium rounded-lg text-sm transition-colors inline-flex items-center gap-2 cursor-pointer"
               >
-                <Save className="w-4 h-4" /> Save Profile Details
+                <Save className="w-4 h-4" />
+                <span>Save Profile Details</span>
               </button>
             </div>
           </form>
@@ -353,125 +348,122 @@ export default function ProfileView() {
 
       {/* TAB 2: Password & Security */}
       {activeTab === 'security' && (
-        <div className="space-y-6">
-          <div className="card-white p-6 space-y-5">
-            <div className="border-b border-slate-100 pb-3">
-              <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                <KeyRound className="w-4 h-4 text-primary" /> Change Admin Password
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Ensure your account is using a strong, unique password
-              </p>
-            </div>
+        <div className="card-white overflow-hidden">
+          <div className="px-6 py-4 border-b border-[#e5e7eb]">
+            <h2 className="text-base font-semibold text-[#111827] flex items-center gap-2">
+              <KeyRound className="w-4 h-4 text-[#023526]" />
+              <span>Change Admin Password</span>
+            </h2>
+            <p className="text-xs text-[#6b7280] mt-0.5">
+              Ensure your account is using a strong, unique password.
+            </p>
+          </div>
 
-            <form onSubmit={handleSavePassword} className="space-y-4 max-w-lg">
+          <form onSubmit={handleSavePassword}>
+            <div className="p-6 space-y-4 max-w-lg">
               <div>
-                <label className="block text-slate-700 font-semibold text-xs mb-1">Current Password</label>
+                <label className={labelClass}>Current Password</label>
                 <input
                   type="password"
                   placeholder="••••••••"
                   value={passwordData.currentPassword}
-                  onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
-                  className="w-full p-2.5 border border-slate-200 rounded-lg text-slate-800 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary"
+                  onChange={(e) =>
+                    setPasswordData({ ...passwordData, currentPassword: e.target.value })
+                  }
+                  className={inputClass}
                 />
               </div>
 
               <div>
-                <label className="block text-slate-700 font-semibold text-xs mb-1">New Password</label>
+                <label className={labelClass}>New Password</label>
                 <input
                   type="password"
                   placeholder="Minimum 6 characters"
                   value={passwordData.newPassword}
-                  onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
-                  className="w-full p-2.5 border border-slate-200 rounded-lg text-slate-800 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary"
+                  onChange={(e) =>
+                    setPasswordData({ ...passwordData, newPassword: e.target.value })
+                  }
+                  className={inputClass}
                 />
               </div>
 
               <div>
-                <label className="block text-slate-700 font-semibold text-xs mb-1">Confirm New Password</label>
+                <label className={labelClass}>Confirm New Password</label>
                 <input
                   type="password"
                   placeholder="Re-enter new password"
                   value={passwordData.confirmPassword}
-                  onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
-                  className="w-full p-2.5 border border-slate-200 rounded-lg text-slate-800 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary"
+                  onChange={(e) =>
+                    setPasswordData({ ...passwordData, confirmPassword: e.target.value })
+                  }
+                  className={inputClass}
                 />
-              </div>
-
-              <button
-                type="submit"
-                className="px-5 py-2.5 bg-primary hover:bg-primary-hover text-white font-bold rounded-lg text-xs shadow-sm hover:shadow transition-all flex items-center gap-1.5 active:scale-95"
-              >
-                <Lock className="w-4 h-4" /> Update Password
-              </button>
-            </form>
-          </div>
-
-          {/* 2FA Toggle Card */}
-          {/* <div className="card-white p-5 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-200">
-                <ShieldAlert className="w-5 h-5" />
-              </div>
-              <div>
-                <h4 className="font-bold text-slate-900 text-sm">Two-Factor Authentication (2FA)</h4>
-                <p className="text-xs text-slate-500">Require OTP verification code upon admin dashboard login</p>
               </div>
             </div>
 
-            <button
-              onClick={() => {
-                setTwoFactorEnabled(!twoFactorEnabled);
-                if (!twoFactorEnabled) {
-                  toast.success('2FA Enabled', 'Two-factor authentication is now active on your account.');
-                } else {
-                  toast.warning('2FA Disabled', 'Two-factor authentication has been turned off.');
-                }
-              }}
-              className={`px-4 py-2 rounded-lg text-xs font-extrabold transition-all ${
-                twoFactorEnabled
-                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                  : 'bg-slate-100 text-slate-700 border border-slate-300'
-              }`}
-            >
-              {twoFactorEnabled ? 'Enabled ✓' : 'Disabled ✕'}
-            </button>
-          </div> */}
+            <div className="px-6 py-4 border-t border-[#e5e7eb] flex justify-end bg-white">
+              <button
+                type="submit"
+                className="px-5 py-2.5 bg-[#023526] hover:bg-[#034834] text-white font-medium rounded-lg text-sm transition-colors inline-flex items-center gap-2 cursor-pointer"
+              >
+                <Lock className="w-4 h-4" />
+                <span>Update Password</span>
+              </button>
+            </div>
+          </form>
         </div>
       )}
 
       {/* TAB 3: Role & Module Privileges */}
       {activeTab === 'permissions' && (
-        <div className="card-white p-6 space-y-5">
-          <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div className="card-white overflow-hidden">
+          <div className="px-6 py-4 border-b border-[#e5e7eb] flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-primary" /> Super Admin Full Module Privileges
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Active permissions granted to your profile account
+              <h2 className="text-base font-semibold text-[#111827]">
+                Super Admin Module Privileges
+              </h2>
+              <p className="text-xs text-[#6b7280] mt-0.5">
+                Active permissions granted to your profile account.
               </p>
             </div>
-            <span className="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs rounded-lg">
-              Full System Unrestricted
+            <span className="inline-flex items-center rounded-full bg-[#10b981]/10 px-3 py-1 text-xs font-medium text-[#059669]">
+              Full System Access
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {[
-              { title: 'Driver Onboarding & Verification', desc: 'Approve licenses, verify documents, suspend or activate driver duty' },
-              { title: 'Valet Event & Staff Dispatch', desc: 'Assign staff to events, set hourly rates, manage valet rosters' },
-              { title: 'Subscription Plans & Pass Rules', desc: 'Create pass plans, pricing, local/outstation trip eligibility' },
-              { title: 'Platform Pricing & Charges', desc: 'Modify local, outstation, and valet hourly rates, tax % & window' },
-              { title: 'Staff & Team Access Control', desc: 'Add staff members, edit permissions, manage admin roles' },
-              { title: 'Financial Audit & Revenue', desc: 'View subscription revenue, payment logs, and processed refunds' },
+              {
+                title: 'Driver Onboarding & Verification',
+                desc: 'Approve licenses, verify documents, suspend or activate driver duty',
+              },
+              {
+                title: 'Valet Event & Staff Dispatch',
+                desc: 'Assign staff to events, set hourly rates, manage valet rosters',
+              },
+              {
+                title: 'Subscription Plans & Pass Rules',
+                desc: 'Create pass plans, pricing, local/outstation trip eligibility',
+              },
+              {
+                title: 'Platform Pricing & Charges',
+                desc: 'Modify local, outstation, and valet hourly rates, tax % & window',
+              },
+              {
+                title: 'Staff & Team Access Control',
+                desc: 'Add staff members, edit permissions, manage admin roles',
+              },
+              {
+                title: 'Financial Audit & Revenue',
+                desc: 'View subscription revenue, payment logs, and processed refunds',
+              },
             ].map((perm, idx) => (
-              <div key={idx} className="p-4 bg-slate-50/70 border border-slate-200/80 rounded-xl space-y-1.5">
+              <div key={idx} className="p-4 border border-[#e5e7eb] rounded-xl space-y-1.5">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <h4 className="font-bold text-slate-900 text-xs">{perm.title}</h4>
+                  <CheckCircle2 className="w-4 h-4 text-[#10b981] shrink-0" />
+                  <h4 className="font-medium text-[#111827] text-sm">{perm.title}</h4>
                 </div>
-                <p className="text-[11px] text-slate-500 leading-normal pl-6">{perm.desc}</p>
+                <p className="text-xs text-[#6b7280] leading-relaxed pl-6">{perm.desc}</p>
               </div>
             ))}
           </div>
@@ -480,37 +472,42 @@ export default function ProfileView() {
 
       {/* TAB 4: Activity Logs */}
       {activeTab === 'activity' && (
-        <div className="card-white p-6 space-y-5">
-          <div className="border-b border-slate-100 pb-3">
-            <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-              <Activity className="w-4 h-4 text-primary" /> Admin Session Audit Activity Trail
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Chronological log of administrative actions performed by your user account
+        <div className="card-white overflow-hidden">
+          <div className="px-6 py-4 border-b border-[#e5e7eb]">
+            <h2 className="text-base font-semibold text-[#111827]">Admin Audit Activity Trail</h2>
+            <p className="text-xs text-[#6b7280] mt-0.5">
+              Chronological log of administrative actions performed by your account.
             </p>
           </div>
 
-          <div className="space-y-3">
+          <div className="divide-y divide-[#f3f4f6]">
             {recentActivities.map((act) => {
               const Icon = act.icon;
               return (
-                <div key={act.id} className="p-3.5 bg-white border border-slate-100 rounded-xl flex items-center justify-between hover:bg-slate-50/50 transition-colors">
-                  <div className="flex items-center gap-3">
-                    <div className={`w-9 h-9 rounded-lg ${act.iconColor} flex items-center justify-center shrink-0 border border-slate-200/50`}>
+                <div
+                  key={act.id}
+                  className="px-6 py-4 flex items-center justify-between gap-4 hover:bg-[#f9fafb] transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className={`w-9 h-9 rounded-lg ${act.iconColor} flex items-center justify-center shrink-0`}
+                    >
                       <Icon className="w-4 h-4" />
                     </div>
-                    <div>
-                      <h4 className="font-bold text-slate-900 text-xs">{act.action}</h4>
-                      <span className="text-[10px] text-slate-400 font-semibold">{act.category}</span>
+                    <div className="min-w-0">
+                      <h4 className="font-medium text-[#111827] text-sm truncate">{act.action}</h4>
+                      <span className="text-xs text-[#6b7280]">{act.category}</span>
                     </div>
                   </div>
-                  <span className="text-[11px] text-slate-500 font-medium shrink-0 ml-2">{act.time}</span>
+                  <span className="text-xs text-[#6b7280] shrink-0">{act.time}</span>
                 </div>
               );
             })}
           </div>
         </div>
       )}
+        </div>
+      </div>
 
       {/* Hidden Native File Input */}
       <input
@@ -527,59 +524,68 @@ export default function ProfileView() {
           isOpen={isPhotoModalOpen}
           onClose={() => setIsPhotoModalOpen(false)}
           title="Update Profile Picture"
-          subtitle="Upload an image from your device or choose from curated admin avatars"
+          subtitle="Upload an image from your device or choose from preset avatars"
           icon={Camera}
           maxWidth="md"
         >
           <div className="space-y-5">
-            {/* Live Preview Circle */}
             <div className="text-center space-y-2">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Selected Photo Preview</span>
-              <div className="relative inline-block">
-                <img
+              <span className="text-xs font-medium text-[#6b7280] block">
+                Selected Photo Preview
+              </span>
+              <div className="inline-block">
+                <SmartAvatar
+                  name={currentAdmin.name}
                   src={tempPhotoUrl || currentAdmin.avatar}
-                  alt="Avatar Preview"
-                  className="w-24 h-24 rounded-full object-cover ring-4 ring-primary/20 shadow-md mx-auto"
+                  gradient="emerald"
+                  size="md"
+                  className="h-24 w-24 text-2xl mx-auto"
                 />
               </div>
             </div>
 
-            {/* Option A: Computer File Upload */}
-            <div className="p-4 bg-slate-50 border border-dashed border-slate-300 rounded-xl text-center space-y-2">
-              <div className="w-10 h-10 rounded-full bg-primary-light text-primary flex items-center justify-center mx-auto shadow-2xs">
-                <Upload className="w-5 h-5 text-primary" />
+            <div className="p-4 bg-[#f9fafb] border border-dashed border-[#d1d5db] rounded-xl text-center space-y-2">
+              <div className="w-10 h-10 rounded-full bg-[#023526]/10 text-[#023526] flex items-center justify-center mx-auto">
+                <Upload className="w-4 h-4" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-slate-900">Upload Custom Image File</h4>
-                <p className="text-[11px] text-slate-500 font-medium">Supports PNG, JPG, WEBP formats up to 5MB</p>
+                <h4 className="text-sm font-medium text-[#111827]">Upload Custom Image</h4>
+                <p className="text-xs text-[#6b7280]">PNG, JPG, WEBP up to 5MB</p>
               </div>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="px-4 py-2 bg-white hover:bg-slate-100 text-primary border border-slate-200 rounded-lg text-xs font-bold transition-all shadow-2xs inline-flex items-center gap-1.5 active:scale-95"
+                className="px-4 py-2 bg-white hover:bg-[#f3f4f6] text-[#023526] border border-[#e5e7eb] rounded-lg text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <ImageIcon className="w-4 h-4 text-primary" /> Browse Image Files
+                <ImageIcon className="w-4 h-4" />
+                <span>Browse Image Files</span>
               </button>
             </div>
 
-            {/* Option B: Preset Avatars Picker */}
-            <div className="space-y-2 pt-2 border-t border-slate-100">
-              <span className="text-xs font-bold text-slate-700 block">Or Choose Preset Admin Avatar:</span>
+            <div className="space-y-2 pt-3 border-t border-[#e5e7eb]">
+              <span className="text-xs font-medium text-[#374151] block">
+                Or choose a preset avatar:
+              </span>
               <div className="grid grid-cols-6 gap-2">
                 {presetAvatars.map((url, idx) => (
                   <button
                     key={idx}
                     type="button"
                     onClick={() => setTempPhotoUrl(url)}
-                    className={`relative rounded-full overflow-hidden transition-all focus:outline-none ring-offset-2 ${tempPhotoUrl === url
-                        ? 'ring-2 ring-primary scale-105 shadow-md'
-                        : 'opacity-70 hover:opacity-100 hover:scale-100'
-                      }`}
+                    className={`relative rounded-full overflow-hidden transition-all focus:outline-none ring-offset-2 cursor-pointer ${
+                      tempPhotoUrl === url
+                        ? 'ring-2 ring-[#023526] scale-105'
+                        : 'opacity-75 hover:opacity-100'
+                    }`}
                   >
-                    <img src={url} alt={`Avatar ${idx + 1}`} className="w-12 h-12 rounded-full object-cover" />
+                    <img
+                      src={url}
+                      alt={`Avatar ${idx + 1}`}
+                      className="w-12 h-12 rounded-full object-cover"
+                    />
                     {tempPhotoUrl === url && (
-                      <div className="absolute inset-0 bg-primary/40 flex items-center justify-center text-white">
-                        <Check className="w-4 h-4 text-white" />
+                      <div className="absolute inset-0 bg-[#023526]/45 flex items-center justify-center text-white">
+                        <Check className="w-4 h-4" />
                       </div>
                     )}
                   </button>
@@ -587,21 +593,22 @@ export default function ProfileView() {
               </div>
             </div>
 
-            {/* Footer Buttons */}
-            <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
+            <div className="pt-3 border-t border-[#e5e7eb] flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setIsPhotoModalOpen(false)}
-                className="px-3.5 py-1.5 border border-slate-200 rounded-lg text-slate-600 font-semibold text-xs hover:bg-slate-100 transition-all flex items-center gap-1.5 shadow-2xs active:scale-95"
+                className="px-4 py-2 border border-[#e5e7eb] rounded-lg text-[#374151] font-medium text-xs hover:bg-[#f3f4f6] transition-colors inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <X className="w-3.5 h-3.5" /> Cancel
+                <X className="w-3.5 h-3.5" />
+                <span>Cancel</span>
               </button>
               <button
                 type="button"
                 onClick={handleApplyPhoto}
-                className="px-4 py-1.5 bg-primary hover:bg-primary-hover text-white font-bold rounded-lg text-xs shadow-sm hover:shadow transition-all flex items-center gap-1.5 active:scale-95"
+                className="px-4 py-2 bg-[#023526] hover:bg-[#034834] text-white font-medium rounded-lg text-xs transition-colors inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <Check className="w-3.5 h-3.5" /> Apply Profile Picture
+                <Check className="w-3.5 h-3.5" />
+                <span>Apply Profile Picture</span>
               </button>
             </div>
           </div>
